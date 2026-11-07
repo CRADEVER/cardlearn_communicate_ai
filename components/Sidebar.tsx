@@ -1,11 +1,24 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ChatContext } from '@/types/chat'
+import { ChatContext, Difficulty } from '@/types/chat'
 
 interface SidebarProps {
   selectedContext: ChatContext | null
   onSelectContext: (context: ChatContext) => void
+}
+
+const getDifficultyColor = (difficulty: Difficulty) => {
+  switch (difficulty) {
+    case 'Beginner':
+      return 'bg-green-500'
+    case 'Intermediate':
+      return 'bg-yellow-500'
+    case 'Advanced':
+      return 'bg-red-500'
+    default:
+      return 'bg-gray-500'
+  }
 }
 
 export default function Sidebar({ selectedContext, onSelectContext }: SidebarProps) {
@@ -53,11 +66,17 @@ export default function Sidebar({ selectedContext, onSelectContext }: SidebarPro
                       : 'bg-gray-800 hover:bg-gray-700'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3">
                     <span className="text-2xl">{context.icon}</span>
-                    <div>
-                      <div className="font-medium">{context.title}</div>
-                      <div className="text-xs text-gray-400">{context.description}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium truncate">{context.title}</div>
+                      <div className="text-xs text-gray-400 truncate">{context.description}</div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-gray-500">{context.category}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full text-white ${getDifficultyColor(context.difficulty)}`}>
+                          {context.difficulty}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </button>

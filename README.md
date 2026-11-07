@@ -4,11 +4,11 @@ An interactive English learning web application featuring AI-powered conversatio
 
 ## Features
 
-- **Modular Context Architecture**: Each chat session has its own folder with unique prompts, 3D models, and metadata
+- **Supabase-Powered Contexts**: Learning contexts fetched from Supabase database with metadata, difficulty levels, and categories
 - **Ephemeral Chat History**: All conversations are stored in browser memory and cleared on reload
 - **3D/VTuber Video Calls**: Interactive 3D avatar rendering using Three.js and React Three Fiber
+- **Voice Interaction**: Web Speech API for Speech-to-Text (STT) and Text-to-Speech (TTS) with lip-sync animations
 - **AI-Powered Conversations**: Contextual English practice using Google Gemini
-- **Supabase Integration**: Ready for database and storage integration
 - **Responsive UI**: Built with Next.js 14, Tailwind CSS, and modern React patterns
 
 ## Tech Stack
@@ -24,29 +24,19 @@ An interactive English learning web application featuring AI-powered conversatio
 
 ```
 CradLearn_Communicate_With_AI/
-├── Chat/                          # Modular context folders
-│   ├── Ordering_Food/            # Restaurant ordering context
-│   │   ├── metadata.json         # Context metadata (title, description, icon)
-│   │   ├── prompt.txt            # System prompt for AI role
-│   │   └── model.json            # 3D model configuration
-│   └── Job_Interview/            # Job interview context
-│       ├── metadata.json
-│       ├── prompt.txt
-│       └── model.json
 ├── app/
 │   ├── api/
 │   │   ├── chat/                 # AI chat API endpoint
-│   │   └── contexts/             # Context loading API endpoint
+│   │   └── contexts/             # Context loading from Supabase
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx                  # Main application page
 ├── components/
-│   ├── Sidebar.tsx               # Context selection sidebar
+│   ├── Sidebar.tsx               # Context selection with difficulty badges
 │   ├── ChatWindow.tsx           # Main chat interface
-│   └── VideoCall.tsx            # 3D avatar video call modal
+│   └── VideoCall.tsx            # 3D avatar with Web Speech API
 ├── lib/
-│   ├── supabase.ts              # Supabase client configuration
-│   └── loadChatContexts.ts      # Context loading utility
+│   └── supabase.ts              # Supabase client configuration
 ├── types/
 │   └── chat.ts                  # TypeScript type definitions
 └── .env.local.example           # Environment variables template
@@ -58,7 +48,7 @@ CradLearn_Communicate_With_AI/
 
 - Node.js 18+ installed
 - Google Gemini API key
-- Supabase project (optional, for future features)
+- Supabase project with `learning_contexts` table
 
 ### Installation
 
@@ -92,11 +82,19 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key_here
 2. Create a new API key
 3. Copy it to your `.env.local` file
 
-**Supabase Configuration (Optional):**
+**Supabase Configuration (Required):**
 1. Go to https://supabase.com
 2. Create a new project named `cardlearn_communicate_ai`
 3. Navigate to Project Settings > API
 4. Copy the Project URL and Anon Key to your `.env.local`
+5. Create a table named `learning_contexts` with the following schema:
+   - `id` (uuid, primary key)
+   - `title` (text)
+   - `description` (text)
+   - `category` (text)
+   - `difficulty` (text: 'Beginner' | 'Intermediate' | 'Advanced')
+   - `system_prompt` (text)
+   - `icon` (text)
 
 ### Running Locally
 
@@ -110,33 +108,30 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 To add a new chat context:
 
-1. Create a new folder in `Chat/` (e.g., `Chat/Hotel_Checkin/`)
-2. Add three required files:
-   - `metadata.json`: Context information
-   - `prompt.txt`: AI system prompt
-   - `model.json`: 3D model configuration
+1. Go to your Supabase project dashboard
+2. Navigate to the `learning_contexts` table
+3. Insert a new row with the following fields:
+   - `title`: Context name (e.g., "Hotel Check-in")
+   - `description`: Short description
+   - `category`: Category name (e.g., "Travel")
+   - `difficulty`: 'Beginner', 'Intermediate', or 'Advanced'
+   - `system_prompt`: AI role and instructions
+   - `icon`: Emoji icon (e.g., "🏨")
 
-Example structure:
-```json
-// metadata.json
-{
-  "id": "hotel_checkin",
-  "title": "Hotel Check-in",
-  "description": "Practice checking into a hotel",
-  "icon": "🏨"
-}
+Example SQL:
+```sql
+INSERT INTO learning_contexts (title, description, category, difficulty, system_prompt, icon)
+VALUES (
+  'Hotel Check-in',
+  'Practice checking into a hotel',
+  'Travel',
+  'Beginner',
+  'You are a hotel receptionist helping a guest check in...',
+  '🏨'
+);
 ```
 
-```json
-// model.json
-{
-  "type": "3d",
-  "color": "#9B59B6",
-  "animation": "idle"
-}
-```
-
-The context will automatically appear in the sidebar after restart.
+The context will automatically appear in the sidebar after refresh.
 
 ## Deployment
 

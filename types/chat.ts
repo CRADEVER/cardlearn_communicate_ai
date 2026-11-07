@@ -1,17 +1,13 @@
+export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced'
+
 export interface ChatContext {
   id: string
   title: string
   description: string
+  category: string
+  difficulty: Difficulty
+  system_prompt: string
   icon: string
-  systemPrompt: string
-  modelConfig: ModelConfig
-}
-
-export interface ModelConfig {
-  type: '3d' | 'vtuber'
-  modelPath?: string
-  color?: string
-  animation?: string
 }
 
 export interface Message {

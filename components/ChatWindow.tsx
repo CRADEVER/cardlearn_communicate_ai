@@ -42,7 +42,7 @@ export default function ChatWindow({ context, onVideoCallClick }: ChatWindowProp
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: input,
-          systemPrompt: context.systemPrompt,
+          systemPrompt: context.system_prompt,
           conversationHistory: messages
         })
       })
