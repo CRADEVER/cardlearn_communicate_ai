@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CradLearn - Communicate With AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D VTuber Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(71, 85, 105, 1);
+        }
+        .pulse-wave {
+            box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            animation: pulse 1.6s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+        @keyframes pulse {
+            to { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased flex flex-col overflow-hidden select-none">
+
+    <!-- Top Navigation Bar -->
+    <header class="h-14 bg-slate-950 border-b border-slate-800 flex items-center justify-between px-4 z-20 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-cyan-500/20">
+                CL
+            </div>
+            <div>
+                <h1 class="font-bold text-base tracking-wide bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                    CradLearn AI
+                </h1>
+                <p class="text-[10px] text-slate-400">High School KHKT Science Project</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- API Key Input Toggle / Dialog Trigger -->
+            <button id="apiKeyBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-2 transition">
+                <i class="fa-solid fa-key text-amber-400"></i>
+                <span id="apiKeyStatus">Set Gemini Key</span>
+            </button>
+            <div class="h-4 w-[1px] bg-slate-800"></div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Session Active (Auto-Clear)
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- Sidebar (Chat Contexts List) -->
+        <aside id="sidebar" class="w-80 bg-slate-950/70 backdrop-blur-md border-r border-slate-800 flex flex-col transition-all duration-300 z-10 shrink-0">
+            <!-- Sidebar Header -->
+            <div class="p-3 border-b border-slate-800 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ngữ cảnh luyện nói</span>
+                <span id="contextCount" class="text-xs bg-slate-800 text-cyan-400 px-2 py-0.5 rounded-full font-mono">5</span>
+            </div>
+
+            <!-- Context List Container -->
+            <div id="contextList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- Context Items injected via JS -->
+            </div>
+
+            <!-- Sidebar Footer info -->
+            <div class="p-3 border-t border-slate-800/80 bg-slate-950/40 text-[11px] text-slate-500 flex items-center justify-between">
+                <span><i class="fa-solid fa-shield-halved text-cyan-500 mr-1"></i> Data resets on exit</span>
+                <span class="font-mono text-[10px]">v1.0-demo</span>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="flex-1 flex flex-col bg-slate-900 relative overflow-hidden">
+            <!-- Active Context Header -->
+            <div class="h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 flex items-center justify-between z-10">
+                <div class="flex items-center gap-3">
+                    <div id="activeContextIcon" class="w-10 h-10 rounded-full bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-lg">
+                        <i class="fa-solid fa-plane-departure"></i>
+                    </div>
+                    <div>
+                        <h2 id="activeContextTitle" class="font-bold text-slate-100 text-sm md:text-base">Airport Check-in</h2>
+                        <p id="activeContextDesc" class="text-xs text-slate-400 truncate max-w-xs md:max-w-md">Practice booking tickets and passing security screening in English.</p>
+                    </div>
+                </div>
+
+                <!-- Call Video Button -->
+                <button id="startCallBtn" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl font-medium text-xs md:text-sm shadow-lg shadow-cyan-500/25 flex items-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-video text-white animate-pulse"></i>
+                    <span>Call Video VTuber</span>
+                </button>
+            </div>
+
+            <!-- Message History -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Messages dynamic -->
+            </div>
+
+            <!-- Input Bar -->
+            <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center gap-2">
+                <button id="sttBtn" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" title="Voice Input">
+                    <i class="fa-solid fa-microphone text-base"></i>
+                </button>
+                <div class="flex-1 relative">
+                    <input type="text" id="userInput" placeholder="Nhập câu trả lời bằng tiếng Anh hoặc bấm Mic..." class="w-full bg-slate-900 text-slate-100 placeholder-slate-500 text-sm rounded-xl px-4 py-2.5 border border-slate-800 focus:outline-none focus:border-cyan-500 transition">
+                </div>
+                <button id="sendBtn" class="w-10 h-10 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center shadow-lg shadow-cyan-600/30 transition active:scale-95">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- VTuber Video Call Modal Window -->
+    <div id="videoCallModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col hidden opacity-0 transition-opacity duration-300">
+        <!-- Call Header -->
+        <div class="h-14 px-6 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60">
+            <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                <div>
+                    <h3 id="callScenarioTitle" class="font-bold text-slate-200 text-sm">VTuber AI Tutor - Airport Context</h3>
+                    <p class="text-[11px] text-slate-400">Live Interactive 3D Avatar Session</p>
+                </div>
+            </div>
+            <button id="endCallBtn" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs rounded-xl shadow-lg shadow-rose-600/30 flex items-center gap-2 transition">
+                <i class="fa-solid fa-phone-slash"></i> End Call
+            </button>
+        </div>
+
+        <!-- Call Content Grid -->
+        <div class="flex-1 relative overflow-hidden flex flex-col md:flex-row p-4 gap-4">
+            
+            <!-- Main Video / Avatar Canvas -->
+            <div class="flex-1 relative rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+                
+                <!-- Canvas 3D Avatar -->
+                <div id="avatarContainer" class="w-full h-full absolute inset-0"></div>
+
+                <!-- Subtitles Overlay -->
+                <div class="absolute bottom-6 inset-x-6 bg-slate-950/80 backdrop-blur border border-slate-800/80 rounded-xl p-4 text-center z-10 shadow-2xl">
+                    <span id="subtitleSpeaker" class="text-[10px] uppercase font-bold tracking-wider text-cyan-400 block mb-1">VTuber AI Tutor</span>
+                    <p id="subtitleText" class="text-sm md:text-base text-slate-100 font-medium leading-relaxed italic">
+                        "Hello! I am ready. You can speak to me now!"
+                    </p>
+                </div>
+
+                <!-- User Mic Status Overlay -->
+                <div id="micActiveBadge" class="absolute top-4 left-4 bg-slate-950/80 backdrop-blur px-3 py-1.5 rounded-full border border-slate-800 text-xs text-slate-300 flex items-center gap-2 hidden">
+                    <i class="fa-solid fa-microphone text-emerald-400 animate-bounce"></i>
+                    <span>Listening to you...</span>
+                </div>
+            </div>
+
+            <!-- Call Right Info Sidebar -->
+            <div class="w-full md:w-80 bg-slate-900/80 rounded-2xl border border-slate-800 p-4 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Context Guidelines</h4>
+                    <div id="callTips" class="text-xs text-slate-300 space-y-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
+                        <p class="text-cyan-400 font-medium">💡 Target Phrases:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-400">
+                            <td>"I would like to check in for my flight."</td>
+                            <td>"Here is my passport."</td>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Voice Call Controls -->
+                <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col gap-3">
+                    <div class="flex justify-center gap-4">
+                        <button id="callMicToggle" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center text-lg transition">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <button id="callSpeakTest" class="w-12 h-12 rounded-full bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-400 border border-cyan-500/30 flex items-center justify-center text-lg transition" title="Repeat Speech">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-center text-slate-500">Giữ mic hoặc bấm phím để phát biểu trực tiếp với AI VTuber.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- API Key Modal Dialog -->
+    <div id="apiKeyModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-100 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-key text-amber-400"></i> Configure Gemini API Key
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">
+                Tích hợp khóa Gemini API để tạo phản hồi nói & chat thông minh cho VTuber AI Tutor.
+            </p>
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full bg-slate-950 text-slate-100 text-sm rounded-xl px-4 py-2.5 border border-slate-800 focus:outline-none focus:border-cyan-500 mb-4">
+            <div class="flex justify-end gap-2">
+                <button id="closeKeyModal" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-medium hover:bg-slate-700">Trở lại</button>
+                <button id="saveKeyBtn" class="px-4 py-2 bg-cyan-600 text-white rounded-xl text-xs font-medium hover:bg-cyan-500">Lưu API Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript Logic -->
+    <script>
+        // --- 1. CONTEXT DEFINITIONS ---
+        const CONTEXTS = [
+            {
+                id: 'airport',
+                title: 'Airport Check-in',
+                icon: 'fa-plane-departure',
+                desc: 'Thực hành làm thủ tục máy bay & qua cửa an ninh hàng không.',
+                systemPrompt: 'You are an airport check-in agent at JFK Airport. Speak natural conversational English, keep responses brief (1-3 sentences), ask for passport/ticket, and help the user practice English for check-in.',
+                tips: ['I would like to check in for my flight.', 'Here is my passport.', 'Can I get a window seat?']
+            },
+            {
+                id: 'job_interview',
+                title: 'Job Interview Practice',
+                icon: 'fa-user-tie',
+                desc: 'Phỏng vấn xin việc tiếng Anh về kinh nghiệm & kỹ năng cá nhân.',
+                systemPrompt: 'You are a professional HR recruiter interviewing a candidate for a software tech position. Ask questions about their strengths, background, and career goals in concise English.',
+                tips: ['I have 2 years of experience...', 'My biggest strength is problem solving.', 'Why should we hire you?']
+            },
+            {
+                id: 'coffee_shop',
+                title: 'Ordering Coffee',
+                icon: 'fa-mug-hot',
+                desc: 'Gọi đồ uống và thanh toán tại quán cà phê.',
+                systemPrompt: 'You are a friendly barista at a popular London cafe. Ask what drink they would like, size, milk preference, and payment method in conversational English.',
+                tips: ['Can I get an Iced Latte?', 'To go, please.', 'How much does that come to?']
+            },
+            {
+                id: 'daily_talk',
+                title: 'Daily Casual Talk',
+                icon: 'fa-comments',
+                desc: 'Trò chuyện tán tán gẫu hàng ngày về sở thích, thời tiết.',
+                systemPrompt: 'You are a friendly English-speaking friend having a casual chat. Be warm, enthusiastic, and ask engaging questions about their weekend, hobbies, or day.',
+                tips: ['How is your day going?', 'What do you like to do in your free time?', 'The weather is great today!']
+            },
+            {
+                id: 'hotel_res',
+                title: 'Hotel Reservation',
+                icon: 'fa-hotel',
+                desc: 'Đặt phòng khách sạn và hỏi thông tin dịch vụ.',
+                systemPrompt: 'You are a hotel receptionist at Grand Hotel. Assist the caller with booking a room, check-in dates, and special requests in polite business English.',
+                tips: ['I have a reservation under my name.', 'Is breakfast included?', 'What time is check-out?']
+            }
+        ];
+
+        // --- 2. STATE MANAGEMENT (In-memory, wiped on refresh) ---
+        let state = {
+            activeContextId: 'airport',
+            messages: {}, // { contextId: [ {sender: 'ai'|'user', text: ''} ] }
+            apiKey: '',
+            isCalling: false,
+            isMicActive: false,
+            isSpeaking: false
+        };
+
+        // Initialize empty arrays for message history
+        CONTEXTS.forEach(c => state.messages[c.id] = []);
+
+        // Default initial greeting message for active contexts
+        CONTEXTS.forEach(c => {
+            state.messages[c.id].push({
+                sender: 'ai',
+                text: `Welcome to "${c.title}" context! Say something in English to start practicing.`
+            });
+        });
+
+        // --- 3. DOM ELEMENTS ---
+        const contextListEl = document.getElementById('contextList');
+        const activeContextTitle = document.getElementById('activeContextTitle');
+        const activeContextDesc = document.getElementById('activeContextDesc');
+        const activeContextIcon = document.getElementById('activeContextIcon');
+        const chatMessagesEl = document.getElementById('chatMessages');
+        const userInputEl = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const sttBtn = document.getElementById('sttBtn');
+        const startCallBtn = document.getElementById('startCallBtn');
+        const endCallBtn = document.getElementById('endCallBtn');
+        const videoCallModal = document.getElementById('videoCallModal');
+        const subtitleText = document.getElementById('subtitleText');
+        const micActiveBadge = document.getElementById('micActiveBadge');
+        const callMicToggle = document.getElementById('callMicToggle');
+        const apiKeyBtn = document.getElementById('apiKeyBtn');
+        const apiKeyModal = document.getElementById('apiKeyModal');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const saveKeyBtn = document.getElementById('saveKeyBtn');
+        const closeKeyModal = document.getElementById('closeKeyModal');
+        const apiKeyStatus = document.getElementById('apiKeyStatus');
+
+        // --- 4. RENDER CONTEXTS & CHAT ---
+        function renderSidebar() {
+            contextListEl.innerHTML = '';
+            CONTEXTS.forEach(ctx => {
+                const isActive = ctx.id === state.activeContextId;
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-xl cursor-pointer transition flex items-center gap-3 border ${
+                    isActive 
+                    ? 'bg-cyan-950/60 border-cyan-500/40 text-cyan-300' 
+                    : 'bg-slate-900/40 border-slate-800/60 hover:bg-slate-800/50 text-slate-400'
+                }`;
+                item.onclick = () => switchContext(ctx.id);
+
+                item.innerHTML = `
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm ${isActive ? 'bg-cyan-500/20 text-cyan-400' : 'bg-slate-800 text-slate-400'}">
+                        <i class="fa-solid ${ctx.icon}"></i>
+                    </div>
+                    <div class="flex-1 overflow-hidden">
+                        <h4 class="font-medium text-xs md:text-sm text-slate-200 truncate">${ctx.title}</h4>
+                        <p class="text-[11px] text-slate-500 truncate">${ctx.desc}</p>
+                    </div>
+                `;
+                contextListEl.appendChild(item);
+            });
+        }
+
+        function switchContext(id) {
+            state.activeContextId = id;
+            const ctx = CONTEXTS.find(c => c.id === id);
+            
+            activeContextTitle.innerText = ctx.title;
+            activeContextDesc.innerText = ctx.desc;
+            activeContextIcon.innerHTML = `<i class="fa-solid ${ctx.icon}"></i>`;
+            
+            document.getElementById('callScenarioTitle').innerText = `VTuber AI Tutor - ${ctx.title}`;
+            
+            // Render tips
+            const callTips = document.getElementById('callTips');
+            callTips.innerHTML = `
+                <p class="text-cyan-400 font-medium">💡 Target Phrases:</p>
+                <ul class="list-disc list-inside space-y-1 text-slate-400 mt-1">
+                    ${ctx.tips.map(t => `<li>"${t}"</li>`).join('')}
+                </ul>
+            `;
+
+            renderSidebar();
+            renderChatHistory();
+        }
+
+        function renderChatHistory() {
+            chatMessagesEl.innerHTML = '';
+            const msgs = state.messages[state.activeContextId] || [];
+
+            msgs.forEach(m => {
+                const isUser = m.sender === 'user';
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'} mb-3`;
+                
+                wrapper.innerHTML = `
+                    <div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-xs md:text-sm leading-relaxed ${
+                        isUser 
+                        ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-tr-none' 
+                        : 'bg-slate-800/90 text-slate-200 border border-slate-700/60 rounded-tl-none shadow-md'
+                    }">
+                        <p>${escapeHtml(m.text)}</p>
+                    </div>
+                `;
+                chatMessagesEl.appendChild(wrapper);
+            });
+
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // --- 5. GEMINI API INTEGRATION & SPEECH SYNTHESIS ---
+        async function fetchGeminiResponse(userMessage) {
+            const currentCtx = CONTEXTS.find(c => c.id === state.activeContextId);
+            const systemPrompt = currentCtx.systemPrompt;
+            
+            // Prepare payload
+            const apiKey = state.apiKey || "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const chatHistory = state.messages[state.activeContextId].map(m => ({
+                role: m.sender === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+            }));
+
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't process that.";
+                return aiText;
+            } catch (err) {
+                console.warn("Gemini API call failed or key missing. Falling back to local mock response.", err);
+                return getFallbackResponse(userMessage);
+            }
+        }
+
+        function getFallbackResponse(input) {
+            const ctx = state.activeContextId;
+            if (ctx === 'airport') return "Sure! May I please see your passport and flight booking reference?";
+            if (ctx === 'job_interview') return "That's interesting. Can you tell me more about a difficult challenge you faced?";
+            if (ctx === 'coffee_shop') return "Got it! Would you like any pastries or snacks with your coffee?";
+            return "That sounds awesome! Tell me more about your thoughts on this.";
+        }
+
+        // Speech Synthesis (Text to Speech with mouth movement animation)
+        function speakAIText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.95;
+
+                utterance.onstart = () => {
+                    state.isSpeaking = true;
+                    if (state.isCalling) subtitleText.innerText = `"${text}"`;
+                };
+
+                utterance.onend = () => {
+                    state.isSpeaking = false;
+                };
+
+                utterance.onerror = () => {
+                    state.isSpeaking = false;
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- 6. USER INPUT & CHAT ACTIONS ---
+        async function handleSendMessage() {
+            const text = userInputEl.value.trim();
+            if (!text) return;
+
+            userInputEl.value = '';
+            
+            // Append User message
+            state.messages[state.activeContextId].push({ sender: 'user', text });
+            renderChatHistory();
+
+            // Fetch AI Response
+            const aiResponse = await fetchGeminiResponse(text);
+            
+            // Append AI message
+            state.messages[state.activeContextId].push({ sender: 'ai', text: aiResponse });
+            renderChatHistory();
+
+            // Speak response if calling
+            speakAIText(aiResponse);
+        }
+
+        sendBtn.addEventListener('click', handleSendMessage);
+        userInputEl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSendMessage();
+        });
+
+        // Speech Recognition (Speech to Text)
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRec();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInputEl.value = transcript;
+                if (state.isCalling) {
+                    handleSendMessage();
+                }
+            };
+
+            recognition.onend = () => {
+                state.isMicActive = false;
+                sttBtn.classList.remove('bg-rose-600', 'text-white');
+                micActiveBadge.classList.add('hidden');
+            };
+        }
+
+        function toggleMic() {
+            if (!recognition) {
+                alert("Browser Speech Recognition not supported. Please type your answer.");
+                return;
+            }
+            if (!state.isMicActive) {
+                recognition.start();
+                state.isMicActive = true;
+                sttBtn.classList.add('bg-rose-600', 'text-white');
+                micActiveBadge.classList.remove('hidden');
+            } else {
+                recognition.stop();
+                state.isMicActive = false;
+                sttBtn.classList.remove('bg-rose-600', 'text-white');
+                micActiveBadge.classList.add('hidden');
+            }
+        }
+
+        sttBtn.addEventListener('click', toggleMic);
+        callMicToggle.addEventListener('click', toggleMic);
+
+        // --- 7. THREE.JS 3D VTUBER AVATAR SIMULATION ---
+        let scene, camera, renderer, head, mouth, eyes = [];
+        
+        function initVTuberAvatar() {
+            const container = document.getElementById('avatarContainer');
+            container.innerHTML = '';
+
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 400;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.z = 5;
+
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0x00f0ff, 1.2);
+            dirLight.position.set(2, 4, 5);
+            scene.add(dirLight);
+
+            // 3D Anime Stylized Avatar Head (Stylized Geometry)
+            const headGroup = new THREE.Group();
+
+            // Main Face Shape
+            const headGeo = new THREE.SphereGeometry(1, 32, 32);
+            headGeo.scale(1, 1.15, 0.9);
+            const headMat = new THREE.MeshPhongMaterial({ color: 0xffdfd3, shininess: 30 });
+            head = new THREE.Mesh(headGeo, headMat);
+            headGroup.add(head);
+
+            // Hair (Stylized VTuber Hair Top)
+            const hairGeo = new THREE.SphereGeometry(1.08, 16, 16);
+            hairGeo.scale(1.02, 1.1, 1);
+            const hairMat = new THREE.MeshPhongMaterial({ color: 0x3b82f6 }); // Neon Blue Hair
+            const hair = new THREE.Mesh(hairGeo, hairMat);
+            hair.position.set(0, 0.2, -0.05);
+            headGroup.add(hair);
+
+            // Eyes
+            const eyeGeo = new THREE.SphereGeometry(0.14, 16, 16);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+            
+            const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+            leftEye.position.set(-0.35, 0.15, 0.85);
+            
+            const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+            rightEye.position.set(0.35, 0.15, 0.85);
+
+            headGroup.add(leftEye);
+            headGroup.add(rightEye);
+
+            // Mouth (Dynamic Mesh for Viseme/Speech)
+            const mouthGeo = new THREE.BoxGeometry(0.3, 0.05, 0.1);
+            const mouthMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            mouth = new THREE.Mesh(mouthGeo, mouthMat);
+            mouth.position.set(0, -0.3, 0.88);
+            headGroup.add(mouth);
+
+            scene.add(headGroup);
+
+            // Animation Loop
+            let clock = new THREE.Clock();
+            function animateAvatar() {
+                requestAnimationFrame(animateAvatar);
+                const t = clock.getElapsedTime();
+
+                // Gentle floating motion
+                headGroup.position.y = Math.sin(t * 2) * 0.08;
+                headGroup.rotation.y = Math.sin(t * 1.2) * 0.1;
+
+                // Mouth movement during speech
+                if (state.isSpeaking) {
+                    const mouthScaleY = 1 + Math.abs(Math.sin(t * 18)) * 3.5;
+                    mouth.scale.set(1, mouthScaleY, 1);
+                } else {
+                    mouth.scale.set(1, 1, 1);
+                }
+
+                renderer.render(scene, camera);
+            }
+            animateAvatar();
+
+            // Resize handle
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                const newW = container.clientWidth;
+                const newH = container.clientHeight;
+                camera.aspect = newW / newH;
+                camera.updateProjectionMatrix();
+                renderer.setSize(newW, newH);
+            });
+        }
+
+        // --- 8. VIDEO CALL MODAL CONTROLS ---
+        startCallBtn.addEventListener('click', () => {
+            state.isCalling = true;
+            videoCallModal.classList.remove('hidden');
+            setTimeout(() => videoCallModal.classList.remove('opacity-0'), 10);
+            initVTuberAvatar();
+
+            const msgs = state.messages[state.activeContextId];
+            const lastMessage = msgs[msgs.length - 1];
+            if (lastMessage && lastMessage.sender === 'ai') {
+                subtitleText.innerText = `"${lastMessage.text}"`;
+                speakAIText(lastMessage.text);
+            }
+        });
+
+        endCallBtn.addEventListener('click', () => {
+            state.isCalling = false;
+            window.speechSynthesis.cancel();
+            videoCallModal.classList.add('opacity-0');
+            setTimeout(() => videoCallModal.classList.add('hidden'), 300);
+        });
+
+        document.getElementById('callSpeakTest').addEventListener('click', () => {
+            const msgs = state.messages[state.activeContextId];
+            const lastMsg = msgs.filter(m => m.sender === 'ai').pop();
+            if (lastMsg) speakAIText(lastMsg.text);
+        });
+
+        // --- 9. API KEY MANAGEMENT ---
+        apiKeyBtn.addEventListener('click', () => apiKeyModal.classList.remove('hidden'));
+        closeKeyModal.addEventListener('click', () => apiKeyModal.classList.add('hidden'));
+
+        saveKeyBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            if (key) {
+                state.apiKey = key;
+                apiKeyStatus.innerText = "Key Configured";
+                apiKeyBtn.classList.replace('bg-slate-800', 'bg-emerald-950');
+                apiKeyBtn.classList.replace('border-slate-700', 'border-emerald-500/40');
+            }
+            apiKeyModal.classList.add('hidden');
+        });
+
+        // --- 10. INITIALIZATION ---
+        window.onload = () => {
+            renderSidebar();
+            switchContext('airport');
+        };
+    </script>
+</body>
+</html>
