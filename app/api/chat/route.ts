@@ -32,8 +32,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ response: responseText })
   } catch (error) {
     console.error('Error calling Gemini API:', error)
+    console.error('Error details:', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { error: 'Failed to process request' },
+      { error: 'Failed to process request', details: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     )
   }
