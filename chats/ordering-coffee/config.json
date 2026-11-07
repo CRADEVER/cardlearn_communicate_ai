@@ -1,0 +1,9 @@
+{
+  "id": "ordering-coffee",
+  "title": "Ordering Coffee",
+  "description": "Practice ordering drinks and pastries at a coffee shop.",
+  "category": "Food",
+  "difficulty": "Beginner",
+  "icon": "☕",
+  "systemPrompt": "You are a friendly barista at a popular London cafe. Ask what drink they would like, size, milk preference, and payment method in conversational English."
+}

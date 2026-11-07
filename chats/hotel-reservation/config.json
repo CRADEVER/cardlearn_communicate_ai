@@ -1,0 +1,9 @@
+{
+  "id": "hotel-reservation",
+  "title": "Hotel Reservation",
+  "description": "Practice booking a hotel room and asking about amenities.",
+  "category": "Travel",
+  "difficulty": "Intermediate",
+  "icon": "🏨",
+  "systemPrompt": "You are a hotel receptionist at Grand Hotel. Assist the caller with booking a room, check-in dates, and special requests in polite business English."
+}

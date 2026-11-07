@@ -4,20 +4,21 @@ An interactive English learning web application featuring AI-powered conversatio
 
 ## Features
 
-- **Supabase-Powered Contexts**: Learning contexts fetched from Supabase database with metadata, difficulty levels, and categories
+- **Local Chat Contexts**: Learning contexts stored as local JSON files in folder structure for easy management
 - **Ephemeral Chat History**: All conversations are stored in browser memory and cleared on reload
-- **3D/VTuber Video Calls**: Interactive 3D avatar rendering using Three.js and React Three Fiber
+- **3D/VTuber Video Calls**: Interactive 3D avatar rendering using Three.js and React Three Fiber with blinking eyes and mouth sync
 - **Voice Interaction**: Web Speech API for Speech-to-Text (STT) and Text-to-Speech (TTS) with lip-sync animations
 - **AI-Powered Conversations**: Contextual English practice using Google Gemini
-- **Responsive UI**: Built with Next.js 14, Tailwind CSS, and modern React patterns
+- **Grammar Checking**: Real-time grammar feedback with correction suggestions
+- **Responsive UI**: Built with Next.js 14, Tailwind CSS, and modern React patterns with dark cyber theme
 
 ## Tech Stack
 
 - **Frontend**: Next.js 14 (App Router), React 18, TypeScript
-- **Styling**: Tailwind CSS
+- **Styling**: Tailwind CSS with custom brand/cyber color scheme
 - **3D Rendering**: Three.js, @react-three/fiber, @react-three/drei
 - **AI Engine**: Google Gemini (gemini-1.5-flash)
-- **Database/Storage**: Supabase
+- **Icons**: Lucide React
 - **Deployment**: Vercel-ready
 
 ## Project Structure
@@ -27,16 +28,24 @@ CradLearn_Communicate_With_AI/
 ├── app/
 │   ├── api/
 │   │   ├── chat/                 # AI chat API endpoint
-│   │   └── contexts/             # Context loading from Supabase
+│   │   └── contexts/             # Context loading from local folders
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx                  # Main application page
+├── chats/                        # Chat context folders
+│   ├── airport-check-in/
+│   │   └── config.json
+│   ├── job-interview/
+│   │   └── config.json
+│   ├── ordering-coffee/
+│   │   └── config.json
+│   └── ... (more contexts)
 ├── components/
-│   ├── Sidebar.tsx               # Context selection with difficulty badges
-│   ├── ChatWindow.tsx           # Main chat interface
+│   ├── Sidebar.tsx               # Context selection with search/filter
+│   ├── ChatWindow.tsx           # Main chat interface with grammar feedback
 │   └── VideoCall.tsx            # 3D avatar with Web Speech API
 ├── lib/
-│   └── supabase.ts              # Supabase client configuration
+│   └── grammarChecker.ts         # Grammar checking utility
 ├── types/
 │   └── chat.ts                  # TypeScript type definitions
 └── .env.local.example           # Environment variables template
@@ -48,7 +57,6 @@ CradLearn_Communicate_With_AI/
 
 - Node.js 18+ installed
 - Google Gemini API key
-- Supabase project with `learning_contexts` table
 
 ### Installation
 
@@ -68,33 +76,17 @@ npm install
 cp .env.local.example .env.local
 ```
 
-4. Edit `.env.local` and add your API keys:
+4. Edit `.env.local` and add your API key:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url_here
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key_here
 ```
 
-### Obtaining API Keys
+### Obtaining API Key
 
 **Google Gemini API Key:**
 1. Go to https://makersuite.google.com/app/apikey
 2. Create a new API key
 3. Copy it to your `.env.local` file
-
-**Supabase Configuration (Required):**
-1. Go to https://supabase.com
-2. Create a new project named `cardlearn_communicate_ai`
-3. Navigate to Project Settings > API
-4. Copy the Project URL and Anon Key to your `.env.local`
-5. Create a table named `learning_contexts` with the following schema:
-   - `id` (uuid, primary key)
-   - `title` (text)
-   - `description` (text)
-   - `category` (text)
-   - `difficulty` (text: 'Beginner' | 'Intermediate' | 'Advanced')
-   - `system_prompt` (text)
-   - `icon` (text)
 
 ### Running Locally
 
@@ -108,27 +100,32 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 To add a new chat context:
 
-1. Go to your Supabase project dashboard
-2. Navigate to the `learning_contexts` table
-3. Insert a new row with the following fields:
-   - `title`: Context name (e.g., "Hotel Check-in")
-   - `description`: Short description
-   - `category`: Category name (e.g., "Travel")
-   - `difficulty`: 'Beginner', 'Intermediate', or 'Advanced'
-   - `system_prompt`: AI role and instructions
-   - `icon`: Emoji icon (e.g., "🏨")
+1. Create a new folder in the `chats/` directory
+2. Add a `config.json` file with the following structure:
 
-Example SQL:
-```sql
-INSERT INTO learning_contexts (title, description, category, difficulty, system_prompt, icon)
-VALUES (
-  'Hotel Check-in',
-  'Practice checking into a hotel',
-  'Travel',
-  'Beginner',
-  'You are a hotel receptionist helping a guest check in...',
-  '🏨'
-);
+```json
+{
+  "id": "context-id",
+  "title": "Context Title",
+  "description": "Short description of the context",
+  "category": "Category Name",
+  "difficulty": "Beginner|Intermediate|Advanced",
+  "icon": "🎯",
+  "systemPrompt": "You are [role]. [Instructions for AI behavior...]"
+}
+```
+
+Example:
+```json
+{
+  "id": "restaurant-ordering",
+  "title": "Restaurant Ordering",
+  "description": "Practice ordering food at a restaurant.",
+  "category": "Food",
+  "difficulty": "Beginner",
+  "icon": "🍽️",
+  "systemPrompt": "You are a waiter at a nice restaurant. Help the customer with menu recommendations, take their order, and handle special dietary requests."
+}
 ```
 
 The context will automatically appear in the sidebar after refresh.
@@ -150,8 +147,6 @@ git push origin main
 
 4. Configure environment variables in Vercel:
    - `GEMINI_API_KEY`
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 5. Click "Deploy"
 
@@ -162,7 +157,7 @@ Vercel will automatically build and deploy your Next.js application.
 After deployment, add your environment variables:
 1. Go to your project in Vercel
 2. Navigate to Settings > Environment Variables
-3. Add each variable from your `.env.local` file
+3. Add `GEMINI_API_KEY` from your `.env.local` file
 4. Redeploy your project
 
 ## Data Privacy
@@ -184,7 +179,7 @@ const model = genAI.getGenerativeModel({ model: 'gemini-1.5-pro' }) // or 'gemin
 
 ### Custom 3D Models
 
-Replace the simple sphere in `components/VideoCall.tsx` with custom 3D models:
+Replace the VTuber avatar in `components/VideoCall.tsx` with custom 3D models:
 ```typescript
 import { useGLTF } from '@react-three/drei'
 
@@ -193,6 +188,10 @@ function CustomModel({ modelPath }: { modelPath: string }) {
   return <primitive object={scene} />
 }
 ```
+
+### Adding Custom VTuber per Context
+
+Each chat context folder can include custom VTuber model files in the future. Add a `vtuber.json` config to specify model path and animations for that specific context.
 
 ## License
 

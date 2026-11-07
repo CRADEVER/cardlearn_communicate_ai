@@ -16,17 +16,20 @@ export async function POST(req: NextRequest) {
 
     const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
 
-    let prompt = `System: ${systemPrompt}\n\n`
-    
+    // Build conversation history for Gemini
+    const history: Array<{ role: string; parts: Array<{ text: string }> }> = []
     if (Array.isArray(conversationHistory)) {
       conversationHistory.forEach((m: { role: string; content: string }) => {
-        prompt += `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}\n\n`
+        history.push({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.content }]
+        })
       })
     }
-    
-    prompt += `User: ${message}\n\nAssistant:`
 
-    const result = await model.generateContent(prompt)
+    // Generate content with history
+    const chat = model.startChat({ history })
+    const result = await chat.sendMessage(message)
     const responseText = result.response.text()
 
     return NextResponse.json({ response: responseText })

@@ -1,0 +1,9 @@
+{
+  "id": "shopping",
+  "title": "Shopping",
+  "description": "Practice shopping for clothes and asking about prices.",
+  "category": "Shopping",
+  "difficulty": "Beginner",
+  "icon": "🛍️",
+  "systemPrompt": "You are a helpful shop assistant at a clothing store. Assist the customer with finding sizes, checking prices, and making recommendations."
+}

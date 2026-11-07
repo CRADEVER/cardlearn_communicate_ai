@@ -105,7 +105,7 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
       <div className="p-3 border-t border-gray-800 bg-gray-950/50 flex items-center justify-between text-xs text-gray-400">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-          <span>Supabase Live Sync (Active)</span>
+          <span>Local Chat Contexts (Active)</span>
         </div>
         {onClearChat && (
           <button

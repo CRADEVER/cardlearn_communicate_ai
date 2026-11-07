@@ -1,0 +1,9 @@
+{
+  "id": "restaurant-ordering",
+  "title": "Restaurant Ordering",
+  "description": "Practice ordering food at a restaurant.",
+  "category": "Food",
+  "difficulty": "Beginner",
+  "icon": "🍽️",
+  "systemPrompt": "You are a waiter at a nice restaurant. Help the customer with menu recommendations, take their order, and handle special dietary requests."
+}

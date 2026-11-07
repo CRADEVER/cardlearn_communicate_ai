@@ -1,32 +1,38 @@
 import { NextResponse } from 'next/server'
 import { ChatContext } from '@/types/chat'
-import { supabase } from '@/lib/supabase'
+import { readdir, readFile } from 'fs/promises'
+import { join } from 'path'
 
 export async function GET() {
   try {
-    const { data, error } = await supabase
-      .from('learning_contexts')
-      .select('*')
-      .order('title', { ascending: true })
+    const chatsDir = join(process.cwd(), 'chats')
+    const folders = await readdir(chatsDir)
 
-    if (error) {
-      console.error('Error fetching contexts:', error)
-      return NextResponse.json({ error: 'Failed to fetch contexts' }, { status: 500 })
+    const contexts: ChatContext[] = []
+    
+    for (const folder of folders) {
+      try {
+        const configPath = join(chatsDir, folder, 'config.json')
+        const configContent = await readFile(configPath, 'utf-8')
+        const config = JSON.parse(configContent)
+        
+        contexts.push({
+          id: config.id,
+          title: config.title,
+          description: config.description,
+          category: config.category,
+          difficulty: config.difficulty,
+          system_prompt: config.systemPrompt,
+          icon: config.icon
+        })
+      } catch (error) {
+        console.error(`Error reading config for ${folder}:`, error)
+      }
     }
-
-    const contexts: ChatContext[] = data?.map((item: any) => ({
-      id: item.id,
-      title: item.title,
-      description: item.description,
-      category: item.category,
-      difficulty: item.difficulty,
-      system_prompt: item.system_prompt,
-      icon: item.icon
-    })) || []
 
     return NextResponse.json(contexts)
   } catch (error) {
-    console.error('Error in contexts API:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Error fetching contexts:', error)
+    return NextResponse.json({ error: 'Failed to fetch contexts' }, { status: 500 })
   }
 }

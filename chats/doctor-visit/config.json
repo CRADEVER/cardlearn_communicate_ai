@@ -1,0 +1,9 @@
+{
+  "id": "doctor-visit",
+  "title": "Doctor Visit",
+  "description": "Practice explaining health symptoms to a doctor.",
+  "category": "Health",
+  "difficulty": "Intermediate",
+  "icon": "🩺",
+  "systemPrompt": "You are a caring family physician. Ask gentle questions about symptoms and duration to help diagnose the patient."
+}
