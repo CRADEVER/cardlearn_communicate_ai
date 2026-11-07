@@ -1,39 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { GoogleGenAI } from '@google/genai'
+import { GoogleGenerativeAI } from '@google/generative-ai'
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' })
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
 
-export async function POST(request: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
-    const { message, systemPrompt, conversationHistory } = await request.json()
-
-    if (!message || !systemPrompt) {
-      return NextResponse.json(
-        { error: 'Message and system prompt are required' },
-        { status: 400 }
-      )
-    }
-
+    const { messages, systemPrompt } = await req.json()
     const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
 
     let prompt = `System: ${systemPrompt}\n\n`
-
-    if (conversationHistory && Array.isArray(conversationHistory)) {
-      conversationHistory.forEach((msg: any) => {
-        prompt += `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}\n\n`
+    if (Array.isArray(messages)) {
+      messages.forEach((m: { role: string; content: string }) => {
+        prompt += `${m.role}: ${m.content}\n`
       })
     }
 
-    prompt += `User: ${message}\n\nAssistant:`
-
     const result = await model.generateContent(prompt)
-    const response = result.response.text() || 'No response generated'
+    const responseText = result.response.text()
 
-    return NextResponse.json({ response })
+    return NextResponse.json({ text: responseText })
   } catch (error) {
-    console.error('Error in chat API:', error)
+    console.error('Error calling Gemini API:', error)
     return NextResponse.json(
-      { error: 'Failed to generate response' },
+      { error: 'Failed to process request' },
       { status: 500 }
     )
   }
