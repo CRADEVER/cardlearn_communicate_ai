@@ -7,19 +7,17 @@ export const runtime = 'nodejs'
 
 // ---------- Cấu hình ----------
 const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite'
-const MAX_HISTORY = 20          // số tin gần nhất gửi lên AI
-const MAX_MESSAGE_CHARS = 1000  // độ dài tối đa 1 tin nhắn
-const MAX_OUTPUT_TOKENS = 1024  // dư một chút, phòng model "suy nghĩ" tốn token
-const LIMIT_PER_MINUTE = 10     // số request / phút / IP
-const LIMIT_PER_DAY = 150       // số request / ngày / IP
+const MAX_HISTORY = 20
+const MAX_MESSAGE_CHARS = 1000
+const MAX_OUTPUT_TOKENS = 1024
+const LIMIT_PER_MINUTE = 10
+const LIMIT_PER_DAY = 150
 const IS_DEV = process.env.NODE_ENV !== 'production'
 
 type ClientMsg = { role: string; content: string }
 type Content = { role: 'user' | 'model'; parts: { text: string }[] }
 
 // ---------- Giới hạn theo IP (lưu trong bộ nhớ) ----------
-// Lưu ý: trên Vercel mỗi instance có bộ nhớ riêng và bị xóa khi cold start,
-// nên đây chỉ là lớp chặn cơ bản. Muốn chặt chẽ hơn hãy dùng Upstash Redis.
 type Bucket = { minuteStart: number; minuteCount: number; dayStart: number; dayCount: number }
 const buckets = new Map<string, Bucket>()
 
@@ -77,7 +75,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'invalid_context' }, { status: 400 })
     }
 
-    // Chuyển lịch sử về định dạng Gemini
     const history: Content[] = (Array.isArray(conversationHistory) ? conversationHistory : [])
       .filter((m: ClientMsg) => typeof m?.content === 'string' && m.content.trim())
       .slice(-MAX_HISTORY)
@@ -106,3 +103,33 @@ export async function POST(req: NextRequest) {
         maxOutputTokens: MAX_OUTPUT_TOKENS,
       },
     })
+
+    const responseText = result.text?.trim()
+    if (!responseText) {
+      console.warn('Empty response from Gemini', result.candidates?.[0]?.finishReason)
+      return NextResponse.json(
+        { error: 'empty_response', message: 'AI chưa trả lời được, bạn thử nói lại nhé.' },
+        { status: 502 }
+      )
+    }
+
+    return NextResponse.json({ response: responseText })
+  } catch (error: any) {
+    console.error('Error calling Gemini API:', error?.status, error?.message)
+
+    if (error?.status === 429) {
+      return NextResponse.json(
+        { error: 'rate_limited', message: 'AI đang bận, thử lại sau vài giây nhé.' },
+        { status: 429 }
+      )
+    }
+
+    return NextResponse.json(
+      {
+        error: 'Failed to process request',
+        ...(IS_DEV && { details: error?.message || String(error) }),
+      },
+      { status: 500 }
+    )
+  }
+}
