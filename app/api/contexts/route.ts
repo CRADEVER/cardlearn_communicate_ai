@@ -1,36 +1,27 @@
 import { NextResponse } from 'next/server'
-import { ChatContext } from '@/types/chat'
-import { readdir, readFile } from 'fs/promises'
-import { join } from 'path'
+import { loadContexts } from '@/lib/contexts'
+
+export const runtime = 'nodejs' // loadContexts đọc file bằng fs
+export const dynamic = 'force-static'
 
 export async function GET() {
   try {
-    const chatsDir = join(process.cwd(), 'chats')
-    const folders = await readdir(chatsDir)
+    const contexts = await loadContexts()
 
-    const contexts: ChatContext[] = []
-    
-    for (const folder of folders) {
-      try {
-        const configPath = join(chatsDir, folder, 'config.json')
-        const configContent = await readFile(configPath, 'utf-8')
-        const config = JSON.parse(configContent)
-        
-        contexts.push({
-          id: config.id,
-          title: config.title,
-          description: config.description,
-          category: config.category,
-          difficulty: config.difficulty,
-          system_prompt: config.systemPrompt,
-          icon: config.icon
-        })
-      } catch (error) {
-        console.error(`Error reading config for ${folder}:`, error)
-      }
-    }
+    // Chỉ liệt kê những trường được phép gửi cho trình duyệt
+    const publicContexts = contexts.map((c) => ({
+      id: c.id,
+      title: c.title,
+      description: c.description,
+      category: c.category,
+      difficulty: c.difficulty,
+      icon: c.icon,
+      first_message: c.first_message,
+    }))
 
-    return NextResponse.json(contexts)
+    return NextResponse.json(publicContexts, {
+      headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' },
+    })
   } catch (error) {
     console.error('Error fetching contexts:', error)
     return NextResponse.json({ error: 'Failed to fetch contexts' }, { status: 500 })
