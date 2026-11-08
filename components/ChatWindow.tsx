@@ -25,6 +25,45 @@ export default function ChatWindow({ context, onVideoCallClick }: ChatWindowProp
     scrollToBottom()
   }, [messages])
 
+  // Send initial greeting when component mounts
+  useEffect(() => {
+    const sendGreeting = async () => {
+      setIsLoading(true)
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: 'Hello, please introduce yourself and the scenario.',
+            systemPrompt: context.system_prompt,
+            conversationHistory: []
+          })
+        })
+
+        const data = await response.json()
+
+        if (data.error) {
+          throw new Error(data.error)
+        }
+
+        const greetingMessage: Message = {
+          id: Date.now().toString(),
+          role: 'assistant',
+          content: data.response,
+          timestamp: new Date()
+        }
+
+        setMessages([greetingMessage])
+      } catch (error) {
+        console.error('Error sending greeting:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    sendGreeting()
+  }, [context.id, context.system_prompt])
+
   // Check grammar as user types
   useEffect(() => {
     if (input.trim() && showGrammar) {

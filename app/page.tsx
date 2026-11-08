@@ -15,6 +15,11 @@ export default function Home() {
     setChatWindowKey(prev => prev + 1)
   }
 
+  const handleSelectContext = (context: ChatContext) => {
+    setSelectedContext(context)
+    setChatWindowKey(prev => prev + 1) // Reset chat when switching contexts
+  }
+
   return (
     <div className="flex h-screen bg-cyber-dark flex flex-col">
       {/* Top Navigation Header */}
@@ -57,7 +62,7 @@ export default function Home() {
       <div className="flex-1 flex overflow-hidden">
         <Sidebar 
           selectedContext={selectedContext}
-          onSelectContext={setSelectedContext}
+          onSelectContext={handleSelectContext}
           onClearChat={handleClearChat}
         />
         <div className="flex-1 flex flex-col">
