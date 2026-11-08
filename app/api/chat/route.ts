@@ -22,10 +22,10 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 1. Sử dụng model chuẩn và truyền systemInstruction vào đây
+    // Use stable model with system instruction
     const model = genAI.getGenerativeModel({ 
-      model: 'gemini-1.5-flash',
-      systemInstruction: systemPrompt // Đã tích hợp system prompt chính xác
+      model: 'gemini-1.0-pro',
+      systemInstruction: systemPrompt
     })
 
     // Build conversation history for Gemini
