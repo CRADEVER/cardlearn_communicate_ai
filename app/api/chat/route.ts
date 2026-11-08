@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
+const apiKey = process.env.GEMINI_API_KEY || ''
+const genAI = new GoogleGenerativeAI(apiKey)
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,7 +15,18 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-pro' })
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: 'Server error: GEMINI_API_KEY is missing in environment variables' },
+        { status: 500 }
+      )
+    }
+
+    // 1. Sử dụng model chuẩn và truyền systemInstruction vào đây
+    const model = genAI.getGenerativeModel({ 
+      model: 'gemini-1.5-flash',
+      systemInstruction: systemPrompt // Đã tích hợp system prompt chính xác
+    })
 
     // Build conversation history for Gemini
     const history: Array<{ role: string; parts: Array<{ text: string }> }> = []
@@ -35,9 +47,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ response: responseText })
   } catch (error) {
     console.error('Error calling Gemini API:', error)
-    console.error('Error details:', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { error: 'Failed to process request', details: error instanceof Error ? error.message : String(error) },
+      { 
+        error: 'Failed to process request', 
+        details: error instanceof Error ? error.message : String(error) 
+      },
       { status: 500 }
     )
   }
