@@ -21,10 +21,9 @@ export async function POST(req: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey)
-    // Sử dụng model chuẩn, không dùng systemInstruction ở đây để tránh xung đột phiên bản
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    const model = genAI.getGenerativeModel({ model: 'gemini-pro' })
 
-    // Xây dựng lịch sử chat an toàn và đưa systemPrompt vào như ngữ cảnh đầu tiên
+    // Build conversation history
     const history: Array<{ role: string; parts: Array<{ text: string }> }> = []
     
     if (systemPrompt) {
