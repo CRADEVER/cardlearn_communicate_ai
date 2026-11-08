@@ -59,12 +59,28 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
     return () => controller.abort()
   }, [reloadKey])
 
+  // Gõ 1-2 chữ: chỉ so với ĐẦU TỪ trong tiêu đề.
+  // Từ 3 chữ trở lên: tìm sâu hơn vào tiêu đề, mô tả, danh mục. Kết quả khớp tiêu đề xếp trước.
   const filteredContexts = useMemo(() => {
     const q = normalize(searchQuery.trim())
     if (!q) return contexts
-    return contexts.filter((c) =>
-      normalize(`${c.title} ${c.description} ${c.category}`).includes(q)
-    )
+
+    return contexts
+      .map((c) => {
+        const title = normalize(c.title)
+        const meta = normalize(`${c.category} ${c.description}`)
+
+        let score = 0
+        if (title.startsWith(q)) score = 4
+        else if (title.split(/\s+/).some((w) => w.startsWith(q))) score = 3
+        else if (q.length >= 3 && title.includes(q)) score = 2
+        else if (q.length >= 3 && meta.includes(q)) score = 1
+
+        return { c, score }
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.c)
   }, [contexts, searchQuery])
 
   const handleClear = () => {
@@ -81,7 +97,7 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
         <div className="relative">
           <input
             type="search"
-            placeholder="Tìm tình huống (Airport, Coffee...)"
+            placeholder="Tìm tình huống (Hotel, Shopping...)"
             aria-label="Search scenarios"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
