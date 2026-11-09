@@ -16,7 +16,16 @@ export default function Home() {
   // Chỉ dùng cho mobile: đang xem danh sách hay đang xem chat
   const [showList, setShowList] = useState(true)
 
+  // Xóa bản chat đã lưu rồi tạo lại ChatWindow.
+  // Khóa phải khớp với storageKey trong ChatWindow.tsx: `chat:${id}`
   const handleClearChat = () => {
+    if (selectedContext) {
+      try {
+        sessionStorage.removeItem(`chat:${selectedContext.id}`)
+      } catch {
+        // bị chặn thì bỏ qua
+      }
+    }
     setChatWindowKey((k) => k + 1)
   }
 
