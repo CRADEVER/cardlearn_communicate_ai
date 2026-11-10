@@ -16,7 +16,7 @@ export type PublicContext = {
   category: string
   difficulty: string
   icon: string
-  first_message: string
+  voice?: string // id giọng Kokoro
   avatar?: AvatarConfig
   scene?: SceneConfig
 }
@@ -34,7 +34,7 @@ export function toPublic(c: ServerContext): PublicContext {
     category: c.category,
     difficulty: c.difficulty,
     icon: c.icon,
-    first_message: c.first_message,
+    voice: c.voice,
     avatar: c.avatar,
     scene: c.scene,
   }
@@ -108,7 +108,7 @@ export async function loadContexts(): Promise<ServerContext[]> {
           category: c.category ?? 'General',
           difficulty: c.difficulty ?? '',
           icon: c.icon ?? '💬',
-          first_message: c.firstMessage ?? '',
+          voice: typeof c.voice === 'string' && c.voice.trim() ? c.voice.trim() : undefined,
           system_prompt: String(c.systemPrompt),
           order: typeof c.order === 'number' ? c.order : 999,
           avatar: parseAvatar(c.avatar),

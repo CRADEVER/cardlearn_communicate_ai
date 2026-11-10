@@ -1,12 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 import { ChatContext, SceneChange } from '@/types/chat'
+import { useKokoro } from '@/hooks/useKokoro'
 
 interface VideoCallProps {
   context: ChatContext
@@ -18,6 +18,7 @@ type SceneState = { time: string; background: string }
 type AvatarStatus = 'none' | 'loading' | 'ready' | 'error'
 
 const IS_DEV = process.env.NODE_ENV !== 'production'
+const DEFAULT_VOICE = 'af_heart'
 // Độ hạ tay khỏi tư thế chữ T (radian). Nếu tay giơ LÊN thay vì hạ xuống, đảo dấu hai dòng dùng hằng số này.
 const ARM_DOWN = 1.25
 
@@ -74,13 +75,13 @@ function addMinutes(time: string, minutes: number) {
 /* ---------------- Nhân vật VRM ---------------- */
 function VRMAvatar({
   url,
-  speakingRef,
+  getLevel,
   onProgress,
   onLoaded,
   onError,
 }: {
   url: string
-  speakingRef: MutableRefObject<boolean>
+  getLevel: () => number // âm lượng thật của giọng Kokoro (0..1)
   onProgress: (p: number) => void
   onLoaded: () => void
   onError: (e: unknown) => void
@@ -153,8 +154,8 @@ function VRMAvatar({
     }
     em?.setValue('blink', t < b.closedUntil ? 1 : 0)
 
-    // Mở miệng theo nhịp khi nói (giả lập, sẽ thay bằng âm thanh thật khi có TTS riêng)
-    const target = speakingRef.current ? 0.25 + Math.abs(Math.sin(t * 11)) * 0.55 : 0
+    // Nhép miệng theo âm lượng thật của giọng Kokoro (RMS thường 0.05-0.2, nhân lên cho rõ)
+    const target = Math.min(0.9, getLevel() * 6)
     mouth.current = THREE.MathUtils.damp(mouth.current, target, 18, delta)
     em?.setValue('aa', mouth.current)
     em?.setValue('happy', 0.2) // mỉm cười nhẹ
@@ -174,54 +175,27 @@ function VRMAvatar({
   return vrm ? <primitive object={vrm.scene} /> : null
 }
 
-/* ---------------- Nhân vật tạm (tình huống chưa có file VRM) ---------------- */
-function PlaceholderAvatar({ speakingRef }: { speakingRef: MutableRefObject<boolean> }) {
-  const mouthRef = useRef<THREE.Mesh>(null)
-
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime
-    const target = speakingRef.current ? 1.5 + Math.abs(Math.sin(t * 11)) * 2.5 : 0.6
-    if (mouthRef.current) {
-      mouthRef.current.scale.y = THREE.MathUtils.damp(mouthRef.current.scale.y, target, 20, delta)
-    }
-  })
-
-  return (
-    <group>
-      <mesh>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial color="#ffedd5" />
-      </mesh>
-      <mesh position={[-0.35, 0.15, 0.85]}>
-        <sphereGeometry args={[0.12, 16, 16]} />
-        <meshBasicMaterial color="#1e1b4b" />
-      </mesh>
-      <mesh position={[0.35, 0.15, 0.85]}>
-        <sphereGeometry args={[0.12, 16, 16]} />
-        <meshBasicMaterial color="#1e1b4b" />
-      </mesh>
-      <mesh ref={mouthRef} position={[0, -0.35, 0.9]}>
-        <boxGeometry args={[0.25, 0.05, 0.1]} />
-        <meshBasicMaterial color="#e11d48" />
-      </mesh>
-    </group>
-  )
-}
-
 /* ---------------- Màn hình cuộc gọi ---------------- */
 export default function VideoCall({ context, onClose }: VideoCallProps) {
-  const [messages, setMessages] = useState<CallMsg[]>(() =>
-    context.first_message
-      ? [{ id: 'greeting', role: 'assistant', content: context.first_message }]
-      : []
-  )
+  // Không có lời chào của AI: người dùng nói trước
+  const [messages, setMessages] = useState<CallMsg[]>([])
   const [isListening, setIsListening] = useState(false)
-  const [isSpeaking, setIsSpeaking] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [speechRate, setSpeechRate] = useState(1.0)
   const [supported, setSupported] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [textInput, setTextInput] = useState('')
+
+  // Giọng Kokoro (chạy trong trình duyệt)
+  const {
+    status: ttsStatus,
+    progress: ttsProgress,
+    isSpeaking,
+    speak: ttsSpeak,
+    stop: ttsStop,
+    unlock,
+    getLevel,
+  } = useKokoro()
 
   // Cảnh: giờ + nền hiện tại, và trạng thái chuyển cảnh
   const [scene, setScene] = useState<SceneState>(() => ({
@@ -243,10 +217,8 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
   const sceneRef = useRef<SceneState>(scene)
   const loadingRef = useRef(false)
   const transitioningRef = useRef(false)
-  const speakingRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const sendRef = useRef<(text: string) => void>(() => {})
-  const unlockedRef = useRef(false)
   const endRef = useRef<HTMLDivElement>(null)
 
   messagesRef.current = messages
@@ -254,9 +226,10 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
 
   const atmosphere = useMemo(() => getAtmosphere(scene.time), [scene.time])
   const bgImage = context.scene?.backgrounds[scene.background]?.image
-  const useVrm = !!context.avatar && avatarStatus !== 'error'
+  const showAvatar = !!context.avatar && avatarStatus !== 'error'
   const camY = context.avatar?.cameraY ?? 1.3
   const camDist = context.avatar?.cameraDistance ?? 2.4
+  const voice = context.voice ?? DEFAULT_VOICE
 
   // Tải trước các ảnh nền để lúc chuyển cảnh không bị nháy
   useEffect(() => {
@@ -271,61 +244,11 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isLoading])
 
-  const setSpeaking = (v: boolean) => {
-    speakingRef.current = v
-    setIsSpeaking(v)
-  }
-
-  /* ---------- Giọng nói ra (trả về Promise, xong khi nói hết) ---------- */
-  const speak = useCallback((text: string): Promise<void> => {
-    return new Promise((resolve) => {
-      const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
-      if (!synth) {
-        resolve()
-        return
-      }
-
-      synth.cancel()
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = 'en-US'
-      utterance.rate = rateRef.current
-
-      const voices = synth.getVoices()
-      const voice =
-        voices.find((v) => v.lang === 'en-US' && /google|natural|online/i.test(v.name)) ??
-        voices.find((v) => v.lang === 'en-US') ??
-        voices.find((v) => v.lang.startsWith('en'))
-      if (voice) utterance.voice = voice
-
-      let timer: ReturnType<typeof setTimeout>
-      let done = false
-      const finish = () => {
-        if (done) return
-        done = true
-        clearTimeout(timer)
-        speakingRef.current = false
-        setIsSpeaking(false)
-        resolve()
-      }
-      // Phòng trình duyệt không báo onend
-      timer = setTimeout(finish, Math.max(4000, text.length * 120 + 3000))
-
-      utterance.onstart = () => {
-        speakingRef.current = true
-        setIsSpeaking(true)
-      }
-      utterance.onend = finish
-      utterance.onerror = finish
-      synth.speak(utterance)
-    })
-  }, [])
-
-  // iOS Safari chặn tiếng nếu lần đầu không phát ngay trong thao tác chạm
-  const unlockSpeech = () => {
-    if (unlockedRef.current || !window.speechSynthesis) return
-    unlockedRef.current = true
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(''))
-  }
+  /* ---------- Giọng nói ra: Kokoro (Promise xong khi đọc hết) ---------- */
+  const speak = useCallback(
+    (text: string) => ttsSpeak(text, { voice, speed: rateRef.current }),
+    [ttsSpeak, voice]
+  )
 
   /* ---------- Chuyển cảnh: tối dần → đổi nền/giờ → hiện chữ → sáng lại ---------- */
   const applyScene = useCallback(
@@ -368,8 +291,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
       loadingRef.current = true
       setIsLoading(true)
       setError(null)
-      window.speechSynthesis?.cancel()
-      setSpeaking(false)
+      ttsStop()
 
       const history = messagesRef.current.map((m) => ({ role: m.role, content: m.content }))
       const userMsg: CallMsg = { id: crypto.randomUUID(), role: 'user', content: text }
@@ -418,7 +340,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
         if (!controller.signal.aborted) setIsLoading(false)
       }
     },
-    [context.id, context.scene, speak, applyScene]
+    [context.id, context.scene, speak, applyScene, ttsStop]
   )
   sendRef.current = sendMessage
 
@@ -462,28 +384,22 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
     }
   }, [])
 
-  // Đọc lời chào khi bắt đầu gọi
+  // Dọn khi thoát cuộc gọi (useKokoro tự dọn worker và âm thanh)
   useEffect(() => {
-    if (context.first_message) void speak(context.first_message)
-    return () => {
-      window.speechSynthesis?.cancel()
-      abortRef.current?.abort()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => abortRef.current?.abort()
   }, [])
 
   const toggleListening = () => {
     const rec = recognitionRef.current
     if (!rec || isLoading || transitioning) return
-    unlockSpeech()
+    unlock() // iOS/Safari chỉ cho phát tiếng nếu đã "mở khóa" trong thao tác chạm
 
     if (isListening) {
       rec.stop()
       return
     }
     // Ngắt giọng AI trước khi nghe để micro không thu lại tiếng loa
-    window.speechSynthesis?.cancel()
-    setSpeaking(false)
+    ttsStop()
     setError(null)
     try {
       rec.start()
@@ -495,10 +411,10 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
 
   const handleEndCall = useCallback(() => {
     recognitionRef.current?.abort()
-    window.speechSynthesis?.cancel()
+    ttsStop()
     abortRef.current?.abort()
     onClose()
-  }, [onClose])
+  }, [onClose, ttsStop])
 
   // Nhấn Esc để cúp máy
   useEffect(() => {
@@ -562,30 +478,25 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
             style={{ backgroundColor: atmosphere.tint }}
           />
 
-          <div className="absolute inset-0">
-            <Canvas
-              key={useVrm ? 'vrm' : 'placeholder'}
-              dpr={[1, 2]}
-              gl={{ alpha: true, antialias: true }}
-              style={{ background: 'transparent' }}
-              camera={
-                useVrm
-                  ? { position: [0, camY, camDist], fov: 30 }
-                  : { position: [0, 0, 4.2], fov: 40 }
-              }
-              onCreated={({ camera }) => camera.lookAt(0, useVrm ? camY - 0.05 : 0, 0)}
-            >
-              {/* Độ sáng thay đổi theo giờ. Nếu nhân vật quá tối/sáng, chỉnh hai con số 0.8 và 2.0 */}
-              <ambientLight intensity={0.8 * atmosphere.light} />
-              <directionalLight
-                position={[1, 2, 3]}
-                intensity={2.0 * atmosphere.light}
-                color={atmosphere.light < 0.7 ? '#a9b8ff' : '#ffffff'}
-              />
-              {useVrm && context.avatar ? (
+          {showAvatar && context.avatar && (
+            <div className="absolute inset-0">
+              <Canvas
+                dpr={[1, 2]}
+                gl={{ alpha: true, antialias: true }}
+                style={{ background: 'transparent' }}
+                camera={{ position: [0, camY, camDist], fov: 30 }}
+                onCreated={({ camera }) => camera.lookAt(0, camY - 0.05, 0)}
+              >
+                {/* Độ sáng thay đổi theo giờ. Nếu nhân vật quá tối/sáng, chỉnh hai con số 0.8 và 2.0 */}
+                <ambientLight intensity={0.8 * atmosphere.light} />
+                <directionalLight
+                  position={[1, 2, 3]}
+                  intensity={2.0 * atmosphere.light}
+                  color={atmosphere.light < 0.7 ? '#a9b8ff' : '#ffffff'}
+                />
                 <VRMAvatar
                   url={context.avatar.model}
-                  speakingRef={speakingRef}
+                  getLevel={getLevel}
                   onProgress={setAvatarProgress}
                   onLoaded={() => setAvatarStatus('ready')}
                   onError={(e) => {
@@ -593,11 +504,9 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
                     setAvatarStatus('error')
                   }}
                 />
-              ) : (
-                <PlaceholderAvatar speakingRef={speakingRef} />
-              )}
-            </Canvas>
-          </div>
+              </Canvas>
+            </div>
+          )}
 
           {/* Giờ hiện tại trong cảnh */}
           {context.scene && (
@@ -613,7 +522,24 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
           )}
           {avatarStatus === 'error' && (
             <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-xl bg-red-950/80 px-3 py-1.5 text-xs text-red-300">
-              Không tải được file VRM, đang dùng nhân vật tạm.
+              Không tải được file VRM. Kiểm tra đường dẫn &quot;avatar.model&quot; trong config.json.
+            </div>
+          )}
+          {avatarStatus === 'none' && (
+            <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-xl bg-black/60 px-3 py-1.5 text-xs text-gray-300">
+              Tình huống này chưa có nhân vật (thêm mục &quot;avatar&quot; vào config.json).
+            </div>
+          )}
+
+          {/* Trạng thái tải giọng Kokoro */}
+          {ttsStatus === 'loading' && (
+            <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-gray-200 backdrop-blur-md">
+              Đang tải giọng nói... {ttsProgress > 0 ? `${Math.round(ttsProgress * 100)}%` : ''}
+            </div>
+          )}
+          {ttsStatus === 'error' && (
+            <div className="absolute right-3 top-3 rounded-xl bg-red-950/80 px-3 py-1.5 text-xs text-red-300">
+              Không tải được giọng Kokoro, AI sẽ chỉ hiện chữ.
             </div>
           )}
 
@@ -656,7 +582,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  unlockSpeech()
+                  unlock()
                   sendMessage(textInput)
                   setTextInput('')
                 }}

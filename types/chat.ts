@@ -15,7 +15,8 @@ export interface SceneConfig {
   backgrounds: Record<string, SceneBackground>
 }
 
-// Ngữ cảnh gửi cho trình duyệt. KHÔNG có system_prompt
+// Ngữ cảnh gửi cho trình duyệt. KHÔNG có system_prompt.
+// Không có first_message: người dùng luôn là người nói trước.
 export interface ChatContext {
   id: string
   title: string
@@ -23,7 +24,7 @@ export interface ChatContext {
   category: string
   difficulty: string
   icon: string
-  first_message: string
+  voice?: string // id giọng Kokoro, ví dụ "af_heart", "am_michael", "bf_emma"
   avatar?: AvatarConfig
   scene?: SceneConfig
 }

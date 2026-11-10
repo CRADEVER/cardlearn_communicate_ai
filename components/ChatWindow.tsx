@@ -25,23 +25,9 @@ function loadSaved(contextId: string): Message[] | null {
   }
 }
 
-function makeGreeting(context: ChatContext): Message[] {
-  if (!context.first_message) return []
-  return [
-    {
-      id: 'greeting',
-      role: 'assistant',
-      content: context.first_message,
-      timestamp: new Date(),
-    },
-  ]
-}
-
 export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWindowProps) {
-  // Lời chào lấy từ dữ liệu có sẵn, không gọi AI
-  const [messages, setMessages] = useState<Message[]>(
-    () => loadSaved(context.id) ?? makeGreeting(context)
-  )
+  // Người dùng là người mở đầu: chat mới bắt đầu trống, không có lời chào của AI
+  const [messages, setMessages] = useState<Message[]>(() => loadSaved(context.id) ?? [])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -204,7 +190,7 @@ export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWi
         {messages.length === 0 && !isLoading && (
           <div className="py-8 text-center text-gray-500">
             <p className="text-lg">Start a conversation: {context.title}</p>
-            <p className="mt-2 text-sm">Type your message below to begin practicing English</p>
+            <p className="mt-2 text-sm">Say hello first, the AI will answer you in character</p>
           </div>
         )}
 
