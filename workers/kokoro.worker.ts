@@ -1,4 +1,3 @@
-/// <reference lib="webworker" />
 // Chạy Kokoro (TTS 82M tham số) trong Web Worker để không làm đơ giao diện / animation VRM.
 import { KokoroTTS } from 'kokoro-js'
 
@@ -9,7 +8,11 @@ type InMsg =
   | { type: 'generate'; id: number; text: string; voice: string; speed: number }
   | { type: 'cancel'; upTo: number }
 
-const ctx = self as unknown as DedicatedWorkerGlobalScope
+// Không dùng lib "webworker" vì nó xung đột kiểu với "dom" khi tsc build cả project
+const ctx = self as unknown as {
+  postMessage(message: unknown, transfer?: Transferable[]): void
+  onmessage: ((e: MessageEvent<InMsg>) => void) | null
+}
 
 let tts: KokoroTTS | null = null
 let cancelledUpTo = 0
@@ -64,7 +67,7 @@ async function generate(msg: Extract<InMsg, { type: 'generate' }>) {
       const result = await tts.generate(sentence, { voice: voice as any, speed })
       if (id <= cancelledUpTo) return
       const audio = result.audio as Float32Array
-      ctx.postMessage({ type: 'chunk', id, audio, sampleRate: result.sampling_rate }, [audio.buffer])
+      ctx.postMessage({ type: 'chunk', id, audio, sampleRate: result.sampling_rate }, [audio.buffer as ArrayBuffer])
     }
     ctx.postMessage({ type: 'done', id })
   } catch (e) {
@@ -72,7 +75,7 @@ async function generate(msg: Extract<InMsg, { type: 'generate' }>) {
   }
 }
 
-ctx.onmessage = (e: MessageEvent<InMsg>) => {
+ctx.onmessage = (e) => {
   const msg = e.data
   if (msg.type === 'init') {
     load()
