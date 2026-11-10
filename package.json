@@ -13,6 +13,7 @@
     "@pixiv/three-vrm": "^3.5.5",
     "@react-three/drei": "^9.92.7",
     "@react-three/fiber": "^8.15.12",
+    "kokoro-js": "^1.2.1",
     "lucide-react": "^0.344.0",
     "next": "14.0.4",
     "react": "^18",
