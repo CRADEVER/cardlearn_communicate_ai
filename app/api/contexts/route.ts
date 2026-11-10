@@ -8,8 +8,7 @@ export async function GET() {
   try {
     const contexts = await loadContexts()
 
-    // toPublic đã bỏ system_prompt; giữ lại voice, avatar, scene để VTuber + nền hoạt động.
-    // (Bản cũ chỉ liệt kê tay vài trường nên avatar/scene không bao giờ tới trình duyệt.)
+    // toPublic bỏ system_prompt nhưng giữ voice, avatar, scene
     return NextResponse.json(contexts.map(toPublic), {
       headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' },
     })
