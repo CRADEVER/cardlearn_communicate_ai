@@ -26,9 +26,9 @@ class SkipMinifyEsmAssets {
 
 const nextConfig = {
   experimental: {
-    // Để Vercel đóng gói thư mục chats/ (lib/contexts.ts đọc nó bằng fs)
-    outputFileTracingIncludes: {
-      '/api/**/*': ['./chats/**/*'],
+    // Server không dùng hai gói native này (Kokoro chạy trên trình duyệt), loại khỏi bước dò file cho nhẹ.
+    outputFileTracingExcludes: {
+      '*': ['node_modules/onnxruntime-node/**/*', 'node_modules/sharp/**/*', 'node_modules/@img/**/*'],
     },
   },
 
