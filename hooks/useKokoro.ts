@@ -27,6 +27,8 @@ export function useKokoro() {
   const [status, setStatus] = useState<TtsStatus>('loading')
   const [progress, setProgress] = useState(0)
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isGenerating, setIsGenerating] = useState(false) // đã gửi chữ cho Kokoro, chưa có âm thanh đầu tiên
+  const [lastError, setLastError] = useState<string | null>(null)
 
   const workerRef = useRef<Worker | null>(null)
   const statusRef = useRef<TtsStatus>('loading')
@@ -105,6 +107,7 @@ export function useKokoro() {
     pendingRef.current.forEach((p) => p.resolve())
     pendingRef.current.clear()
     setIsSpeaking(false)
+    setIsGenerating(false)
   }, [])
 
   const speak = useCallback(
@@ -117,6 +120,8 @@ export function useKokoro() {
       if (!ok || epoch !== epochRef.current) return // lỗi, hoặc đã bị stop() trong lúc chờ
 
       ensureAudio()
+      setLastError(null)
+      setIsGenerating(true)
       const id = ++idRef.current
       return new Promise<void>((resolve) => {
         pendingRef.current.set(id, { resolve, workerDone: false, active: 0 })
@@ -173,6 +178,7 @@ export function useKokoro() {
           const c = audioCtxRef.current
           const analyser = analyserRef.current
           if (!p || !c || !analyser) break
+          setIsGenerating(false)
           if (c.state === 'suspended') void c.resume()
 
           const audio = m.audio as Float32Array
@@ -198,6 +204,7 @@ export function useKokoro() {
         }
         case 'done': {
           const p = pendingRef.current.get(m.id)
+          setIsGenerating(false)
           if (p) {
             p.workerDone = true
             finishIfDone(m.id)
@@ -206,6 +213,8 @@ export function useKokoro() {
         }
         case 'error': {
           console.error('Kokoro lỗi:', m.message)
+          setLastError(String(m.message))
+          setIsGenerating(false)
           if (m.id === 0 || statusRef.current === 'loading') {
             setReady('error') // lỗi khi tải model
           } else {
@@ -248,5 +257,5 @@ export function useKokoro() {
     }
   }, [setReady, finishIfDone])
 
-  return { status, progress, isSpeaking, speak, stop, unlock, getLevel }
+  return { status, progress, isSpeaking, isGenerating, lastError, speak, stop, unlock, getLevel }
 }

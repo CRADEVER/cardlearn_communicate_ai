@@ -119,8 +119,8 @@ function VRMAvatar({
         // Mặc định VRoid xuất ra tư thế chữ T: hạ hai tay xuống
         const leftArm = v.humanoid.getNormalizedBoneNode('leftUpperArm')
         const rightArm = v.humanoid.getNormalizedBoneNode('rightUpperArm')
-        if (leftArm) leftArm.rotation.z = -ARM_DOWN
-        if (rightArm) rightArm.rotation.z = ARM_DOWN
+        if (leftArm) leftArm.rotation.z = ARM_DOWN
+        if (rightArm) rightArm.rotation.z = -ARM_DOWN
 
         loaded = v
         setVrm(v)
@@ -191,6 +191,8 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
     status: ttsStatus,
     progress: ttsProgress,
     isSpeaking,
+    isGenerating,
+    lastError: ttsError,
     speak: ttsSpeak,
     stop: ttsStop,
     unlock,
@@ -432,9 +434,11 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
       ? { text: 'Listening to you...', color: 'bg-yellow-400' }
       : isLoading
         ? { text: 'Thinking...', color: 'bg-purple-400' }
-        : isSpeaking
-          ? { text: 'Speaking...', color: 'bg-brand-400' }
-          : { text: 'Your turn', color: 'bg-emerald-400' }
+        : isGenerating
+          ? { text: 'Preparing voice...', color: 'bg-purple-400' }
+          : isSpeaking
+            ? { text: 'Speaking...', color: 'bg-brand-400' }
+            : { text: 'Your turn', color: 'bg-emerald-400' }
 
   return (
     <div
@@ -540,6 +544,12 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
           {ttsStatus === 'error' && (
             <div className="absolute right-3 top-3 rounded-xl bg-red-950/80 px-3 py-1.5 text-xs text-red-300">
               Không tải được giọng Kokoro, AI sẽ chỉ hiện chữ.
+            </div>
+          )}
+
+          {ttsStatus === 'ready' && ttsError && (
+            <div className="absolute right-3 top-3 max-w-[60%] rounded-xl bg-red-950/80 px-3 py-1.5 text-xs text-red-300">
+              Lỗi tạo giọng: {ttsError}
             </div>
           )}
 
