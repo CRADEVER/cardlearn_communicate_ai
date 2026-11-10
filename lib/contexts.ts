@@ -1,7 +1,7 @@
 import 'server-only'
 import { readdir, readFile } from 'fs/promises'
 import { join } from 'path'
-import type { AvatarConfig, SceneConfig } from '@/types/chat'
+import type { AvatarConfig, SceneConfig, VoiceConfig } from '@/types/chat'
 
 const CHATS_DIR = join(process.cwd(), 'chats')
 // Dev: đọc lại file mỗi lần để sửa config thấy ngay. Production: cache.
@@ -16,7 +16,7 @@ export type PublicContext = {
   category: string
   difficulty: string
   icon: string
-  voice?: string // id giọng Kokoro
+  voice?: VoiceConfig
   avatar?: AvatarConfig
   scene?: SceneConfig
 }
@@ -37,6 +37,18 @@ export function toPublic(c: ServerContext): PublicContext {
     voice: c.voice,
     avatar: c.avatar,
     scene: c.scene,
+  }
+}
+
+function parseVoice(raw: any): VoiceConfig | undefined {
+  if (!raw || (raw.gender !== 'female' && raw.gender !== 'male')) return undefined
+  return {
+    gender: raw.gender,
+    pitch: typeof raw.pitch === 'number' ? raw.pitch : undefined,
+    rate: typeof raw.rate === 'number' ? raw.rate : undefined,
+    preferred: Array.isArray(raw.preferred)
+      ? raw.preferred.filter((x: unknown): x is string => typeof x === 'string')
+      : undefined,
   }
 }
 
@@ -108,7 +120,7 @@ export async function loadContexts(): Promise<ServerContext[]> {
           category: c.category ?? 'General',
           difficulty: c.difficulty ?? '',
           icon: c.icon ?? '💬',
-          voice: typeof c.voice === 'string' && c.voice.trim() ? c.voice.trim() : undefined,
+          voice: parseVoice(c.voice),
           system_prompt: String(c.systemPrompt),
           order: typeof c.order === 'number' ? c.order : 999,
           avatar: parseAvatar(c.avatar),

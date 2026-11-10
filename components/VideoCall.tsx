@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 import { ChatContext, SceneChange } from '@/types/chat'
-import { useKokoro } from '@/hooks/useKokoro'
+import { useBrowserVoice } from '@/hooks/useBrowserVoice'
 
 interface VideoCallProps {
   context: ChatContext
@@ -18,7 +18,6 @@ type SceneState = { time: string; background: string }
 type AvatarStatus = 'none' | 'loading' | 'ready' | 'error'
 
 const IS_DEV = process.env.NODE_ENV !== 'production'
-const DEFAULT_VOICE = 'af_heart'
 // Độ hạ tay khỏi tư thế chữ T (radian). Nếu tay giơ LÊN thay vì hạ xuống, đảo dấu hai dòng dùng hằng số này.
 const ARM_DOWN = 1.25
 
@@ -81,7 +80,7 @@ function VRMAvatar({
   onError,
 }: {
   url: string
-  getLevel: () => number // âm lượng thật của giọng Kokoro (0..1)
+  getLevel: () => number // độ mở miệng giả lập khi đang nói (0..~0.15)
   onProgress: (p: number) => void
   onLoaded: () => void
   onError: (e: unknown) => void
@@ -154,7 +153,7 @@ function VRMAvatar({
     }
     em?.setValue('blink', t < b.closedUntil ? 1 : 0)
 
-    // Nhép miệng theo âm lượng thật của giọng Kokoro (RMS thường 0.05-0.2, nhân lên cho rõ)
+    // Nhép miệng theo mức mô phỏng từ useBrowserVoice (0..~0.15, nhân lên cho rõ)
     const target = Math.min(0.9, getLevel() * 6)
     mouth.current = THREE.MathUtils.damp(mouth.current, target, 18, delta)
     em?.setValue('aa', mouth.current)
@@ -186,19 +185,18 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
   const [error, setError] = useState<string | null>(null)
   const [textInput, setTextInput] = useState('')
 
-  // Giọng Kokoro (chạy trong trình duyệt)
+  // Giọng có sẵn của trình duyệt, chọn theo giới tính nhân vật trong config.json
   const {
-    status: ttsStatus,
-    progress: ttsProgress,
-    backend: ttsBackend,
+    supported: voiceSupported,
     isSpeaking,
-    isGenerating,
-    lastError: ttsError,
     speak: ttsSpeak,
     stop: ttsStop,
     unlock,
     getLevel,
-  } = useKokoro()
+    voiceName,
+    genderMatched,
+    wantedGender,
+  } = useBrowserVoice(context.voice, context.id)
 
   // Cảnh: giờ + nền hiện tại, và trạng thái chuyển cảnh
   const [scene, setScene] = useState<SceneState>(() => ({
@@ -232,7 +230,6 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
   const showAvatar = !!context.avatar && avatarStatus !== 'error'
   const camY = context.avatar?.cameraY ?? 1.3
   const camDist = context.avatar?.cameraDistance ?? 2.4
-  const voice = context.voice ?? DEFAULT_VOICE
 
   // Tải trước các ảnh nền để lúc chuyển cảnh không bị nháy
   useEffect(() => {
@@ -247,10 +244,10 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isLoading])
 
-  /* ---------- Giọng nói ra: Kokoro (Promise xong khi đọc hết) ---------- */
+  /* ---------- Giọng nói ra: giọng trình duyệt (Promise xong khi đọc hết) ---------- */
   const speak = useCallback(
-    (text: string) => ttsSpeak(text, { voice, speed: rateRef.current }),
-    [ttsSpeak, voice]
+    (text: string) => ttsSpeak(text, { speed: rateRef.current }),
+    [ttsSpeak]
   )
 
   /* ---------- Chuyển cảnh: tối dần → đổi nền/giờ → hiện chữ → sáng lại ---------- */
@@ -387,7 +384,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
     }
   }, [])
 
-  // Dọn khi thoát cuộc gọi (useKokoro tự dọn worker và âm thanh)
+  // Dọn khi thoát cuộc gọi (useBrowserVoice tự hủy giọng đang đọc)
   useEffect(() => {
     return () => abortRef.current?.abort()
   }, [])
@@ -435,11 +432,9 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
       ? { text: 'Listening to you...', color: 'bg-yellow-400' }
       : isLoading
         ? { text: 'Thinking...', color: 'bg-purple-400' }
-        : isGenerating
-          ? { text: 'Preparing voice...', color: 'bg-purple-400' }
-          : isSpeaking
-            ? { text: 'Speaking...', color: 'bg-brand-400' }
-            : { text: 'Your turn', color: 'bg-emerald-400' }
+        : isSpeaking
+          ? { text: 'Speaking...', color: 'bg-brand-400' }
+          : { text: 'Your turn', color: 'bg-emerald-400' }
 
   return (
     <div
@@ -536,28 +531,18 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
             </div>
           )}
 
-          {/* Trạng thái tải giọng Kokoro */}
-          {ttsStatus === 'loading' && (
-            <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-gray-200 backdrop-blur-md">
-              Đang tải giọng nói... {ttsProgress > 0 ? `${Math.round(ttsProgress * 100)}%` : ''}
-            </div>
-          )}
-          {ttsStatus === 'ready' && ttsBackend && !ttsError && (
-            <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/50 px-3 py-1 text-xs text-gray-300 backdrop-blur-md">
-              Voice: {ttsBackend === 'webgpu' ? 'GPU ⚡' : 'CPU'}
-            </div>
-          )}
-          {ttsStatus === 'error' && (
+          {/* Giọng đang dùng (giúp kiểm tra giới tính đúng chưa) */}
+          {voiceSupported === false ? (
             <div className="absolute right-3 top-3 rounded-xl bg-red-950/80 px-3 py-1.5 text-xs text-red-300">
-              Không tải được giọng Kokoro, AI sẽ chỉ hiện chữ.
+              Trình duyệt này không có giọng đọc, AI sẽ chỉ hiện chữ.
             </div>
-          )}
-
-          {ttsStatus === 'ready' && ttsError && (
-            <div className="absolute right-3 top-3 max-w-[60%] rounded-xl bg-red-950/80 px-3 py-1.5 text-xs text-red-300">
-              Lỗi tạo giọng: {ttsError}
+          ) : voiceName ? (
+            <div className="absolute right-3 top-3 max-w-[60%] truncate rounded-full border border-white/10 bg-black/50 px-3 py-1 text-xs text-gray-300 backdrop-blur-md">
+              🔊 {voiceName}
+              {wantedGender ? (wantedGender === 'female' ? ' · nữ' : ' · nam') : ''}
+              {!genderMatched && ' (máy không có giọng đúng giới, đã chỉnh cao độ)'}
             </div>
-          )}
+          ) : null}
 
           {/* Trạng thái + phụ đề */}
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3 sm:p-4">

@@ -15,6 +15,14 @@ export interface SceneConfig {
   backgrounds: Record<string, SceneBackground>
 }
 
+// Giọng đọc của nhân vật (giọng có sẵn của trình duyệt)
+export interface VoiceConfig {
+  gender: 'female' | 'male'
+  pitch?: number       // cao độ, 1 = bình thường (0.5 trầm ... 1.5 cao)
+  rate?: number        // tốc độ riêng của nhân vật, 1 = bình thường
+  preferred?: string[] // tên giọng ưa thích nếu máy có, ví dụ ["Aria", "Jenny"]
+}
+
 // Ngữ cảnh gửi cho trình duyệt. KHÔNG có system_prompt.
 // Không có first_message: người dùng luôn là người nói trước.
 export interface ChatContext {
@@ -24,7 +32,7 @@ export interface ChatContext {
   category: string
   difficulty: string
   icon: string
-  voice?: string // id giọng Kokoro, ví dụ "af_heart", "am_michael", "bf_emma"
+  voice?: VoiceConfig
   avatar?: AvatarConfig
   scene?: SceneConfig
 }
