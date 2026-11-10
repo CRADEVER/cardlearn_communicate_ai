@@ -1,5 +1,21 @@
-// Ngữ cảnh gửi cho trình trình duyệt. KHÔNG có system_prompt
-// (prompt chỉ nằm ở server, xem lib/contexts.ts)
+export interface AvatarConfig {
+  model: string
+  cameraY?: number        // độ cao camera (mét), chỉnh nếu khung hình lệch
+  cameraDistance?: number // khoảng cách camera tới nhân vật
+}
+
+export interface SceneBackground {
+  image: string
+  description: string // để AI biết nền này là nơi nào
+}
+
+export interface SceneConfig {
+  defaultBackground: string
+  defaultTime: string // "HH:MM" 24 giờ
+  backgrounds: Record<string, SceneBackground>
+}
+
+// Ngữ cảnh gửi cho trình duyệt. KHÔNG có system_prompt
 export interface ChatContext {
   id: string
   title: string
@@ -8,6 +24,15 @@ export interface ChatContext {
   difficulty: string
   icon: string
   first_message: string
+  avatar?: AvatarConfig
+  scene?: SceneConfig
+}
+
+// Chỉ dẫn chuyển cảnh do AI đề xuất (đã được server kiểm tra)
+export interface SceneChange {
+  time?: string
+  background?: string
+  caption?: string
 }
 
 export interface Message {
@@ -17,5 +42,4 @@ export interface Message {
   timestamp: Date
 }
 
-// Giữ lại để file nào còn import cũ không bị lỗi
 export type Difficulty = string

@@ -1,12 +1,15 @@
 import 'server-only'
 import { readdir, readFile } from 'fs/promises'
 import { join } from 'path'
+import type { AvatarConfig, SceneConfig } from '@/types/chat'
 
 const CHATS_DIR = join(process.cwd(), 'chats')
 // Dev: đọc lại file mỗi lần để sửa config thấy ngay. Production: cache.
 const USE_CACHE = process.env.NODE_ENV === 'production'
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
-export type ServerContext = {
+// Phần được phép gửi cho trình duyệt
+export type PublicContext = {
   id: string
   title: string
   description: string
@@ -14,15 +17,14 @@ export type ServerContext = {
   difficulty: string
   icon: string
   first_message: string
+  avatar?: AvatarConfig
+  scene?: SceneConfig
+}
+
+export type ServerContext = PublicContext & {
   system_prompt: string // chỉ dùng ở server
   order: number
 }
-
-// Danh sách trường ĐƯỢC PHÉP gửi cho trình duyệt
-export type PublicContext = Pick<
-  ServerContext,
-  'id' | 'title' | 'description' | 'category' | 'difficulty' | 'icon' | 'first_message'
->
 
 export function toPublic(c: ServerContext): PublicContext {
   return {
@@ -33,6 +35,41 @@ export function toPublic(c: ServerContext): PublicContext {
     difficulty: c.difficulty,
     icon: c.icon,
     first_message: c.first_message,
+    avatar: c.avatar,
+    scene: c.scene,
+  }
+}
+
+function parseAvatar(raw: any): AvatarConfig | undefined {
+  if (!raw || typeof raw.model !== 'string' || !raw.model.startsWith('/')) return undefined
+  return {
+    model: raw.model,
+    cameraY: typeof raw.cameraY === 'number' ? raw.cameraY : undefined,
+    cameraDistance: typeof raw.cameraDistance === 'number' ? raw.cameraDistance : undefined,
+  }
+}
+
+function parseScene(raw: any): SceneConfig | undefined {
+  if (!raw || typeof raw.backgrounds !== 'object' || raw.backgrounds === null) return undefined
+
+  const backgrounds: SceneConfig['backgrounds'] = {}
+  for (const [key, value] of Object.entries<any>(raw.backgrounds)) {
+    if (value && typeof value.image === 'string' && value.image.startsWith('/')) {
+      backgrounds[key] = {
+        image: value.image,
+        description: typeof value.description === 'string' ? value.description : key,
+      }
+    }
+  }
+
+  const keys = Object.keys(backgrounds)
+  if (keys.length === 0) return undefined
+
+  return {
+    defaultBackground: keys.includes(raw.defaultBackground) ? raw.defaultBackground : keys[0],
+    defaultTime:
+      typeof raw.defaultTime === 'string' && TIME_RE.test(raw.defaultTime) ? raw.defaultTime : '12:00',
+    backgrounds,
   }
 }
 
@@ -74,6 +111,8 @@ export async function loadContexts(): Promise<ServerContext[]> {
           first_message: c.firstMessage ?? '',
           system_prompt: String(c.systemPrompt),
           order: typeof c.order === 'number' ? c.order : 999,
+          avatar: parseAvatar(c.avatar),
+          scene: parseScene(c.scene),
         }
       } catch (error) {
         console.error(`Error reading config for ${folder.name}:`, error)
@@ -97,7 +136,6 @@ export async function loadContexts(): Promise<ServerContext[]> {
     return true
   })
 
-  // Không cache danh sách rỗng, để lần gọi sau còn cơ hội đọc lại
   if (USE_CACHE && unique.length > 0) cache = unique
 
   return unique
