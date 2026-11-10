@@ -190,6 +190,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
   const {
     status: ttsStatus,
     progress: ttsProgress,
+    backend: ttsBackend,
     isSpeaking,
     isGenerating,
     lastError: ttsError,
@@ -539,6 +540,11 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
           {ttsStatus === 'loading' && (
             <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-gray-200 backdrop-blur-md">
               Đang tải giọng nói... {ttsProgress > 0 ? `${Math.round(ttsProgress * 100)}%` : ''}
+            </div>
+          )}
+          {ttsStatus === 'ready' && ttsBackend && !ttsError && (
+            <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/50 px-3 py-1 text-xs text-gray-300 backdrop-blur-md">
+              Voice: {ttsBackend === 'webgpu' ? 'GPU ⚡' : 'CPU'}
             </div>
           )}
           {ttsStatus === 'error' && (

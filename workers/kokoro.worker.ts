@@ -25,7 +25,7 @@ function splitSentences(text: string): string[] {
   let carry = ''
   for (const s of raw) {
     const merged = carry ? `${carry} ${s}` : s
-    if (merged.length < 14) carry = merged // câu quá ngắn thì gộp với câu sau
+    if (merged.length < 10) carry = merged // câu quá ngắn thì gộp với câu sau
     else {
       out.push(merged)
       carry = ''
@@ -35,7 +35,7 @@ function splitSentences(text: string): string[] {
   return out
 }
 
-async function load() {
+async function load(): Promise<'webgpu' | 'wasm'> {
   const files = new Map<string, { loaded: number; total: number }>()
   const progress_callback = (p: any) => {
     if (p?.status === 'progress' && p.file) {
@@ -50,12 +50,39 @@ async function load() {
     }
   }
 
-  // q8 + wasm: ~90 MB, chạy được trên mọi trình duyệt, và được cache cho lần sau
-  tts = await KokoroTTS.from_pretrained(MODEL_ID, {
+  // "Chạy thử" một câu ngắn ngay khi tải xong: lần đầu ONNX phải biên dịch/khởi tạo rất lâu,
+  // làm sẵn ở đây thì câu trả lời đầu tiên của AI không phải chờ phần đó.
+  const warmUp = async (model: KokoroTTS) => {
+    await model.generate('Hello.', { voice: 'af_heart' as any, speed: 1 })
+  }
+
+  // 1) Ưu tiên card đồ họa (WebGPU): nhanh hơn CPU rất nhiều. Cần model fp32 (~320 MB, tải 1 lần rồi được cache).
+  try {
+    const gpu = (self as any).navigator?.gpu
+    if (gpu && (await gpu.requestAdapter())) {
+      const model = await KokoroTTS.from_pretrained(MODEL_ID, {
+        dtype: 'fp32',
+        device: 'webgpu',
+        progress_callback,
+      })
+      await warmUp(model)
+      tts = model
+      return 'webgpu'
+    }
+  } catch (e) {
+    console.warn('WebGPU không dùng được, chuyển sang CPU:', e)
+    files.clear()
+  }
+
+  // 2) Dự phòng: CPU (WASM), model q8 ~90 MB, chạy được trên mọi trình duyệt
+  const model = await KokoroTTS.from_pretrained(MODEL_ID, {
     dtype: 'q8',
     device: 'wasm',
     progress_callback,
   })
+  await warmUp(model)
+  tts = model
+  return 'wasm'
 }
 
 async function generate(msg: Extract<InMsg, { type: 'generate' }>) {
@@ -79,7 +106,7 @@ ctx.onmessage = (e) => {
   const msg = e.data
   if (msg.type === 'init') {
     load()
-      .then(() => ctx.postMessage({ type: 'ready' }))
+      .then((backend) => ctx.postMessage({ type: 'ready', backend }))
       .catch((err) => ctx.postMessage({ type: 'error', id: 0, message: String(err?.message ?? err) }))
   } else if (msg.type === 'generate') {
     chain = chain.then(() => generate(msg))

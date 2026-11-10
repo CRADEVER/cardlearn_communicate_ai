@@ -29,6 +29,7 @@ export function useKokoro() {
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false) // đã gửi chữ cho Kokoro, chưa có âm thanh đầu tiên
   const [lastError, setLastError] = useState<string | null>(null)
+  const [backend, setBackend] = useState<'webgpu' | 'wasm' | null>(null)
 
   const workerRef = useRef<Worker | null>(null)
   const statusRef = useRef<TtsStatus>('loading')
@@ -171,6 +172,8 @@ export function useKokoro() {
           setProgress(m.value)
           break
         case 'ready':
+          console.info('Kokoro chạy bằng:', m.backend) // "webgpu" = nhanh, "wasm" = CPU chậm hơn
+          setBackend(m.backend)
           setReady('ready')
           break
         case 'chunk': {
@@ -257,5 +260,5 @@ export function useKokoro() {
     }
   }, [setReady, finishIfDone])
 
-  return { status, progress, isSpeaking, isGenerating, lastError, speak, stop, unlock, getLevel }
+  return { status, progress, backend, isSpeaking, isGenerating, lastError, speak, stop, unlock, getLevel }
 }
