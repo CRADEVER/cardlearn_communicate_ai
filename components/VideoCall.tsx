@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { VRM, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 import { ChatContext, SceneChange } from '@/types/chat'
 import { useBrowserVoice } from '@/hooks/useBrowserVoice'
+import { uid } from '@/lib/uid'
 
 interface VideoCallProps {
   context: ChatContext
@@ -219,6 +220,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
   const loadingRef = useRef(false)
   const transitioningRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
+  const aliveRef = useRef(true) // false sau khi cúp máy: không chạy chuyển cảnh trên màn hình đã đóng
   const sendRef = useRef<(text: string) => void>(() => {})
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -294,7 +296,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
       ttsStop()
 
       const history = messagesRef.current.map((m) => ({ role: m.role, content: m.content }))
-      const userMsg: CallMsg = { id: crypto.randomUUID(), role: 'user', content: text }
+      const userMsg: CallMsg = { id: uid(), role: 'user', content: text }
       setMessages((prev) => [...prev, userMsg])
 
       const controller = new AbortController()
@@ -320,14 +322,14 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
 
         setMessages((prev) => [
           ...prev,
-          { id: crypto.randomUUID(), role: 'assistant', content: data.response },
+          { id: uid(), role: 'assistant', content: data.response },
         ])
 
         // Nói xong câu rồi mới chuyển cảnh (không chờ ở đây để người dùng vẫn ngắt lời được)
         const sceneChange = data.scene as SceneChange | undefined
         void (async () => {
           await speak(data.response)
-          if (sceneChange) await applyScene(sceneChange)
+          if (sceneChange && aliveRef.current) await applyScene(sceneChange)
         })()
       } catch (err) {
         if ((err as Error).name === 'AbortError') return
@@ -386,7 +388,11 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
 
   // Dọn khi thoát cuộc gọi (useBrowserVoice tự hủy giọng đang đọc)
   useEffect(() => {
-    return () => abortRef.current?.abort()
+    aliveRef.current = true
+    return () => {
+      aliveRef.current = false
+      abortRef.current?.abort()
+    }
   }, [])
 
   const toggleListening = () => {
@@ -525,9 +531,21 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
               Không tải được file VRM. Kiểm tra đường dẫn &quot;avatar.model&quot; trong config.json.
             </div>
           )}
-          {avatarStatus === 'none' && (
+          {/* Tình huống chưa có VRM: hiện biểu tượng lớn thay cho nhân vật */}
+          {!context.avatar && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div
+                className={`flex h-40 w-40 items-center justify-center rounded-full border border-white/10 bg-black/40 text-7xl backdrop-blur-md ${
+                  isSpeaking ? 'animate-pulse ring-4 ring-brand-500/40' : ''
+                }`}
+              >
+                {context.icon}
+              </div>
+            </div>
+          )}
+          {IS_DEV && avatarStatus === 'none' && (
             <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-xl bg-black/60 px-3 py-1.5 text-xs text-gray-300">
-              Tình huống này chưa có nhân vật (thêm mục &quot;avatar&quot; vào config.json).
+              (dev) Chưa có &quot;avatar&quot; trong config.json
             </div>
           )}
 

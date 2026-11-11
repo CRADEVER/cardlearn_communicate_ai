@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChatContext, Message } from '@/types/chat'
 import { analyzeGrammar, GrammarSuggestion } from '@/lib/grammarChecker'
+import { uid } from '@/lib/uid'
 
 interface ChatWindowProps {
   context: ChatContext
@@ -49,13 +50,14 @@ export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWi
     }
   }, [messages, context.id])
 
-  // Kiểm tra ngữ pháp khi gõ
+  // Kiểm tra ngữ pháp sau khi người dùng ngừng gõ 0,5 giây (đỡ nhấp nháy khi đang gõ dở)
   useEffect(() => {
-    if (input.trim() && showGrammar) {
-      setGrammarFeedback(analyzeGrammar(input))
-    } else {
+    if (!showGrammar || !input.trim()) {
       setGrammarFeedback(null)
+      return
     }
+    const timer = setTimeout(() => setGrammarFeedback(analyzeGrammar(input)), 500)
+    return () => clearTimeout(timer)
   }, [input, showGrammar])
 
   const handleSend = async () => {
@@ -63,7 +65,7 @@ export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWi
     if (!text || isLoading) return
 
     const userMessage: Message = {
-      id: crypto.randomUUID(),
+      id: uid(),
       role: 'user',
       content: text,
       timestamp: new Date(),
@@ -94,7 +96,7 @@ export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWi
       }
 
       const assistantMessage: Message = {
-        id: crypto.randomUUID(),
+        id: uid(),
         role: 'assistant',
         content: data.response,
         timestamp: new Date(),

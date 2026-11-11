@@ -30,8 +30,17 @@ const MALE_NAMES = new Set([
 
 type Gender = 'female' | 'male'
 
+// Giọng nổi tiếng mà tên không chứa tên người
+const KNOWN_VOICES: Record<string, Gender> = {
+  'google us english': 'female',
+}
+
 function guessGender(name: string): Gender | null {
-  const tokens = name.toLowerCase().split(/[^a-z]+/).filter(Boolean)
+  const lower = name.toLowerCase()
+  for (const key of Object.keys(KNOWN_VOICES)) {
+    if (lower.includes(key)) return KNOWN_VOICES[key]
+  }
+  const tokens = lower.split(/[^a-z]+/).filter(Boolean)
   if (tokens.includes('female')) return 'female' // kiểm tra "female" trước vì nó chứa chữ "male"
   if (tokens.includes('male')) return 'male'
   if (tokens.some((t) => FEMALE_NAMES.has(t))) return 'female'

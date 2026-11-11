@@ -1,25 +1,15 @@
 import 'server-only'
 import { readdir, readFile } from 'fs/promises'
 import { join } from 'path'
-import type { AvatarConfig, SceneConfig, VoiceConfig } from '@/types/chat'
+import type { AvatarConfig, ChatContext, SceneConfig, VoiceConfig } from '@/types/chat'
 
 const CHATS_DIR = join(process.cwd(), 'chats')
 // Dev: đọc lại file mỗi lần để sửa config thấy ngay. Production: cache.
 const USE_CACHE = process.env.NODE_ENV === 'production'
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
-// Phần được phép gửi cho trình duyệt
-export type PublicContext = {
-  id: string
-  title: string
-  description: string
-  category: string
-  difficulty: string
-  icon: string
-  voice?: VoiceConfig
-  avatar?: AvatarConfig
-  scene?: SceneConfig
-}
+// Một nguồn duy nhất: phần gửi cho trình duyệt chính là ChatContext trong types/chat.ts
+export type PublicContext = ChatContext
 
 export type ServerContext = PublicContext & {
   system_prompt: string // chỉ dùng ở server
@@ -27,21 +17,20 @@ export type ServerContext = PublicContext & {
 }
 
 export function toPublic(c: ServerContext): PublicContext {
-  return {
-    id: c.id,
-    title: c.title,
-    description: c.description,
-    category: c.category,
-    difficulty: c.difficulty,
-    icon: c.icon,
-    voice: c.voice,
-    avatar: c.avatar,
-    scene: c.scene,
-  }
+  // Mọi trường đều công khai TRỪ hai trường dành riêng cho server.
+  // Nếu sau này thêm trường bí mật vào ServerContext, nhớ loại nó ra ở đây.
+  const copy: Partial<ServerContext> = { ...c }
+  delete copy.system_prompt
+  delete copy.order
+  return copy as PublicContext
 }
 
-function parseVoice(raw: any): VoiceConfig | undefined {
-  if (!raw || (raw.gender !== 'female' && raw.gender !== 'male')) return undefined
+function parseVoice(raw: any, folder: string): VoiceConfig | undefined {
+  if (raw === undefined) return undefined
+  if (!raw || (raw.gender !== 'female' && raw.gender !== 'male')) {
+    console.warn(`[${folder}] "voice" bị bỏ qua: "gender" phải là "female" hoặc "male"`)
+    return undefined
+  }
   return {
     gender: raw.gender,
     pitch: typeof raw.pitch === 'number' ? raw.pitch : undefined,
@@ -52,8 +41,14 @@ function parseVoice(raw: any): VoiceConfig | undefined {
   }
 }
 
-function parseAvatar(raw: any): AvatarConfig | undefined {
-  if (!raw || typeof raw.model !== 'string' || !raw.model.startsWith('/')) return undefined
+function parseAvatar(raw: any, folder: string): AvatarConfig | undefined {
+  if (raw === undefined) return undefined
+  if (!raw || typeof raw.model !== 'string' || !raw.model.startsWith('/')) {
+    console.warn(
+      `[${folder}] "avatar" bị bỏ qua: "model" phải bắt đầu bằng "/", ví dụ "/avatars/ten-file.vrm"`
+    )
+    return undefined
+  }
   return {
     model: raw.model,
     cameraY: typeof raw.cameraY === 'number' ? raw.cameraY : undefined,
@@ -61,8 +56,12 @@ function parseAvatar(raw: any): AvatarConfig | undefined {
   }
 }
 
-function parseScene(raw: any): SceneConfig | undefined {
-  if (!raw || typeof raw.backgrounds !== 'object' || raw.backgrounds === null) return undefined
+function parseScene(raw: any, folder: string): SceneConfig | undefined {
+  if (raw === undefined) return undefined
+  if (!raw || typeof raw.backgrounds !== 'object' || raw.backgrounds === null) {
+    console.warn(`[${folder}] "scene" bị bỏ qua: thiếu khối "backgrounds"`)
+    return undefined
+  }
 
   const backgrounds: SceneConfig['backgrounds'] = {}
   for (const [key, value] of Object.entries<any>(raw.backgrounds)) {
@@ -71,11 +70,16 @@ function parseScene(raw: any): SceneConfig | undefined {
         image: value.image,
         description: typeof value.description === 'string' ? value.description : key,
       }
+    } else {
+      console.warn(`[${folder}] nền "${key}" bị bỏ qua: "image" phải bắt đầu bằng "/", ví dụ "/scenes/airport.png"`)
     }
   }
 
   const keys = Object.keys(backgrounds)
-  if (keys.length === 0) return undefined
+  if (keys.length === 0) {
+    console.warn(`[${folder}] "scene" bị bỏ qua: không có nền nào hợp lệ`)
+    return undefined
+  }
 
   return {
     defaultBackground: keys.includes(raw.defaultBackground) ? raw.defaultBackground : keys[0],
@@ -120,11 +124,11 @@ export async function loadContexts(): Promise<ServerContext[]> {
           category: c.category ?? 'General',
           difficulty: c.difficulty ?? '',
           icon: c.icon ?? '💬',
-          voice: parseVoice(c.voice),
+          voice: parseVoice(c.voice, folder.name),
           system_prompt: String(c.systemPrompt),
           order: typeof c.order === 'number' ? c.order : 999,
-          avatar: parseAvatar(c.avatar),
-          scene: parseScene(c.scene),
+          avatar: parseAvatar(c.avatar, folder.name),
+          scene: parseScene(c.scene, folder.name),
         }
       } catch (error) {
         console.error(`Error reading config for ${folder.name}:`, error)
