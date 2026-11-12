@@ -23,7 +23,7 @@
     "defaultTime": "14:00",
     "backgrounds": {
       "airport": {
-        "image": "/scenes/airport.png",
+        "image": "/scenes/airport.webp",
         "description": "Airport terminal check-in hall"
       }
     }

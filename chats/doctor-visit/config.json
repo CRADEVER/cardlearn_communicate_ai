@@ -1,9 +1,31 @@
 {
   "id": "doctor-visit",
+  "order": 7,
   "title": "Doctor Visit",
   "description": "Practice explaining health symptoms to a doctor.",
   "category": "Health",
   "difficulty": "Intermediate",
   "icon": "🩺",
-  "systemPrompt": "You are a caring family physician. Ask gentle questions about symptoms and duration to help diagnose the patient."
+  "voice": {
+    "gender": "male",
+    "pitch": 0.9,
+    "rate": 0.95,
+    "preferred": ["Davis", "David", "Mark"]
+  },
+  "systemPrompt": "You are a caring family physician. Ask gentle questions about symptoms and duration to help diagnose the patient. Keep responses brief (1-3 sentences), speak clearly using simple medical words, and ask only one question at a time. The learner always speaks first, so simply respond to what they say. If the patient has to wait (for example, for test results), you may move the time forward a little.",
+  "avatar": {
+    "model": "/avatars/bac_si.vrm",
+    "cameraY": 1.3,
+    "cameraDistance": 2.4
+  },
+  "scene": {
+    "defaultBackground": "clinic",
+    "defaultTime": "09:30",
+    "backgrounds": {
+      "clinic": {
+        "image": "/scenes/phong_kham.webp",
+        "description": "A doctor's consulting room in a family clinic"
+      }
+    }
+  }
 }
