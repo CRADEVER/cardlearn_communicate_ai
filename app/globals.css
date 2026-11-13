@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark; /* thanh cuộn, input, form theo nền tối */
+    color-scheme: light;
   }
 
   html,
@@ -20,12 +20,16 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow: hidden;              /* app chat tự cuộn bên trong, trang không cuộn */
+    overflow: hidden;                         /* app chat tự cuộn bên trong, trang không cuộn */
     overscroll-behavior: none;     /* chặn kéo "nảy" trên mobile */
     -webkit-tap-highlight-color: transparent;
+    
+    /* Màu nền mặc định toàn trang: Vàng nhạt Neo-Brutalism */
+    background-color: #FEF9C3; 
+    color: #18181B;
   }
 
-  /* Không cho iOS tự zoom khi bấm vào ô nhập (xảy ra nếu chữ < 16px) */
+  /* Không cho iOS tự zoom khi bấm vào ô nhập */
   input,
   textarea,
   select {
@@ -33,21 +37,22 @@
   }
 
   button {
-    touch-action: manipulation; /* bỏ độ trễ khi chạm, chặn zoom đúp */
+    touch-action: manipulation;
   }
 
   ::selection {
-    background: rgba(56, 189, 248, 0.35);
+    background: #FF6B9E;
+    color: #FFFFFF;
   }
 
   :focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 3px solid #18181B;
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
-  /* Chiều cao đúng trên mobile (thanh địa chỉ co giãn làm h-screen bị lệch) */
+  /* Chiều cao đúng trên mobile */
   .h-app {
     height: 100vh;
     height: 100dvh;
@@ -61,23 +66,38 @@
     padding-top: env(safe-area-inset-top);
   }
 
-  /* Thanh cuộn mảnh cho danh sách chat và khung tin nhắn */
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.35);
-    border-radius: 9999px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
+  /* Phong cách viền cứng Neo-Brutalism đặc trưng */
+  .neo-box {
+    border: 2px solid #18181B;
+    box-shadow: 3px 3px 0px #18181B;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
 
-  /* Cuộn mượt khi có tin nhắn mới */
+  .neo-box:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #18181B;
+  }
+
+  .neo-box-flat {
+    border: 2px solid #18181B;
+  }
+
+  /* Thanh cuộn phong cách retro/neo */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #18181B transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #18181B;
+    border-radius: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: #FEF9C3;
+  }
+
   .scroll-smooth-chat {
     scroll-behavior: smooth;
   }
@@ -86,7 +106,7 @@
 /* Hiệu ứng "AI đang gõ" (3 chấm nhảy) */
 @layer components {
   .typing-dot {
-    @apply inline-block h-2 w-2 rounded-full bg-slate-400;
+    @apply inline-block h-2 w-2 rounded-full bg-zinc-900;
     animation: typing-bounce 1.2s infinite ease-in-out;
   }
   .typing-dot:nth-child(2) { animation-delay: 0.15s; }
@@ -98,7 +118,6 @@
   30%           { transform: translateY(-4px); opacity: 1; }
 }
 
-/* Người dùng bật "giảm chuyển động" thì tắt animation */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
