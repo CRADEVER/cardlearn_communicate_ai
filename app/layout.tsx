@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FDF5C9',
+  themeColor: '#FEF9C3',
 }
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
