@@ -40,28 +40,26 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-full flex-col bg-cyber-dark">
+    <div className="flex h-full flex-col bg-nb-bg">
       {/* Header */}
-      <header className="pt-safe z-20 flex h-16 shrink-0 items-center justify-between border-b border-gray-800 bg-cyber-card/80 px-3 backdrop-blur-md sm:px-4">
+      <header className="pt-safe z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-nb-ink bg-white px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-cyber-neon shadow-lg shadow-brand-500/20">
-            <span className="text-lg font-bold text-white">CL</span>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-nb-ink bg-nb-pink shadow-nb">
+            <span className="text-lg font-extrabold text-nb-ink">CL</span>
           </div>
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 truncate text-lg font-bold tracking-wide text-white">
+            <h1 className="flex items-center gap-2 truncate text-lg font-extrabold tracking-tight text-nb-ink">
               CradLearn
-              <span className="hidden rounded-full border border-brand-500/30 bg-brand-500/20 px-2 py-0.5 text-xs font-normal text-brand-400 sm:inline">
-                AI Communication
-              </span>
+              <span className="nb-badge hidden sm:inline-block">AI Communication</span>
             </h1>
-            <p className="hidden text-xs text-gray-400 sm:block">
+            <p className="hidden text-xs font-medium text-zinc-700 sm:block">
               Interactive English Roleplay Platform
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg border border-yellow-500/20 bg-yellow-500/10 px-3 py-1.5 text-xs text-yellow-400">
-          <div className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-yellow-400" />
+        <div className="flex items-center gap-2 rounded-lg border-2 border-nb-ink bg-nb-yellow px-3 py-1.5 text-xs font-bold text-nb-ink shadow-nb-sm">
+          <div className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-nb-ink" />
           <span className="hidden sm:inline">Ephemeral Session (Auto-Wipe on Exit)</span>
           <span className="sm:hidden">Temp</span>
         </div>
@@ -90,15 +88,17 @@ export default function Home() {
           ) : (
             <div className="flex flex-1 items-center justify-center p-6">
               <div className="text-center">
-                <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-600 to-cyber-neon shadow-lg shadow-brand-500/30">
+                <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-nb-ink bg-nb-pink shadow-nb-lg">
                   <span className="text-5xl">🎓</span>
                 </div>
-                <h2 className="mb-2 text-3xl font-bold text-white">Welcome to CradLearn</h2>
-                <p className="mb-4 text-gray-400">AI-Powered English Learning Platform</p>
-                <p className="text-sm text-gray-500">
+                <h2 className="mb-2 text-3xl font-extrabold tracking-tight text-nb-ink">
+                  Welcome to CradLearn
+                </h2>
+                <p className="mb-4 font-medium text-zinc-800">AI-Powered English Learning Platform</p>
+                <p className="text-sm text-zinc-700">
                   Select a chat context from the sidebar to start practicing English with our AI tutor
                 </p>
-                <div className="mt-8 flex items-center justify-center gap-2 text-xs text-gray-600">
+                <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-full border-2 border-nb-ink bg-white px-3 py-1 text-xs font-semibold text-nb-ink shadow-nb-sm">
                   <div className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                   <span>Ephemeral Session - Data resets on exit</span>
                 </div>

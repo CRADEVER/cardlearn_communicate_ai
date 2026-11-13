@@ -590,10 +590,10 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
           </div>
         </div>
 
-        {/* Bảng điều khiển */}
-        <div className="pb-safe flex max-h-[45%] w-full shrink-0 flex-col gap-3 overflow-y-auto border-t border-gray-800 bg-gray-950 p-4 md:max-h-none md:w-80 md:border-l md:border-t-0">
+        {/* Bảng điều khiển (Neo-Brutalism) */}
+        <div className="pb-safe flex max-h-[45%] w-full shrink-0 flex-col gap-4 overflow-y-auto border-t-2 border-nb-ink bg-nb-sidebar p-4 md:max-h-none md:w-80 md:border-l-2 md:border-t-0">
           {supported === false ? (
-            <div className="space-y-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-3 text-xs text-yellow-300">
+            <div className="space-y-2 rounded-xl border-2 border-nb-ink bg-nb-yellow p-3 text-xs font-semibold text-nb-ink shadow-nb-sm">
               <p>
                 Trình duyệt này không hỗ trợ nhận giọng nói. Hãy dùng Chrome hoặc Edge, hoặc gõ tin nhắn bên dưới
                 (AI vẫn sẽ nói lại bằng giọng).
@@ -613,12 +613,12 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
                   maxLength={1000}
                   disabled={isLoading || transitioning}
                   placeholder="Type in English..."
-                  className="min-w-0 flex-1 rounded-lg border border-gray-800 bg-gray-900 px-3 py-2 text-base text-gray-100 focus:border-brand-500 focus:outline-none"
+                  className="nb-input min-w-0 flex-1 px-3 py-2 text-base font-medium"
                 />
                 <button
                   type="submit"
                   disabled={isLoading || transitioning || !textInput.trim()}
-                  className="rounded-lg bg-brand-600 px-3 py-2 text-sm text-white disabled:opacity-50"
+                  className="nb-btn nb-btn-primary px-3 py-2 text-sm"
                 >
                   Send
                 </button>
@@ -629,15 +629,17 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
               type="button"
               onClick={toggleListening}
               disabled={isLoading || transitioning || supported === null}
-              className={`flex w-full flex-col items-center justify-center gap-2 rounded-2xl py-5 font-semibold text-white shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                isListening
-                  ? 'bg-red-600 hover:bg-red-700'
-                  : 'bg-gradient-to-r from-brand-600 to-cyber-neon hover:opacity-90'
+              className={`nb-btn flex w-full flex-col items-center justify-center gap-2 !rounded-2xl py-5 ${
+                isListening ? '!bg-red-400' : 'nb-btn-primary'
               }`}
             >
-              <div className={`flex h-12 w-12 items-center justify-center rounded-full bg-white/20 ${isListening ? 'animate-pulse' : ''}`}>
+              <div
+                className={`flex h-12 w-12 items-center justify-center rounded-full border-2 border-nb-ink bg-white ${
+                  isListening ? 'animate-pulse' : ''
+                }`}
+              >
                 <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                 </svg>
               </div>
               <span className="text-sm">{isListening ? 'Tap to stop' : 'Tap to speak'}</span>
@@ -645,7 +647,10 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
           )}
 
           {error && (
-            <div role="alert" className="rounded-xl border border-red-500/30 bg-red-950/40 p-3 text-xs text-red-300">
+            <div
+              role="alert"
+              className="rounded-xl border-2 border-nb-ink bg-red-300 p-3 text-xs font-semibold text-nb-ink shadow-nb-sm"
+            >
               {error}
             </div>
           )}
@@ -661,16 +666,16 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
                   caption: `${formatTime(addMinutes(sceneRef.current.time, 180))} - Later that day`,
                 })
               }
-              className="rounded-xl border border-dashed border-sky-500/40 px-3 py-2 text-xs text-sky-300 hover:bg-sky-500/10 disabled:opacity-50"
+              className="rounded-xl border-2 border-dashed border-nb-ink bg-white px-3 py-2 text-xs font-bold text-nb-ink hover:bg-sky-200 disabled:opacity-50"
             >
               ⏩ Test: tua +3 giờ (chỉ hiện ở dev)
             </button>
           )}
 
-          <div className="space-y-2 rounded-xl border border-gray-800 bg-gray-900/60 p-3 text-xs">
-            <div className="flex justify-between text-gray-300">
+          <div className="space-y-2 rounded-xl border-2 border-nb-ink bg-white p-3 text-xs shadow-nb-sm">
+            <div className="flex justify-between font-bold text-nb-ink">
               <label htmlFor="speech-rate">Speech rate</label>
-              <span>{speechRate.toFixed(1)}x</span>
+              <span className="rounded border-2 border-nb-ink bg-nb-yellow px-1.5">{speechRate.toFixed(1)}x</span>
             </div>
             <input
               id="speech-rate"
@@ -680,20 +685,26 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
               step="0.1"
               value={speechRate}
               onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-              className="w-full accent-brand-500"
+              className="w-full accent-nb-pink"
             />
           </div>
 
-          <div className="scrollbar-thin min-h-[8rem] flex-1 overflow-y-auto rounded-xl border border-gray-800 bg-gray-900 p-3">
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-400">Conversation</h4>
-            <div className="space-y-2 text-sm">
+          <div className="scrollbar-thin min-h-[8rem] flex-1 overflow-y-auto rounded-xl border-2 border-nb-ink bg-white p-3 shadow-nb-sm">
+            <h4 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-nb-ink">Conversation</h4>
+            <div className="space-y-2 text-sm font-medium text-nb-ink">
               {messages.map((m) => (
-                <div key={m.id} className={m.role === 'user' ? 'text-brand-400' : 'text-emerald-400'}>
-                  <span className="text-xs text-gray-500">{m.role === 'user' ? 'You: ' : 'AI: '}</span>
+                <div key={m.id}>
+                  <span
+                    className={`mr-1.5 rounded border-2 border-nb-ink px-1 text-[10px] font-extrabold uppercase ${
+                      m.role === 'user' ? 'bg-nb-pink' : 'bg-nb-yellow'
+                    }`}
+                  >
+                    {m.role === 'user' ? 'You' : 'AI'}
+                  </span>
                   {m.content}
                 </div>
               ))}
-              {isLoading && <div className="animate-pulse text-yellow-400">AI is thinking...</div>}
+              {isLoading && <div className="animate-pulse font-bold text-zinc-700">AI is thinking...</div>}
               <div ref={endRef} />
             </div>
           </div>

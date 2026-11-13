@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Space_Grotesk } from 'next/font/google'
 import './globals.css'
 
-// Font có đủ dấu tiếng Việt, biến --font-sans khớp với globals.css
-const inter = Inter({
-  subsets: ['latin', 'vietnamese'],
+// Font đậm, vuông vức hợp Neo-Brutalism, có đủ dấu tiếng Việt.
+// Biến --font-sans khớp với globals.css
+const font = Space_Grotesk({
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
   variable: '--font-sans',
   display: 'swap',
 })
@@ -14,7 +15,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0b1020', // đổi theo màu nền cyber-dark của bạn
+  themeColor: '#FEF9C3',
 }
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -43,8 +44,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="vi" className={inter.variable}>
-      <body className="h-app bg-cyber-dark text-slate-100">{children}</body>
+    <html lang="vi" className={font.variable}>
+      <body className="h-app bg-nb-bg text-nb-ink">{children}</body>
     </html>
   )
 }

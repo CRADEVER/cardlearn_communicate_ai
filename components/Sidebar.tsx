@@ -10,12 +10,13 @@ interface SidebarProps {
 }
 
 // Hỗ trợ cả A1-C2 lẫn Beginner/Intermediate/Advanced
-function getDifficultyColor(difficulty: string) {
+// Trả về màu nền của badge: xanh lá = dễ, vàng = vừa, đỏ = khó
+function getDifficultyBg(difficulty: string) {
   const d = difficulty.trim().toUpperCase()
-  if (d.startsWith('A') || d === 'BEGINNER') return 'bg-green-500'
-  if (d.startsWith('B') || d === 'INTERMEDIATE') return 'bg-yellow-500'
-  if (d.startsWith('C') || d === 'ADVANCED') return 'bg-red-500'
-  return 'bg-gray-500'
+  if (d.startsWith('A') || d === 'BEGINNER') return 'bg-lime-300'
+  if (d.startsWith('B') || d === 'INTERMEDIATE') return 'bg-nb-yellow'
+  if (d.startsWith('C') || d === 'ADVANCED') return 'bg-red-300'
+  return 'bg-zinc-200'
 }
 
 // Bỏ dấu tiếng Việt để tìm "goi mon" ra "Gọi món"
@@ -91,9 +92,9 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
   }
 
   return (
-    <aside className="flex min-h-0 w-full shrink-0 flex-col border-r border-gray-800 bg-cyber-card text-white md:w-80 lg:w-96">
+    <aside className="flex min-h-0 w-full shrink-0 flex-col border-r-2 border-nb-ink bg-nb-sidebar text-nb-ink md:w-80 lg:w-96">
       {/* Tìm kiếm */}
-      <div className="border-b border-gray-800 p-4">
+      <div className="border-b-2 border-nb-ink p-4">
         <div className="relative">
           <input
             type="search"
@@ -101,39 +102,39 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
             aria-label="Search scenarios"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-gray-800 bg-gray-900 py-2 pl-9 pr-4 text-base text-gray-200 transition-colors placeholder-gray-500 focus:border-brand-500 focus:outline-none"
+            className="nb-input w-full py-2 pl-9 pr-4 text-base font-medium"
           />
           <svg
             aria-hidden
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nb-ink"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
       </div>
 
-      {/* Danh sách ngữ cảnh */}
-      <nav aria-label="Chat contexts" className="scrollbar-thin min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
-        <h2 className="mb-3 px-2 text-xs font-semibold uppercase text-gray-500">Chat Contexts</h2>
+      {/* Danh sách ngữ cảnh (p-3 chừa chỗ cho bóng cứng khỏi bị cắt) */}
+      <nav aria-label="Chat contexts" className="scrollbar-thin min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+        <h2 className="px-1 text-xs font-extrabold uppercase tracking-wider text-nb-ink">Chat Contexts</h2>
 
         {loading ? (
-          <div className="px-2 text-sm text-gray-400">Loading...</div>
+          <div className="px-1 text-sm font-medium text-zinc-700">Loading...</div>
         ) : loadError ? (
-          <div className="space-y-2 px-2 text-sm">
-            <p className="text-red-400">Không tải được danh sách tình huống.</p>
+          <div className="space-y-2 px-1 text-sm">
+            <p className="font-semibold text-red-700">Không tải được danh sách tình huống.</p>
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              className="rounded-lg bg-gray-800 px-3 py-1.5 text-xs text-gray-200 hover:bg-gray-700"
+              className="nb-btn px-3 py-1.5 text-xs"
             >
               Thử lại
             </button>
           </div>
         ) : filteredContexts.length === 0 ? (
-          <div className="px-2 text-sm text-gray-400">
+          <div className="px-1 text-sm font-medium text-zinc-700">
             {searchQuery ? 'Không tìm thấy tình huống phù hợp' : 'Chưa có tình huống nào'}
           </div>
         ) : (
@@ -145,27 +146,26 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
                 type="button"
                 onClick={() => onSelectContext(context)}
                 aria-current={isSelected ? 'true' : undefined}
-                className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${
-                  isSelected
-                    ? 'border-brand-500/50 bg-brand-600/15 shadow-md'
-                    : 'border-gray-800/80 bg-gray-900/40 hover:bg-gray-800/50'
+                className={`nb-card block w-full cursor-pointer p-3 text-left ${
+                  isSelected ? 'nb-card-active' : ''
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-800 text-xl">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-nb-ink bg-nb-yellow text-xl">
                     {context.icon}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-semibold text-gray-200">{context.title}</h3>
+                      <h3 className="truncate text-sm font-bold text-nb-ink">{context.title}</h3>
                       {context.difficulty && (
-                        <span className="flex shrink-0 items-center gap-1 rounded bg-gray-800 px-1.5 py-0.5 font-mono text-[10px] text-gray-400">
-                          <span className={`h-1.5 w-1.5 rounded-full ${getDifficultyColor(context.difficulty)}`} />
+                        <span className={`nb-badge shrink-0 ${getDifficultyBg(context.difficulty)}`}>
                           {context.difficulty}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-gray-400">{context.description}</p>
+                    <p className="mt-0.5 truncate text-xs font-medium text-zinc-700">
+                      {context.description}
+                    </p>
                   </div>
                 </div>
               </button>
@@ -175,9 +175,9 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
       </nav>
 
       {/* Chân sidebar */}
-      <div className="pb-safe flex items-center justify-between border-t border-gray-800 bg-gray-950/50 p-3 text-xs text-gray-400">
+      <div className="pb-safe flex items-center justify-between border-t-2 border-nb-ink bg-white p-3 text-xs font-semibold text-nb-ink">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <div className="h-2.5 w-2.5 animate-pulse rounded-full border-2 border-nb-ink bg-emerald-400" />
           <span>{contexts.length} tình huống</span>
         </div>
         {onClearChat && (
@@ -187,7 +187,7 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
             disabled={!selectedContext}
             aria-label="Clear current chat"
             title="Xóa cuộc trò chuyện hiện tại"
-            className="p-1 transition-colors hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-gray-400"
+            className="rounded-md border-2 border-transparent p-1 transition-colors hover:border-nb-ink hover:bg-red-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
           >
             <svg aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

@@ -10,6 +10,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Neo-Brutalism
+        nb: {
+          bg: '#FEF9C3',      // nền chính (vàng nhạt)
+          sidebar: '#FCE7F3', // nền sidebar (hồng nhạt)
+          pink: '#FF6B9E',    // màu chủ đạo: logo, nút active
+          yellow: '#FFD60A',  // màu điểm nhấn: badge, nút
+          ink: '#18181B',     // chữ + viền
+        },
+        // Giữ lại cho VideoCall (màn hình gọi vẫn tối)
         brand: {
           50: '#eef2ff',
           500: '#6366f1',
@@ -22,8 +31,13 @@ const config: Config = {
           card: '#111827',
           border: '#1f2937',
           accent: '#10b981',
-          neon: '#8b5cf6'
-        }
+          neon: '#8b5cf6',
+        },
+      },
+      boxShadow: {
+        'nb-sm': '2px 2px 0px #18181B',
+        nb: '3px 3px 0px #18181B',
+        'nb-lg': '5px 5px 0px #18181B',
       },
       animation: {
         'sound-wave': 'soundWave 1.2s infinite ease-in-out',
