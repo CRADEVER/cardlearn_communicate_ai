@@ -12,17 +12,17 @@ const config: Config = {
       colors: {
         // Neo-Brutalism
         nb: {
-          bg: '#FBF7E4',      // nền chính (vàng nhạt)
-          sidebar: '#F8E8EE', // nền sidebar (hồng nhạt)
-          pink: '#F2A0BB',    // màu chủ đạo: logo, nút active
-          yellow: '#F4D878',  // màu điểm nhấn: badge, nút
+          bg: '#FDF5C9',      // nền chính (vàng nhạt)
+          sidebar: '#FBE6F1', // nền sidebar (hồng nhạt)
+          pink: '#FA7FAA',    // màu chủ đạo: logo, nút active
+          yellow: '#F9D84A',  // màu điểm nhấn: badge, nút
           ink: '#18181B',     // chữ + viền
           // Màu phụ pastel (badge, trạng thái, cảnh báo)
-          sage: '#CFE3AE',     // dễ / thành công
-          coral: '#F0B7B2',    // lỗi / khó / xóa
-          lavender: '#DDD8F0', // gợi ý ngữ pháp
-          sky: '#CFE5F2',      // hover phụ
-          mint: '#9AD1B0',     // chấm online
+          sage: '#C6E98A',     // dễ / thành công
+          coral: '#F6AEAE',    // lỗi / khó / xóa
+          lavender: '#DCD3F8', // gợi ý ngữ pháp
+          sky: '#C2E4F6',      // hover phụ
+          mint: '#5DCFA0',     // chấm online
         },
         // Giữ lại cho VideoCall (màn hình gọi vẫn tối)
         brand: {
@@ -41,9 +41,9 @@ const config: Config = {
         },
       },
       boxShadow: {
-        'nb-sm': '2px 2px 0px #18181B',
-        nb: '3px 3px 0px #18181B',
-        'nb-lg': '5px 5px 0px #18181B',
+        'nb-sm': '2px 2px 0px #3F3F46',
+        nb: '3px 3px 0px #3F3F46',
+        'nb-lg': '5px 5px 0px #3F3F46',
       },
       animation: {
         'sound-wave': 'soundWave 1.2s infinite ease-in-out',

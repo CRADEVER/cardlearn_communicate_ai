@@ -7,15 +7,15 @@
     color-scheme: light; /* đổi từ dark -> light cho thanh cuộn, input, form */
 
     /* Neo-Brutalism palette */
-    --nb-bg: #FBF7E4;        /* nền chính - vàng nhạt */
-    --nb-sidebar: #F8E8EE;   /* nền sidebar - hồng nhạt */
+    --nb-bg: #FDF5C9;        /* nền chính - vàng nhạt */
+    --nb-sidebar: #FBE6F1;   /* nền sidebar - hồng nhạt */
     --nb-card: #FFFFFF;      /* card */
-    --nb-primary: #F2A0BB;   /* hồng kẹo: logo, nút active */
-    --nb-accent: #F4D878;    /* vàng chanh: badge, nút bấm */
+    --nb-primary: #FA7FAA;   /* hồng kẹo: logo, nút active */
+    --nb-accent: #F9D84A;    /* vàng chanh: badge, nút bấm */
     --nb-ink: #18181B;       /* chữ + viền */
     --nb-border: 2px solid #18181B;
-    --nb-shadow: 3px 3px 0px #18181B;
-    --nb-shadow-lg: 5px 5px 0px #18181B;
+    --nb-shadow: 3px 3px 0px #3F3F46;
+    --nb-shadow-lg: 5px 5px 0px #3F3F46;
   }
 
   html,
@@ -50,7 +50,7 @@
   }
 
   ::selection {
-    background: #F2A0BB;
+    background: #FA7FAA;
     color: #18181B;
   }
 
@@ -84,7 +84,7 @@
     width: 10px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #F2A0BB;
+    background: #FA7FAA;
     border: 2px solid #18181B;
     border-radius: 9999px;
   }
@@ -115,11 +115,11 @@
   }
   .nb-card:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0px #18181B;
+    box-shadow: 5px 5px 0px #3F3F46;
   }
   .nb-card:active {
     transform: translate(3px, 3px);
-    box-shadow: 0 0 0 #18181B;
+    box-shadow: 0 0 0 #3F3F46;
   }
   /* Card đang được chọn */
   .nb-card-active {
@@ -136,8 +136,8 @@
     font-weight: 700;
     transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
-  .nb-btn:hover  { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #18181B; }
-  .nb-btn:active { transform: translate(3px, 3px);   box-shadow: 0 0 0 #18181B; }
+  .nb-btn:hover  { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #3F3F46; }
+  .nb-btn:active { transform: translate(3px, 3px);   box-shadow: 0 0 0 #3F3F46; }
   .nb-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -165,13 +165,13 @@
     color: var(--nb-ink);
     border: var(--nb-border);
     border-radius: 10px;
-    box-shadow: 2px 2px 0px #18181B;
+    box-shadow: 2px 2px 0px #3F3F46;
   }
   .nb-input::placeholder { color: #71717A; }
   .nb-input:focus {
     outline: none;
-    box-shadow: 4px 4px 0px #18181B;
-    background: #FFFDF3;
+    box-shadow: 4px 4px 0px #3F3F46;
+    background: #FFFBE3;
   }
 
   /* Hiệu ứng "AI đang gõ" (3 chấm nhảy) */
@@ -181,8 +181,8 @@
     border: 2px solid #18181B;
     animation: typing-bounce 1.2s infinite ease-in-out;
   }
-  .typing-dot:nth-child(2) { animation-delay: 0.15s; background: #F2A0BB; }
-  .typing-dot:nth-child(3) { animation-delay: 0.3s;  background: #F4D878; }
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; background: #FA7FAA; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s;  background: #F9D84A; }
 }
 
 @keyframes typing-bounce {
