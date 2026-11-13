@@ -440,7 +440,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
         ? { text: 'Thinking...', color: 'bg-purple-400' }
         : isSpeaking
           ? { text: 'Speaking...', color: 'bg-brand-400' }
-          : { text: 'Your turn', color: 'bg-emerald-400' }
+          : { text: 'Your turn', color: 'bg-nb-mint' }
 
   return (
     <div
@@ -630,7 +630,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
               onClick={toggleListening}
               disabled={isLoading || transitioning || supported === null}
               className={`nb-btn flex w-full flex-col items-center justify-center gap-2 !rounded-2xl py-5 ${
-                isListening ? '!bg-red-400' : 'nb-btn-primary'
+                isListening ? '!bg-nb-coral' : 'nb-btn-primary'
               }`}
             >
               <div
@@ -649,7 +649,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border-2 border-nb-ink bg-red-300 p-3 text-xs font-semibold text-nb-ink shadow-nb-sm"
+              className="rounded-xl border-2 border-nb-ink bg-nb-coral p-3 text-xs font-semibold text-nb-ink shadow-nb-sm"
             >
               {error}
             </div>
@@ -666,7 +666,7 @@ export default function VideoCall({ context, onClose }: VideoCallProps) {
                   caption: `${formatTime(addMinutes(sceneRef.current.time, 180))} - Later that day`,
                 })
               }
-              className="rounded-xl border-2 border-dashed border-nb-ink bg-white px-3 py-2 text-xs font-bold text-nb-ink hover:bg-sky-200 disabled:opacity-50"
+              className="rounded-xl border-2 border-dashed border-nb-ink bg-white px-3 py-2 text-xs font-bold text-nb-ink hover:bg-nb-sky disabled:opacity-50"
             >
               ⏩ Test: tua +3 giờ (chỉ hiện ở dev)
             </button>

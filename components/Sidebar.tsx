@@ -13,9 +13,9 @@ interface SidebarProps {
 // Trả về màu nền của badge: xanh lá = dễ, vàng = vừa, đỏ = khó
 function getDifficultyBg(difficulty: string) {
   const d = difficulty.trim().toUpperCase()
-  if (d.startsWith('A') || d === 'BEGINNER') return 'bg-lime-300'
+  if (d.startsWith('A') || d === 'BEGINNER') return 'bg-nb-sage'
   if (d.startsWith('B') || d === 'INTERMEDIATE') return 'bg-nb-yellow'
-  if (d.startsWith('C') || d === 'ADVANCED') return 'bg-red-300'
+  if (d.startsWith('C') || d === 'ADVANCED') return 'bg-nb-coral'
   return 'bg-zinc-200'
 }
 
@@ -177,7 +177,7 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
       {/* Chân sidebar */}
       <div className="pb-safe flex items-center justify-between border-t-2 border-nb-ink bg-white p-3 text-xs font-semibold text-nb-ink">
         <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 animate-pulse rounded-full border-2 border-nb-ink bg-emerald-400" />
+          <div className="h-2.5 w-2.5 animate-pulse rounded-full border-2 border-nb-ink bg-nb-mint" />
           <span>{contexts.length} tình huống</span>
         </div>
         {onClearChat && (
@@ -187,7 +187,7 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
             disabled={!selectedContext}
             aria-label="Clear current chat"
             title="Xóa cuộc trò chuyện hiện tại"
-            className="rounded-md border-2 border-transparent p-1 transition-colors hover:border-nb-ink hover:bg-red-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
+            className="rounded-md border-2 border-transparent p-1 transition-colors hover:border-nb-ink hover:bg-nb-coral disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
           >
             <svg aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

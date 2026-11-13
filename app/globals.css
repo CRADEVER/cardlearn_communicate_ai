@@ -7,11 +7,11 @@
     color-scheme: light; /* đổi từ dark -> light cho thanh cuộn, input, form */
 
     /* Neo-Brutalism palette */
-    --nb-bg: #FEF9C3;        /* nền chính - vàng nhạt */
-    --nb-sidebar: #FCE7F3;   /* nền sidebar - hồng nhạt */
+    --nb-bg: #FBF7E4;        /* nền chính - vàng nhạt */
+    --nb-sidebar: #F8E8EE;   /* nền sidebar - hồng nhạt */
     --nb-card: #FFFFFF;      /* card */
-    --nb-primary: #FF6B9E;   /* hồng kẹo: logo, nút active */
-    --nb-accent: #FFD60A;    /* vàng chanh: badge, nút bấm */
+    --nb-primary: #F2A0BB;   /* hồng kẹo: logo, nút active */
+    --nb-accent: #F4D878;    /* vàng chanh: badge, nút bấm */
     --nb-ink: #18181B;       /* chữ + viền */
     --nb-border: 2px solid #18181B;
     --nb-shadow: 3px 3px 0px #18181B;
@@ -50,7 +50,7 @@
   }
 
   ::selection {
-    background: #FF6B9E;
+    background: #F2A0BB;
     color: #18181B;
   }
 
@@ -84,7 +84,7 @@
     width: 10px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #FF6B9E;
+    background: #F2A0BB;
     border: 2px solid #18181B;
     border-radius: 9999px;
   }
@@ -171,7 +171,7 @@
   .nb-input:focus {
     outline: none;
     box-shadow: 4px 4px 0px #18181B;
-    background: #FFFBEB;
+    background: #FFFDF3;
   }
 
   /* Hiệu ứng "AI đang gõ" (3 chấm nhảy) */
@@ -181,8 +181,8 @@
     border: 2px solid #18181B;
     animation: typing-bounce 1.2s infinite ease-in-out;
   }
-  .typing-dot:nth-child(2) { animation-delay: 0.15s; background: #FF6B9E; }
-  .typing-dot:nth-child(3) { animation-delay: 0.3s;  background: #FFD60A; }
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; background: #F2A0BB; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s;  background: #F4D878; }
 }
 
 @keyframes typing-bounce {

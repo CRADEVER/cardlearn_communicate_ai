@@ -99,7 +99,7 @@ export default function Home() {
                   Select a chat context from the sidebar to start practicing English with our AI tutor
                 </p>
                 <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-full border-2 border-nb-ink bg-white px-3 py-1 text-xs font-semibold text-nb-ink shadow-nb-sm">
-                  <div className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                  <div className="h-2 w-2 animate-pulse rounded-full bg-nb-mint" />
                   <span>Ephemeral Session - Data resets on exit</span>
                 </div>
               </div>

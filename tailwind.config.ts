@@ -12,11 +12,17 @@ const config: Config = {
       colors: {
         // Neo-Brutalism
         nb: {
-          bg: '#FEF9C3',      // nền chính (vàng nhạt)
-          sidebar: '#FCE7F3', // nền sidebar (hồng nhạt)
-          pink: '#FF6B9E',    // màu chủ đạo: logo, nút active
-          yellow: '#FFD60A',  // màu điểm nhấn: badge, nút
+          bg: '#FBF7E4',      // nền chính (vàng nhạt)
+          sidebar: '#F8E8EE', // nền sidebar (hồng nhạt)
+          pink: '#F2A0BB',    // màu chủ đạo: logo, nút active
+          yellow: '#F4D878',  // màu điểm nhấn: badge, nút
           ink: '#18181B',     // chữ + viền
+          // Màu phụ pastel (badge, trạng thái, cảnh báo)
+          sage: '#CFE3AE',     // dễ / thành công
+          coral: '#F0B7B2',    // lỗi / khó / xóa
+          lavender: '#DDD8F0', // gợi ý ngữ pháp
+          sky: '#CFE5F2',      // hover phụ
+          mint: '#9AD1B0',     // chấm online
         },
         // Giữ lại cho VideoCall (màn hình gọi vẫn tối)
         brand: {

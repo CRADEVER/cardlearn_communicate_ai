@@ -254,7 +254,7 @@ export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWi
         {error && (
           <div
             role="alert"
-            className="mb-3 flex items-start justify-between gap-2 rounded-xl border-2 border-nb-ink bg-red-300 p-3 text-xs font-semibold text-nb-ink shadow-nb-sm"
+            className="mb-3 flex items-start justify-between gap-2 rounded-xl border-2 border-nb-ink bg-nb-coral p-3 text-xs font-semibold text-nb-ink shadow-nb-sm"
           >
             <span>{error}</span>
             <button
@@ -269,7 +269,7 @@ export default function ChatWindow({ context, onVideoCallClick, onBack }: ChatWi
         )}
 
         {grammarFeedback && (
-          <div className="mb-3 space-y-1 rounded-xl border-2 border-nb-ink bg-violet-200 p-3 text-xs shadow-nb-sm">
+          <div className="mb-3 space-y-1 rounded-xl border-2 border-nb-ink bg-nb-lavender p-3 text-xs shadow-nb-sm">
             <div className="flex items-center gap-1.5 font-extrabold text-nb-ink">
               <span>AI Grammar Assistant Feedback</span>
             </div>
