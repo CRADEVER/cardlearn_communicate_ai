@@ -94,7 +94,7 @@ const ModuleBoard = ({ id, title, subtitle, description, slot, selected, onSelec
       </mesh>
 
       {/* Main frame */}
-      <mesh position={[0, cy, 0]} castShadow receiveShadow {...handlers}>
+      <mesh position={[0, cy, 0]} receiveShadow {...handlers}>
         <boxGeometry args={[FRAME_W + BORDER, FRAME_H + BORDER, 0.12]} />
         <meshStandardMaterial
           color={frameColor}

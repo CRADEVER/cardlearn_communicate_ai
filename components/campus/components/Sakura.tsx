@@ -36,7 +36,7 @@ const SakuraGrove = ({ spots }: { spots: TreeSpot[] }) => {
   })
 
   return (
-    <instancedMesh ref={ref} args={[foliageGeo, undefined, spots.length]} castShadow receiveShadow>
+    <instancedMesh ref={ref} args={[foliageGeo, undefined, spots.length]} receiveShadow>
       <meshStandardMaterial color="#ffb7c5" roughness={0.9} />
     </instancedMesh>
   )

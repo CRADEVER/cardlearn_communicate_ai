@@ -37,7 +37,7 @@ const getShadowTexture = () => {
 
 const Part = ({ geo, color, outline = true, shadow = true, emissive = 0.22, children, ...props }: any) => (
   <group {...props}>
-    <mesh castShadow={shadow} receiveShadow>
+    <mesh receiveShadow>
       {geo}
       <meshStandardMaterial color={color} emissive={color} emissiveIntensity={emissive} roughness={0.75} />
     </mesh>

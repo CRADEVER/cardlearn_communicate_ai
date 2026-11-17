@@ -71,7 +71,7 @@ const Grass = () => {
   })
 
   return (
-    <instancedMesh ref={ref} args={[geometry, undefined, BLADES]} castShadow receiveShadow>
+    <instancedMesh ref={ref} args={[geometry, undefined, BLADES]} receiveShadow>
       <meshStandardMaterial
         color="#4a7c3e"
         side={THREE.DoubleSide}

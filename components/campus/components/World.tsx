@@ -235,9 +235,6 @@ const World = ({ artworkCount }: { artworkCount: number }) => {
       gl.shadowMap.autoUpdate = true
     }
   }, [gl])
-  useEffect(() => {
-    gl.shadowMap.needsUpdate = true
-  }, [gl, shadowHalf, spots])
 
   useFrame((_, delta) => {
     acc.current += delta
@@ -282,7 +279,6 @@ const World = ({ artworkCount }: { artworkCount: number }) => {
       <directionalLight
         ref={keyRef}
         position={KEY_POS}
-        castShadow
         shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.05}
