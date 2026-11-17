@@ -1,41 +1,6 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# env: chặn tất cả, chỉ cho phép file mẫu
+node_modules
+.next
 .env
-.env.*
-!.env.example
-!.env.local.example
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
+.env.local
 next-env.d.ts
-
-# npm cache và log lỡ nằm trong project
-/_cacache/
-/_logs/
-/_update-notifier-last-checked
+*.tsbuildinfo

@@ -1,0 +1,10 @@
+{
+  "id": "part2-place",
+  "title": "Cue Card: A Place You Want to Visit",
+  "description": "Describe a place you would like to visit in the future",
+  "category": "Part 2",
+  "difficulty": "Band 6–7",
+  "order": 21,
+  "voice": { "gender": "male" },
+  "systemPrompt": "PART 2. After a short greeting, read this cue card aloud in full: 'Describe a place you would like to visit. You should say: where it is, how you know about it, what you would do there, and explain why you want to visit it.' Tell the candidate they have one minute to prepare and should speak for one to two minutes, then say 'Please begin' when they are ready. After the long turn, ask one or two short rounding-off questions, then thank the candidate and finish."
+}

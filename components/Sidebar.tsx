@@ -5,17 +5,19 @@ import { Search, Trash2 } from 'lucide-react'
 import type { ChatContext } from '@/types/chat'
 
 interface SidebarProps {
+  category?: string // chỉ hiện module thuộc trạm này (Part 1, Part 2...)
   selectedContext: ChatContext | null
   onSelectContext: (context: ChatContext) => void
   onClearChat?: () => void
 }
 
-const CATEGORY_ORDER = ['Part 1', 'Part 2', 'Part 3']
+const CATEGORY_ORDER = ['Part 1', 'Part 2', 'Part 3', 'Pronunciation']
 
 const CATEGORY_HINT: Record<string, string> = {
   'Part 1': 'Introduction and interview',
   'Part 2': 'Individual long turn',
   'Part 3': 'Two-way discussion',
+  Pronunciation: 'Targeted drills',
   Academic: 'Advanced academic topics',
 }
 
@@ -34,8 +36,12 @@ function normalize(text: string) {
     .replace(/đ/g, 'd')
 }
 
-export default function Sidebar({ selectedContext, onSelectContext, onClearChat }: SidebarProps) {
-  const [contexts, setContexts] = useState<ChatContext[]>([])
+export default function Sidebar({ category, selectedContext, onSelectContext, onClearChat }: SidebarProps) {
+  const [allContexts, setAllContexts] = useState<ChatContext[]>([])
+  const contexts = useMemo(
+    () => (category ? allContexts.filter((c) => c.category === category) : allContexts),
+    [allContexts, category]
+  )
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -52,7 +58,7 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const data = await res.json()
         if (!Array.isArray(data)) throw new Error('Invalid response')
-        setContexts(data)
+        setAllContexts(data)
       } catch (error) {
         if ((error as Error).name === 'AbortError') return
         console.error('Error fetching contexts:', error)

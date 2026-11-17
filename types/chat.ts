@@ -1,26 +1,29 @@
-// Giọng đọc của giám khảo (giọng có sẵn của trình duyệt)
+// Kiểu dữ liệu dùng chung cho client và server.
+// (Dựng lại từ cách các file khác sử dụng; nếu bạn đã có types/chat.ts riêng, hãy giữ bản của bạn.)
+
 export interface VoiceConfig {
   gender: 'female' | 'male'
-  pitch?: number       // 1 = bình thường
-  rate?: number        // tốc độ riêng, 1 = bình thường
-  preferred?: string[] // tên giọng ưa thích nếu máy có, ví dụ ["Aria", "Guy"]
+  pitch?: number
+  rate?: number
+  preferred?: string[]
 }
 
-// Một module của bài thi gửi cho trình duyệt. KHÔNG có system_prompt.
 export interface ChatContext {
   id: string
   title: string
   description: string
-  category: string   // "Part 1" | "Part 2" | "Part 3" | "Academic"
-  difficulty: string // nhãn band mục tiêu, ví dụ "Band 5.0 - 6.5"
+  category: string // 'Part 1' | 'Part 2' | 'Part 3' | 'Pronunciation' | ...
+  difficulty: string
   voice?: VoiceConfig
 }
 
-/* ---------------- Kết quả chấm ---------------- */
+export type CriterionKey = 'fluency' | 'lexical' | 'grammar' | 'pronunciation'
+export type Scores = Record<CriterionKey, number | null>
 
-// Mỗi loại lỗi thuộc đúng một nhóm (xem ERROR_META trong lib/ielts.ts)
+export type ErrorCategory = 'pronunciation' | 'grammar' | 'vocabulary' | 'fluency'
+
 export const ERROR_TYPES = [
-  // Phát âm
+  // pronunciation
   'final_consonant',
   'dental_fricative',
   'word_stress',
@@ -28,7 +31,7 @@ export const ERROR_TYPES = [
   'consonant_cluster',
   'intonation',
   'other_sound',
-  // Ngữ pháp
+  // grammar
   'tense',
   'agreement',
   'article',
@@ -36,30 +39,25 @@ export const ERROR_TYPES = [
   'preposition',
   'word_order',
   'other_grammar',
-  // Từ vựng
+  // vocabulary
   'word_choice',
   'collocation',
   'other_vocab',
-  // Lưu loát
+  // fluency
   'hesitation',
   'coherence',
 ] as const
 
 export type ErrorType = (typeof ERROR_TYPES)[number]
-export type ErrorCategory = 'pronunciation' | 'grammar' | 'vocabulary' | 'fluency'
-export type CriterionKey = 'fluency' | 'lexical' | 'grammar' | 'pronunciation'
-
-// null = không đánh giá được (ví dụ câu trả lời gõ tay thì không có phát âm)
-export type Scores = Record<CriterionKey, number | null>
 
 export interface SpeakingError {
   category: ErrorCategory
   type: ErrorType
-  said: string        // thí sinh đã nói gì
-  target: string      // dạng đúng / đích
-  ipa?: string        // chỉ với lỗi phát âm
-  explanation: string // 1 câu tiếng Anh
-  tipVi?: string      // mẹo ngắn bằng tiếng Việt
+  said: string
+  target: string
+  ipa?: string
+  explanation: string
+  tipVi?: string
   confidence: 'likely' | 'possible'
 }
 
@@ -70,14 +68,8 @@ export interface Evaluation {
   strengths: string[]
   focus: string
   wordCount: number
-  reliable: boolean // false nếu câu trả lời quá ngắn để chấm đáng tin
+  reliable: boolean
   inputMode: 'speech' | 'text'
-}
-
-export interface SpeechMeta {
-  durationSec: number
-  wpm: number | null
-  asrConfidence: number | null // 0..1 từ SpeechRecognition (có thể không có)
 }
 
 export interface Message {
@@ -85,6 +77,10 @@ export interface Message {
   role: 'user' | 'assistant'
   content: string
   timestamp: Date
-  speech?: SpeechMeta
-  evaluation?: Evaluation // chỉ gắn vào lượt của thí sinh
+  speech?: {
+    durationSec: number
+    wpm: number | null
+    asrConfidence: number | null
+  }
+  evaluation?: Evaluation
 }

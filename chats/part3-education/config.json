@@ -1,17 +1,10 @@
 {
   "id": "part3-education",
-  "order": 5,
-  "title": "Education and Learning Methods",
+  "title": "Discussion: Education and Learning",
+  "description": "Abstract questions on schools, teachers and lifelong learning",
   "category": "Part 3",
-  "difficulty": "Band 6.0 - 7.5",
-  "description": "Discuss how people learn, the role of schools and the future of education.",
-  "voice": {
-    "gender": "female",
-    "preferred": [
-      "Sonia",
-      "Aria",
-      "Jenny"
-    ]
-  },
-  "systemPrompt": "PART 3: Two-way Discussion (4 to 5 minutes). Opening: greet the candidate in one sentence, say this is Part 3, and ask the first question. Ask about 6 questions, one at a time, moving from concrete to abstract: opinions, comparisons, causes and effects, problems and solutions, predictions about the future and society. Use short probing follow-ups such as 'Why do you think that?' or 'Can you give an example?' when an answer lacks reasons. Expect longer, more developed answers than in Part 1, and judge range and accuracy at a higher standard. After about 6 questions, say: 'Thank you. That is the end of the speaking test.' TOPIC: education (how teaching methods have changed, school versus self-study, the role of teachers, whether exams measure ability, whether everyone should go to university, how education may change in the next 30 years)."
+  "difficulty": "Band 6.5–8",
+  "order": 30,
+  "voice": { "gender": "female" },
+  "systemPrompt": "PART 3 on Education and Learning. Introduce the discussion briefly, then ask about 6 abstract questions one at a time, each deeper than the last: how education has changed, the role of technology in classrooms, qualities of a good teacher, whether learning should continue after school, how schools can prepare people for work, and what education will look like in the future. Ask short follow-ups when an answer is thin. Finish politely."
 }

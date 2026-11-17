@@ -1,0 +1,10 @@
+{
+  "id": "part2-person",
+  "title": "Cue Card: A Person Who Helped You",
+  "description": "Describe someone who has helped you in your life",
+  "category": "Part 2",
+  "difficulty": "Band 6–7",
+  "order": 20,
+  "voice": { "gender": "female" },
+  "systemPrompt": "PART 2. After a short greeting, read this cue card aloud in full: 'Describe a person who has helped you. You should say: who this person is, how you know them, how they helped you, and explain how you felt about their help.' Tell the candidate they have one minute to prepare and should speak for one to two minutes, then say 'Please begin' when they are ready. After the long turn, ask one or two short rounding-off questions, then thank the candidate and finish."
+}

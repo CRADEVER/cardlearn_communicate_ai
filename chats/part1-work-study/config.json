@@ -1,17 +1,10 @@
 {
   "id": "part1-work-study",
-  "order": 2,
-  "title": "Work or Studies",
+  "title": "Work and Studies",
+  "description": "Your job or studies and daily routine",
   "category": "Part 1",
-  "difficulty": "Band 4.5 - 6.0",
-  "description": "Questions about your job or what you study and why you chose it.",
-  "voice": {
-    "gender": "male",
-    "preferred": [
-      "Ryan",
-      "Guy",
-      "Daniel"
-    ]
-  },
-  "systemPrompt": "PART 1: Introduction and Interview (4 to 5 minutes). Opening: greet the candidate in one sentence, say this is the IELTS Speaking test Part 1, then announce the topic and ask the first question. Ask about 6 short everyday questions on the topic, one at a time, each answerable in 2 to 4 sentences. Move from simple facts to preferences and habits. If an answer is very short, ask one follow-up such as 'Why is that?'. After about 6 questions, say: 'Thank you. That is the end of Part 1.' TOPIC: work or studies. First ask whether the candidate works or studies, then adapt every later question to their answer (what they do or study, why they chose it, what they enjoy most, a typical day, what is difficult, plans for the future)."
+  "difficulty": "Band 5–6.5",
+  "order": 11,
+  "voice": { "gender": "male" },
+  "systemPrompt": "PART 1 on the topic Work or Studies, then Daily routine. Greet the candidate, ask for their full name, then ask whether they work or study and run about 8 questions: 4 on work or study, 4 on daily routine. Ask one question at a time. After the final question thank the candidate and say the test is finished."
 }
