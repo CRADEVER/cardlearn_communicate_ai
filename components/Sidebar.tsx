@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { ChatContext } from '@/types/chat'
+import { Search, Trash2 } from 'lucide-react'
+import type { ChatContext } from '@/types/chat'
 
 interface SidebarProps {
   selectedContext: ChatContext | null
@@ -9,17 +10,22 @@ interface SidebarProps {
   onClearChat?: () => void
 }
 
-// Hỗ trợ cả A1-C2 lẫn Beginner/Intermediate/Advanced
-// Trả về màu nền của badge: xanh lá = dễ, vàng = vừa, đỏ = khó
-function getDifficultyBg(difficulty: string) {
-  const d = difficulty.trim().toUpperCase()
-  if (d.startsWith('A') || d === 'BEGINNER') return 'bg-nb-sage'
-  if (d.startsWith('B') || d === 'INTERMEDIATE') return 'bg-nb-yellow'
-  if (d.startsWith('C') || d === 'ADVANCED') return 'bg-nb-coral'
-  return 'bg-zinc-200'
+const CATEGORY_ORDER = ['Part 1', 'Part 2', 'Part 3']
+
+const CATEGORY_HINT: Record<string, string> = {
+  'Part 1': 'Introduction and interview',
+  'Part 2': 'Individual long turn',
+  'Part 3': 'Two-way discussion',
+  Academic: 'Advanced academic topics',
 }
 
-// Bỏ dấu tiếng Việt để tìm "goi mon" ra "Gọi món"
+// "Part 1" -> "P1", "Academic" -> "AC"
+const categoryCode = (category: string) => {
+  const m = category.match(/^Part\s*(\d)/i)
+  return m ? `P${m[1]}` : category.slice(0, 2).toUpperCase()
+}
+
+// Bỏ dấu để tìm "goi mon" ra "Gọi món"; vẫn dùng được cho tiêu đề tiếng Anh
 function normalize(text: string) {
   return text
     .toLowerCase()
@@ -61,10 +67,10 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
   }, [reloadKey])
 
   // Gõ 1-2 chữ: chỉ so với ĐẦU TỪ trong tiêu đề.
-  // Từ 3 chữ trở lên: tìm sâu hơn vào tiêu đề, mô tả, danh mục. Kết quả khớp tiêu đề xếp trước.
-  const filteredContexts = useMemo(() => {
+  // Từ 3 chữ trở lên: tìm sâu hơn vào tiêu đề, danh mục, mô tả. Khớp tiêu đề xếp trước.
+  const searchResults = useMemo(() => {
     const q = normalize(searchQuery.trim())
-    if (!q) return contexts
+    if (!q) return null
 
     return contexts
       .map((c) => {
@@ -84,114 +90,123 @@ export default function Sidebar({ selectedContext, onSelectContext, onClearChat 
       .map((x) => x.c)
   }, [contexts, searchQuery])
 
+  // Không tìm kiếm: nhóm theo Part 1 / Part 2 / Part 3 / còn lại
+  const groups = useMemo(() => {
+    const map = new Map<string, ChatContext[]>()
+    for (const c of contexts) {
+      const list = map.get(c.category) ?? []
+      list.push(c)
+      map.set(c.category, list)
+    }
+    const known = CATEGORY_ORDER.filter((k) => map.has(k))
+    const rest = [...map.keys()].filter((k) => !CATEGORY_ORDER.includes(k)).sort()
+    return [...known, ...rest].map((name) => ({ name, items: map.get(name)! }))
+  }, [contexts])
+
   const handleClear = () => {
     if (!selectedContext || !onClearChat) return
-    if (window.confirm('Xóa toàn bộ cuộc trò chuyện hiện tại và bắt đầu lại?')) {
+    if (window.confirm('Discard the current session and start again? Scores and the transcript will be deleted.')) {
       onClearChat()
     }
   }
 
+  const renderItem = (context: ChatContext) => {
+    const isSelected = selectedContext?.id === context.id
+    return (
+      <button
+        key={context.id}
+        type="button"
+        onClick={() => onSelectContext(context)}
+        aria-current={isSelected ? 'true' : undefined}
+        className={`block w-full border-l-2 px-4 py-3 text-left transition-colors ${
+          isSelected
+            ? 'border-navy-700 bg-navy-50'
+            : 'border-transparent hover:bg-slate-50'
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className={`mt-0.5 flex h-7 w-8 shrink-0 items-center justify-center rounded text-xs font-semibold ${
+              isSelected ? 'bg-navy-800 text-white' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {categoryCode(context.category)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-semibold leading-snug text-slate-900">{context.title}</h3>
+            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-500">{context.description}</p>
+            {context.difficulty && (
+              <span className="chip mt-1.5">{context.difficulty}</span>
+            )}
+          </div>
+        </div>
+      </button>
+    )
+  }
+
   return (
-    <aside className="flex min-h-0 w-full shrink-0 flex-col border-r-2 border-nb-ink bg-nb-sidebar text-nb-ink md:w-80 lg:w-96">
-      {/* Tìm kiếm */}
-      <div className="border-b-2 border-nb-ink p-4">
+    <aside className="flex min-h-0 w-full shrink-0 flex-col border-r border-slate-200 bg-white text-slate-900 md:w-80">
+      <div className="border-b border-slate-200 p-3">
         <div className="relative">
           <input
             type="search"
-            placeholder="Tìm tình huống (Hotel, Shopping...)"
-            aria-label="Search scenarios"
+            placeholder="Search modules or topics"
+            aria-label="Search test modules"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="nb-input w-full py-2 pl-9 pr-4 text-base font-medium"
+            className="input py-2 pl-9 text-base"
           />
-          <svg
+          <Search
             aria-hidden
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nb-ink"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          />
         </div>
       </div>
 
-      {/* Danh sách ngữ cảnh (p-3 chừa chỗ cho bóng cứng khỏi bị cắt) */}
-      <nav aria-label="Chat contexts" className="scrollbar-thin min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-        <h2 className="px-1 text-xs font-extrabold uppercase tracking-wider text-nb-ink">Chat Contexts</h2>
-
+      <nav aria-label="Test modules" className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
         {loading ? (
-          <div className="px-1 text-sm font-medium text-zinc-700">Loading...</div>
+          <p className="px-4 py-4 text-sm text-slate-500">Loading modules…</p>
         ) : loadError ? (
-          <div className="space-y-2 px-1 text-sm">
-            <p className="font-semibold text-red-700">Không tải được danh sách tình huống.</p>
-            <button
-              type="button"
-              onClick={() => setReloadKey((k) => k + 1)}
-              className="nb-btn px-3 py-1.5 text-xs"
-            >
-              Thử lại
+          <div className="space-y-2 px-4 py-4 text-sm">
+            <p className="font-medium text-slate-800">The module list could not be loaded.</p>
+            <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="btn px-3 py-1.5 text-xs">
+              Reload list
             </button>
           </div>
-        ) : filteredContexts.length === 0 ? (
-          <div className="px-1 text-sm font-medium text-zinc-700">
-            {searchQuery ? 'Không tìm thấy tình huống phù hợp' : 'Chưa có tình huống nào'}
-          </div>
+        ) : searchResults ? (
+          searchResults.length === 0 ? (
+            <p className="px-4 py-4 text-sm text-slate-500">No module matches “{searchQuery}”.</p>
+          ) : (
+            <div className="divide-y divide-slate-100">{searchResults.map(renderItem)}</div>
+          )
+        ) : groups.length === 0 ? (
+          <p className="px-4 py-4 text-sm text-slate-500">No modules found in the chats folder.</p>
         ) : (
-          filteredContexts.map((context) => {
-            const isSelected = selectedContext?.id === context.id
-            return (
-              <button
-                key={context.id}
-                type="button"
-                onClick={() => onSelectContext(context)}
-                aria-current={isSelected ? 'true' : undefined}
-                className={`nb-card block w-full cursor-pointer p-3 text-left ${
-                  isSelected ? 'nb-card-active' : ''
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-nb-ink bg-nb-yellow text-xl">
-                    {context.icon}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-bold text-nb-ink">{context.title}</h3>
-                      {context.difficulty && (
-                        <span className={`nb-badge shrink-0 ${getDifficultyBg(context.difficulty)}`}>
-                          {context.difficulty}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs font-medium text-zinc-700">
-                      {context.description}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            )
-          })
+          groups.map((g) => (
+            <section key={g.name} aria-label={g.name}>
+              <div className="sticky top-0 z-10 flex items-baseline justify-between border-y border-slate-200 bg-slate-50 px-4 py-2">
+                <h2 className="text-sm font-semibold text-slate-800">{g.name}</h2>
+                <span className="text-xs text-slate-500">{CATEGORY_HINT[g.name] ?? ''}</span>
+              </div>
+              <div className="divide-y divide-slate-100">{g.items.map(renderItem)}</div>
+            </section>
+          ))
         )}
       </nav>
 
-      {/* Chân sidebar */}
-      <div className="pb-safe flex items-center justify-between border-t-2 border-nb-ink bg-white p-3 text-xs font-semibold text-nb-ink">
-        <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 animate-pulse rounded-full border-2 border-nb-ink bg-nb-mint" />
-          <span>{contexts.length} tình huống</span>
-        </div>
+      <div className="pb-safe flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+        <span>{contexts.length} modules</span>
         {onClearChat && (
           <button
             type="button"
             onClick={handleClear}
             disabled={!selectedContext}
-            aria-label="Clear current chat"
-            title="Xóa cuộc trò chuyện hiện tại"
-            className="rounded-md border-2 border-transparent p-1 transition-colors hover:border-nb-ink hover:bg-nb-coral disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
+            aria-label="Discard current session"
+            title="Discard current session"
+            className="inline-flex items-center gap-1.5 rounded px-2 py-1 font-medium text-slate-600 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
           >
-            <svg aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
+            <Trash2 aria-hidden className="h-3.5 w-3.5" />
+            Reset
           </button>
         )}
       </div>

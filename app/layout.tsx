@@ -1,21 +1,28 @@
 import type { Metadata, Viewport } from 'next'
-import { Space_Grotesk } from 'next/font/google'
+import { IBM_Plex_Sans, Source_Serif_4 } from 'next/font/google'
 import './globals.css'
 
-// Font đậm, vuông vức hợp Neo-Brutalism, có đủ dấu tiếng Việt.
-// Biến --font-sans khớp với globals.css
-const font = Space_Grotesk({
+// Sans cho giao diện, serif chỉ dùng cho chữ số band và tiêu đề báo cáo.
+// Cả hai đều có đủ dấu tiếng Việt (mẹo phát âm bằng tiếng Việt hiển thị đúng).
+const sans = IBM_Plex_Sans({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 })
+const serif = Source_Serif_4({
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
+  weight: ['400', '600', '700'],
+  variable: '--font-serif',
+  display: 'swap',
+})
 
-// Cần để dvh, safe-area (tai thỏ iPhone) hoạt động đúng
+// Cần để dvh và safe-area (tai thỏ iPhone) hoạt động đúng
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FEF9C3',
+  themeColor: '#0E1A36',
 }
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -25,27 +32,24 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'CradLearn Communicate With AI',
+    default: 'CradLearn IELTS Speaking Lab',
     template: '%s | CradLearn',
   },
   description:
-    'Luyện giao tiếp tiếng Anh với AI qua các tình huống thực tế: nhắn tin hoặc gọi thoại với nhân vật VTuber.',
+    'Automated IELTS Speaking evaluation with band estimates for four criteria and pronunciation diagnostics for Vietnamese speakers.',
   openGraph: {
-    title: 'CradLearn Communicate With AI',
-    description: 'Luyện giao tiếp tiếng Anh với AI qua các tình huống thực tế.',
+    title: 'CradLearn IELTS Speaking Lab',
+    description:
+      'Automated IELTS Speaking evaluation and Vietnamese pronunciation diagnostics.',
     type: 'website',
-    locale: 'vi_VN',
+    locale: 'en_US',
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={font.variable}>
-      <body className="h-app bg-nb-bg text-nb-ink">{children}</body>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body className="h-app bg-slate-100 text-slate-900">{children}</body>
     </html>
   )
 }

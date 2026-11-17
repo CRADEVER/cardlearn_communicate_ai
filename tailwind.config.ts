@@ -6,53 +6,32 @@ const config: Config = {
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        // Neo-Brutalism
-        nb: {
-          bg: '#FEF9C3',      // nền chính (vàng nhạt)
-          sidebar: '#FCE7F3', // nền sidebar (hồng nhạt)
-          pink: '#FF6B9E',    // màu chủ đạo: logo, nút active
-          yellow: '#FFD60A',  // màu điểm nhấn: badge, nút
-          ink: '#18181B',     // chữ + viền
-          // Màu phụ pastel (badge, trạng thái, cảnh báo)
-          sage: '#BEF264',     // dễ / thành công
-          coral: '#FCA5A5',    // lỗi / khó / xóa
-          lavender: '#DDD6FE', // gợi ý ngữ pháp
-          sky: '#BAE6FD',      // hover phụ
-          mint: '#34D399',     // chấm online
-        },
-        // Giữ lại cho VideoCall (màn hình gọi vẫn tối)
-        brand: {
-          50: '#eef2ff',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          900: '#312e81',
-        },
-        cyber: {
-          dark: '#0b0f19',
-          card: '#111827',
-          border: '#1f2937',
-          accent: '#10b981',
-          neon: '#8b5cf6',
+        // Xanh navy là màu thương hiệu duy nhất. Xám slate dùng cho mọi thứ còn lại
+        // (palette slate có sẵn của Tailwind). Vàng hổ phách chỉ dành cho cảnh báo phát âm.
+        navy: {
+          50: '#F0F3FA',
+          100: '#DCE3F2',
+          200: '#B9C6E4',
+          300: '#8FA3CF',
+          400: '#5F7AB5',
+          500: '#3D5A9A',
+          600: '#2B4580',
+          700: '#1E3366',
+          800: '#162850',
+          900: '#0E1A36',
+          950: '#080F22',
         },
       },
-      boxShadow: {
-        'nb-sm': '2px 2px 0px #3F3F46',
-        nb: '3px 3px 0px #3F3F46',
-        'nb-lg': '5px 5px 0px #3F3F46',
+      fontFamily: {
+        sans: ['var(--font-sans)', '"Segoe UI"', 'system-ui', 'sans-serif'],
+        // Chữ số band và tiêu đề báo cáo
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
       },
-      animation: {
-        'sound-wave': 'soundWave 1.2s infinite ease-in-out',
-      },
-      keyframes: {
-        soundWave: {
-          '0%, 100%': { height: '6px' },
-          '50%': { height: '28px' },
-        },
+      borderRadius: {
+        DEFAULT: '4px',
       },
     },
   },

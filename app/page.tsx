@@ -1,116 +1,109 @@
 'use client'
 
 import { useState } from 'react'
-import dynamic from 'next/dynamic'
+import { ClipboardList, Mic, BarChart3 } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
-import ChatWindow from '@/components/ChatWindow'
-import { ChatContext } from '@/types/chat'
-
-// Chỉ tải màn hình call (và sau này là three.js) khi người dùng bấm gọi
-const VideoCall = dynamic(() => import('@/components/VideoCall'), { ssr: false })
+import SpeakingSession from '@/components/SpeakingSession'
+import { sessionKey } from '@/lib/ielts'
+import type { ChatContext } from '@/types/chat'
 
 export default function Home() {
   const [selectedContext, setSelectedContext] = useState<ChatContext | null>(null)
-  const [isVideoCallOpen, setIsVideoCallOpen] = useState(false)
-  const [chatWindowKey, setChatWindowKey] = useState(0)
-  // Chỉ dùng cho mobile: đang xem danh sách hay đang xem chat
+  const [sessionKeyCounter, setSessionKeyCounter] = useState(0)
+  // Chỉ dùng cho mobile: đang xem danh sách hay đang xem phiên thi
   const [showList, setShowList] = useState(true)
 
-  // Xóa bản chat đã lưu rồi tạo lại ChatWindow.
-  // Khóa phải khớp với storageKey trong ChatWindow.tsx: `chat:${id}`
-  const handleClearChat = () => {
+  // Xóa phiên đã lưu rồi tạo lại SpeakingSession.
+  // Khóa phải khớp với sessionKey() trong lib/ielts.ts
+  const handleRestart = () => {
     if (selectedContext) {
       try {
-        sessionStorage.removeItem(`chat:${selectedContext.id}`)
+        sessionStorage.removeItem(sessionKey(selectedContext.id))
       } catch {
         // bị chặn thì bỏ qua
       }
     }
-    setChatWindowKey((k) => k + 1)
+    setSessionKeyCounter((k) => k + 1)
   }
 
   const handleSelectContext = (context: ChatContext) => {
-    setIsVideoCallOpen(false)
     setShowList(false)
-    // Chỉ reset khi đổi sang ngữ cảnh KHÁC, bấm lại cùng ngữ cảnh thì giữ nguyên chat
+    // Chỉ reset khi đổi sang module KHÁC, bấm lại cùng module thì giữ nguyên phiên
     if (context.id !== selectedContext?.id) {
       setSelectedContext(context)
-      setChatWindowKey((k) => k + 1)
+      setSessionKeyCounter((k) => k + 1)
     }
   }
 
   return (
-    <div className="flex h-full flex-col bg-nb-bg">
-      {/* Header */}
-      <header className="pt-safe z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-nb-ink bg-white px-3 sm:px-4">
+    <div className="flex h-full flex-col bg-slate-100">
+      <header className="pt-safe z-20 flex h-14 shrink-0 items-center justify-between border-b border-navy-950 bg-navy-900 px-3 text-white sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-nb-ink bg-nb-pink shadow-nb">
-            <span className="text-lg font-extrabold text-nb-ink">CL</span>
+          <div
+            aria-hidden
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-navy-400 font-serif text-sm font-bold"
+          >
+            CL
           </div>
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 truncate text-lg font-extrabold tracking-tight text-nb-ink">
-              CradLearn
-              <span className="nb-badge hidden sm:inline-block">AI Communication</span>
-            </h1>
-            <p className="hidden text-xs font-medium text-zinc-700 sm:block">
-              Interactive English Roleplay Platform
+            <h1 className="truncate text-base font-semibold leading-tight">CradLearn IELTS Speaking Lab</h1>
+            <p className="hidden truncate text-xs leading-tight text-navy-200 sm:block">
+              Automated speaking evaluation and Vietnamese pronunciation diagnostics
             </p>
           </div>
         </div>
-
-        <div className="flex items-center gap-2 rounded-lg border-2 border-nb-ink bg-nb-yellow px-3 py-1.5 text-xs font-bold text-nb-ink shadow-nb-sm">
-          <div className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-nb-ink" />
-          <span className="hidden sm:inline">Ephemeral Session (Auto-Wipe on Exit)</span>
-          <span className="sm:hidden">Temp</span>
-        </div>
+        <p className="shrink-0 rounded border border-navy-600 px-2.5 py-1 text-xs text-navy-100">
+          <span className="hidden sm:inline">Session data is kept in this tab only</span>
+          <span className="sm:hidden">Temporary session</span>
+        </p>
       </header>
 
-      {/* Nội dung chính */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Sidebar: mobile thì full màn hình và ẩn khi đang chat; desktop luôn hiện */}
+        {/* Sidebar: mobile thì full màn hình và ẩn khi đang thi; desktop luôn hiện */}
         <div className={`${showList ? 'flex' : 'hidden'} w-full shrink-0 md:flex md:w-auto`}>
           <Sidebar
             selectedContext={selectedContext}
             onSelectContext={handleSelectContext}
-            onClearChat={handleClearChat}
+            onClearChat={handleRestart}
           />
         </div>
 
-        {/* Khu vực chat */}
         <main className={`${showList ? 'hidden' : 'flex'} min-w-0 flex-1 flex-col md:flex`}>
           {selectedContext ? (
-            <ChatWindow
-              key={chatWindowKey}
+            <SpeakingSession
+              key={sessionKeyCounter}
               context={selectedContext}
-              onVideoCallClick={() => setIsVideoCallOpen(true)}
               onBack={() => setShowList(true)}
+              onRestart={handleRestart}
             />
           ) : (
-            <div className="flex flex-1 items-center justify-center p-6">
-              <div className="text-center">
-                <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-nb-ink bg-nb-pink shadow-nb-lg">
-                  <span className="text-5xl">🎓</span>
-                </div>
-                <h2 className="mb-2 text-3xl font-extrabold tracking-tight text-nb-ink">
-                  Welcome to CradLearn
+            <div className="scrollbar-thin flex flex-1 items-start justify-center overflow-y-auto p-6 sm:items-center">
+              <div className="w-full max-w-2xl">
+                <h2 className="font-serif text-3xl font-bold leading-tight text-navy-900">
+                  Select a test module to begin
                 </h2>
-                <p className="mb-4 font-medium text-zinc-800">AI-Powered English Learning Platform</p>
-                <p className="text-sm text-zinc-700">
-                  Select a chat context from the sidebar to start practicing English with our AI tutor
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
+                  Practise IELTS Speaking Parts 1, 2 and 3 with an AI examiner. Each answer is scored on the four official criteria,
+                  and pronunciation errors common among Vietnamese speakers are flagged.
                 </p>
-                <div className="mt-8 inline-flex items-center justify-center gap-2 rounded-full border-2 border-nb-ink bg-white px-3 py-1 text-xs font-semibold text-nb-ink shadow-nb-sm">
-                  <div className="h-2 w-2 animate-pulse rounded-full bg-nb-mint" />
-                  <span>Ephemeral Session - Data resets on exit</span>
-                </div>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+                  {[
+                    { icon: ClipboardList, title: 'Choose a module', text: 'Pick a part and topic from the list.' },
+                    { icon: Mic, title: 'Answer aloud', text: 'Record each answer in English, as in the real test.' },
+                    { icon: BarChart3, title: 'Review results', text: 'See band estimates, error alerts and a final report.' },
+                  ].map(({ icon: Icon, title, text }) => (
+                    <li key={title} className="panel p-4">
+                      <Icon aria-hidden className="h-5 w-5 text-navy-700" />
+                      <p className="mt-2 text-sm font-semibold text-slate-900">{title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{text}</p>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           )}
         </main>
       </div>
-
-      {isVideoCallOpen && selectedContext && (
-        <VideoCall context={selectedContext} onClose={() => setIsVideoCallOpen(false)} />
-      )}
     </div>
   )
 }

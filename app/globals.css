@@ -4,18 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: light; /* đổi từ dark -> light cho thanh cuộn, input, form */
-
-    /* Neo-Brutalism palette */
-    --nb-bg: #FEF9C3;        /* nền chính - vàng nhạt */
-    --nb-sidebar: #FCE7F3;   /* nền sidebar - hồng nhạt */
-    --nb-card: #FFFFFF;      /* card */
-    --nb-primary: #FF6B9E;   /* hồng kẹo: logo, nút active */
-    --nb-accent: #FFD60A;    /* vàng chanh: badge, nút bấm */
-    --nb-ink: #18181B;       /* chữ + viền */
-    --nb-border: 2px solid #18181B;
-    --nb-shadow: 3px 3px 0px #3F3F46;
-    --nb-shadow-lg: 5px 5px 0px #3F3F46;
+    color-scheme: light;
   }
 
   html,
@@ -26,16 +15,14 @@
   }
 
   body {
-    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI',
-      Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background-color: var(--nb-bg);
-    color: var(--nb-ink);
+    font-family: var(--font-sans), 'Segoe UI', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow: hidden;              /* app chat tự cuộn bên trong, trang không cuộn */
-    overscroll-behavior: none;     /* chặn kéo "nảy" trên mobile */
+    overflow: hidden;           /* app tự cuộn bên trong, trang không cuộn */
+    overscroll-behavior: none;  /* chặn kéo "nảy" trên mobile */
     -webkit-tap-highlight-color: transparent;
+    font-variant-numeric: tabular-nums; /* chữ số thẳng hàng trong bảng điểm */
   }
 
   /* Không cho iOS tự zoom khi bấm vào ô nhập (xảy ra nếu chữ < 16px) */
@@ -46,16 +33,16 @@
   }
 
   button {
-    touch-action: manipulation; /* bỏ độ trễ khi chạm, chặn zoom đúp */
+    touch-action: manipulation;
   }
 
   ::selection {
-    background: #FF6B9E;
-    color: #18181B;
+    background: #b9c6e4;
+    color: #080f22;
   }
 
   :focus-visible {
-    outline: 3px solid #18181B;
+    outline: 2px solid #2b4580;
     outline-offset: 2px;
   }
 }
@@ -66,8 +53,6 @@
     height: 100vh;
     height: 100dvh;
   }
-
-  /* Chừa chỗ cho tai thỏ / thanh home trên iPhone */
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -75,119 +60,81 @@
     padding-top: env(safe-area-inset-top);
   }
 
-  /* Thanh cuộn kiểu brutalist: thumb hồng, viền đen */
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #18181B transparent;
+    scrollbar-color: #94a3b8 transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
-    width: 10px;
+    width: 8px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #FF6B9E;
-    border: 2px solid #18181B;
+    background: #cbd5e1;
     border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
   }
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  /* Cuộn mượt khi có tin nhắn mới */
-  .scroll-smooth-chat {
-    scroll-behavior: smooth;
+  /* IPA cần phông có ký tự ngữ âm: dự phòng về các phông hệ thống phổ biến */
+  .ipa {
+    font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', 'Segoe UI', 'DejaVu Sans', 'Lucida Sans Unicode',
+      sans-serif;
+    font-feature-settings: normal;
   }
-
-  /* Bóng cứng dùng lẻ */
-  .nb-shadow    { box-shadow: var(--nb-shadow); }
-  .nb-shadow-lg { box-shadow: var(--nb-shadow-lg); }
-  .nb-border    { border: var(--nb-border); }
 }
 
 @layer components {
-  /* Card tình huống: trắng, viền đen, bóng cứng, hover nhấc lên */
-  .nb-card {
-    background: var(--nb-card);
-    border: var(--nb-border);
-    border-radius: 12px;
-    box-shadow: var(--nb-shadow);
-    color: var(--nb-ink);
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-  }
-  .nb-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0px #3F3F46;
-  }
-  .nb-card:active {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 #3F3F46;
-  }
-  /* Card đang được chọn */
-  .nb-card-active {
-    background: var(--nb-primary);
+  .panel {
+    @apply rounded border border-slate-200 bg-white;
   }
 
-  /* Nút bấm: vàng chanh, bấm là "lún" xuống */
-  .nb-btn {
-    background: var(--nb-accent);
-    color: var(--nb-ink);
-    border: var(--nb-border);
-    border-radius: 10px;
-    box-shadow: var(--nb-shadow);
-    font-weight: 700;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-  }
-  .nb-btn:hover  { transform: translate(-1px, -1px); box-shadow: 4px 4px 0px #3F3F46; }
-  .nb-btn:active { transform: translate(3px, 3px);   box-shadow: 0 0 0 #3F3F46; }
-  .nb-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: var(--nb-shadow);
-  }
-  .nb-btn-primary { background: var(--nb-primary); }
-
-  /* Badge (Beginner / Intermediate...) */
-  .nb-badge {
-    background: var(--nb-accent);
-    color: var(--nb-ink);
-    border: 2px solid var(--nb-ink);
-    border-radius: 6px;
-    padding: 1px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+  .field-label {
+    @apply text-xs font-medium text-slate-500;
   }
 
-  /* Ô nhập liệu / tìm kiếm */
-  .nb-input {
-    background: #FFFFFF;
-    color: var(--nb-ink);
-    border: var(--nb-border);
-    border-radius: 10px;
-    box-shadow: 2px 2px 0px #3F3F46;
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white;
   }
-  .nb-input::placeholder { color: #71717A; }
-  .nb-input:focus {
-    outline: none;
-    box-shadow: 4px 4px 0px #3F3F46;
-    background: #FFFBEB;
+  .btn-primary {
+    @apply border-navy-800 bg-navy-800 text-white hover:bg-navy-700 disabled:hover:bg-navy-800;
   }
 
-  /* Hiệu ứng "AI đang gõ" (3 chấm nhảy) */
-  .typing-dot {
-    @apply inline-block h-2.5 w-2.5 rounded-full;
-    background: #18181B;
-    border: 2px solid #18181B;
-    animation: typing-bounce 1.2s infinite ease-in-out;
+  .input {
+    @apply w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-1 focus:ring-navy-600;
   }
-  .typing-dot:nth-child(2) { animation-delay: 0.15s; background: #FF6B9E; }
-  .typing-dot:nth-child(3) { animation-delay: 0.3s;  background: #FFD60A; }
+
+  .chip {
+    @apply inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium leading-4 text-slate-600;
+  }
 }
 
-@keyframes typing-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
-  30%           { transform: translateY(-5px); opacity: 1; }
+/* Báo cáo tổng kết: khi in chỉ in phần báo cáo, trải trên nhiều trang */
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+  body > *:not(#report-portal) {
+    display: none !important;
+  }
+  #report-portal {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+  }
+  .print-hide {
+    display: none !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
 }
 
 /* Người dùng bật "giảm chuyển động" thì tắt animation */

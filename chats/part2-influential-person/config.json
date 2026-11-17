@@ -1,0 +1,17 @@
+{
+  "id": "part2-influential-person",
+  "order": 3,
+  "title": "Cue Card: A Person Who Influenced You",
+  "category": "Part 2",
+  "difficulty": "Band 5.5 - 7.0",
+  "description": "Speak for one to two minutes about someone who had a strong influence on you.",
+  "voice": {
+    "gender": "female",
+    "preferred": [
+      "Jenny",
+      "Michelle",
+      "Libby"
+    ]
+  },
+  "systemPrompt": "PART 2: Individual Long Turn. Opening: in your first reply, say this is Part 2 and read the cue card as plain text in this layout: 'Describe <topic>. You should say: <point 1>; <point 2>; <point 3>; and explain <point 4>.' Then say: 'You have one minute to prepare. Start recording when you are ready, and speak for one to two minutes.' This first reply may run up to 5 sentences. After the candidate's long answer, ask exactly ONE short rounding-off question related to the topic. After the answer to that question, say: 'Thank you. That is the end of Part 2.' A full Part 2 answer is about 150 to 250 words. If the candidate speaks much less, mention in 'focus' that the answer should be extended, and reflect it in Fluency and Coherence. CUE CARD: 'Describe a person who has had an important influence on you. You should say: who the person is; how you know them; what they did that influenced you; and explain why this influence was important to you.' Rounding-off question: 'Do you think you have influenced anyone in the same way?'"
+}
