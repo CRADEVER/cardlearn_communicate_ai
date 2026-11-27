@@ -21,19 +21,19 @@ import BottomInputBar from './BottomInputBar';
 
 const INITIAL_STATS: VietnameseErrorStat[] = [
   {
-    category: 'Article Omission (a / an / the)',
+    category: 'Final Consonant',
     count: 1,
-    example: '"I want iced latte" → "I\'d like an iced latte"',
+    example: '"ice latte" → "iced latte"',
   },
   {
-    category: 'Tense / Aspect Drop',
+    category: 'Verb Tense',
     count: 1,
-    example: '"Yesterday I go there" → "Yesterday I went there"',
+    example: '"Yesterday I go" → "Yesterday I went"',
   },
   {
-    category: 'Preposition Interference',
-    count: 0,
-    example: 'No occurrences in this session yet',
+    category: 'Word Choice',
+    count: 1,
+    example: '"want order one" → "would like to order an"',
   },
 ];
 
@@ -48,7 +48,7 @@ function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
     {
       id: `msg-user-demo-${scenario.scenarioId}`,
       sender: 'user',
-      text: 'Hi! I want order one iced latte with oat milk please.',
+      text: 'Hi! I want order one ice latte with oat milk please.',
       timestamp: '09:01',
       inputMode: 'Voice',
       a2Analysis: {
@@ -56,14 +56,14 @@ function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
         shouldPause: false,
         errorTags: [
           {
-            category: 'Missing "to" Infinitive',
-            original: 'want order',
-            suggestion: 'want to order / would like to order',
+            category: 'Word Choice',
+            original: 'want order one',
+            suggestion: 'would like to order an',
           },
           {
-            category: 'Article Omission',
-            original: 'one iced latte',
-            suggestion: 'an iced latte',
+            category: 'Final Consonant',
+            original: 'ice latte',
+            suggestion: 'iced latte',
           },
         ],
         correctedSentence:
@@ -90,6 +90,7 @@ export default function CradLearnWorkspace() {
   const [intervention, setIntervention] = useState<A3Intervention | null>(null);
   const [errorStats, setErrorStats] =
     useState<VietnameseErrorStat[]>(INITIAL_STATS);
+  const [isA3Collapsed, setIsA3Collapsed] = useState(false);
 
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -104,6 +105,13 @@ export default function CradLearnWorkspace() {
   }, []);
 
   useEffect(() => () => clearPendingTimers(), [clearPendingTimers]);
+
+  // Auto-expand A3 panel whenever Agent A3 pauses the conversation
+  useEffect(() => {
+    if (sessionState === 'PAUSED_BY_A3') {
+      setIsA3Collapsed(false);
+    }
+  }, [sessionState]);
 
   // Live recording timer while microphone is active
   useEffect(() => {
@@ -174,13 +182,18 @@ export default function CradLearnWorkspace() {
               shouldPause: true,
               errorTags: [
                 {
-                  category: 'VN-L1 Verb / Structure',
-                  original: text,
-                  suggestion: 'Use standard English verb + preposition framing.',
+                  category: 'Verb Tense',
+                  original: 'Yesterday I go',
+                  suggestion: 'Yesterday I went',
+                },
+                {
+                  category: 'Word Choice',
+                  original: 'want order',
+                  suggestion: 'wanted to order',
                 },
               ],
               correctedSentence:
-                "I'd like to try that—let's keep practicing this structure!",
+                'Yesterday I went to the café and wanted to order a coffee.',
             }
           : {
               hasErrors: false,
@@ -200,12 +213,12 @@ export default function CradLearnWorkspace() {
             userText: text,
             correctedText:
               userMsg.a2Analysis?.correctedSentence ??
-              'Use standard English verb framing.',
+              'Use standard past tense and infinitive framing.',
             explanation:
-              'Vietnamese speakers often translate verb-to-verb or omit linking particles ("to", "with", "that"). Pausing briefly to fix this pattern builds automatic fluency.',
-            errorCategories: ['VN-L1 Structure Transfer', 'Verb Pattern'],
+              'Vietnamese speakers often omit past-tense markers when a time word like "yesterday" is present, and drop "to" between two verbs.',
+            errorCategories: ['Verb Tense', 'Word Choice'],
             vietnameseTip:
-              'Mẹo nhanh: Sau "want / would like", luôn dùng "to + V" (ví dụ: "want to order") thay vì ghép trực tiếp hai động từ.',
+              'Mẹo nhanh: Dù đã có "Yesterday", động từ vẫn phải chia quá khứ ("went"), và sau "want" luôn dùng "to + V".',
           });
           setSessionState('PAUSED_BY_A3');
           return;
@@ -255,13 +268,13 @@ export default function CradLearnWorkspace() {
       correctedText:
         message.a2Analysis?.correctedSentence ?? message.text,
       explanation:
-        'In English, verbs like "want" require "to + base verb", and countable singular drinks like "iced latte" require an article ("an").',
+        'In English, "iced" needs the final /t/ sound ("iced latte"), and verbs like "want" require "to + base verb" plus an article ("an").',
       errorCategories:
         message.a2Analysis?.errorTags.map((t) => t.category) ?? [
           'Grammar Review',
         ],
       vietnameseTip:
-        'Trong tiếng Việt ta nói "muốn gọi một ly", nhưng tiếng Anh cần "want to order an..." (có "to" và mạo từ "an").',
+        'Chú ý âm cuối /t/ ở "iced" và cấu trúc "would like to order an..." thay vì ghép trực tiếp "want order".',
     });
     setSessionState('PAUSED_BY_A3');
   }, []);
@@ -296,21 +309,23 @@ export default function CradLearnWorkspace() {
         {/* Left Column (32%): 3D Stage + Overlay Badge */}
         <Stage3DColumn scenario={activeScenario} sessionState={sessionState} />
 
-        {/* Middle (40%) + Right (28%) + Shared Bottom Bar (68%) */}
-        <div className="w-full lg:w-[68%] flex-1 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 flex flex-col md:flex-row">
-            {/* Middle Column (40% of viewport = 58.8235% of 68%) */}
+        {/* Middle (40%+) + Right (28% or collapsed) + Shared Bottom Bar (68%) */}
+        <div className="w-full lg:w-[68%] flex-1 min-w-0 min-h-0 flex flex-col">
+          <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+            {/* Middle Column: flex-1 expands smoothly when Right Column collapses */}
             <ChatStreamColumn
               messages={messages}
               characterName={activeScenario.modelConfig.characterName}
               onExplainError={handleExplainError}
             />
 
-            {/* Right Column (28% of viewport = 41.1765% of 68%) */}
+            {/* Right Column: 28% of viewport (41.1765% of 68%) or 44px rail when collapsed */}
             <A3TutorColumn
               sessionState={sessionState}
               intervention={intervention}
               errorStats={errorStats}
+              isCollapsed={isA3Collapsed}
+              onToggleCollapse={() => setIsA3Collapsed((prev) => !prev)}
               onPracticeRetry={handlePracticeRetry}
               onResumeWithA1={handleResumeWithA1}
             />
