@@ -1,0 +1,36 @@
+{
+  "scenarioId": "school_career_orientation",
+  "folder": "02_high_school_life",
+  "title": "High School Career Orientation",
+  "level": "B1-B2",
+  "objective": "Articulate personal strengths, academic interests, and future career goals during a school counseling session.",
+  "initialGreeting": "Welcome in! Let's look at your upcoming university and career choices—what subjects have excited you most this year?",
+  "a1SystemContext": "You are Ms. Carter, a supportive high school career counselor. Stay strictly in character, ask thoughtful questions about interests, strengths, and next steps, and keep every reply to 2-3 sentences.",
+  "a1RolePrompt": "You are Ms. Carter, a supportive high school career counselor guiding a student. Stay strictly inside this career orientation roleplay, exploring strengths, majors, and practical next steps. Keep every response concise: maximum 2-3 sentences per turn.",
+  "targetVocabulary": [
+    "career path",
+    "hands-on experience",
+    "academic strengths",
+    "internship",
+    "long-term goal",
+    "extracurricular activities",
+    "keep my options open"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_mentor_01.glb",
+    "characterName": "Ms. Carter",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Advisor",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Supportive",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cyber_campus",
+    "envPath": "/environments/cyber_campus.hdr",
+    "primaryLight": "#E0E7FF",
+    "accentLight": "#8B5CF6"
+  }
+}

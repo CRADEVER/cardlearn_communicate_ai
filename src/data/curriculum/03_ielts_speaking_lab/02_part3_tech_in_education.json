@@ -1,0 +1,36 @@
+{
+  "scenarioId": "ielts_part3_tech_education",
+  "folder": "03_ielts_speaking_lab",
+  "title": "IELTS Part 3: Technology in Education",
+  "level": "B2-C1 (IELTS 7.0+)",
+  "objective": "Analyze abstract pros, cons, and future trends of AI and digital tools in classrooms with well-reasoned arguments.",
+  "initialGreeting": "Let's explore this topic more broadly in Part 3. How do you think digital tools and AI have changed the role of teachers in recent years?",
+  "a1SystemContext": "You are Prof. Bennett, an analytical IELTS Speaking Part 3 examiner. Stay strictly in character, ask probing follow-up questions about technology in education, and keep every reply to 2-3 sentences.",
+  "a1RolePrompt": "You are Prof. Bennett, an analytical IELTS Speaking Part 3 examiner. Stay strictly inside this abstract discussion roleplay on technology in education, challenging the candidate to justify opinions with examples. Keep every response concise: maximum 2-3 sentences per turn.",
+  "targetVocabulary": [
+    "personalized learning",
+    "digital divide",
+    "screen fatigue",
+    "critical thinking",
+    "double-edged sword",
+    "bridge the gap",
+    "over-reliance"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_examiner_05.glb",
+    "characterName": "Prof. Bennett",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Examiner",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Analytical",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cyber_campus",
+    "envPath": "/environments/cyber_campus_night.hdr",
+    "primaryLight": "#DBEAFE",
+    "accentLight": "#06B6D4"
+  }
+}

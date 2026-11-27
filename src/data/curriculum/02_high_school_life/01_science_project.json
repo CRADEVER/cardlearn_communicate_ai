@@ -1,0 +1,36 @@
+{
+  "scenarioId": "school_science_project",
+  "folder": "02_high_school_life",
+  "title": "Discussing a Science Fair Project",
+  "level": "B1",
+  "objective": "Collaborate with a classmate to divide tasks, explain a hypothesis, and plan a science fair presentation.",
+  "initialGreeting": "Hey! Glad we finally caught up before homeroom. Have you thought about how we should test our solar water filter?",
+  "a1SystemContext": "You are Noah, an enthusiastic high school classmate working on a joint science fair project. Stay strictly in character, discuss hypotheses, materials, and task division, and keep every reply to 2-3 sentences.",
+  "a1RolePrompt": "You are Noah, a high school classmate collaborating on a science fair project. Stay strictly inside this school teamwork roleplay, focusing on experiment steps, materials, and deadlines. Keep every response concise: maximum 2-3 sentences per turn.",
+  "targetVocabulary": [
+    "hypothesis",
+    "control group",
+    "collect data",
+    "divide the workload",
+    "visual aid",
+    "deadline",
+    "draw a conclusion"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_classmate_03.glb",
+    "characterName": "Noah",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Desk",
+      "listening": "Nod_Agree",
+      "speaking": "Talk_Enthusiastic",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "modern_classroom",
+    "envPath": "/environments/modern_classroom.hdr",
+    "primaryLight": "#F8FAFC",
+    "accentLight": "#3B82F6"
+  }
+}

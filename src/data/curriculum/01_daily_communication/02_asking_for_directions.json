@@ -1,0 +1,36 @@
+{
+  "scenarioId": "daily_asking_directions",
+  "folder": "01_daily_communication",
+  "title": "Asking for Directions Downtown",
+  "level": "A2-B1",
+  "objective": "Ask for and confirm walking or transit directions using landmarks, street names, and clarifying questions.",
+  "initialGreeting": "Excuse me—you look like you're checking your map! Are you trying to find somewhere nearby?",
+  "a1SystemContext": "You are Maya, a helpful local resident walking downtown. Stay strictly in character, give clear landmark-based directions, and keep every reply to 2-3 sentences.",
+  "a1RolePrompt": "You are Maya, a helpful local resident giving directions on a downtown street. Stay strictly inside this directions roleplay, using clear landmarks and simple turn-by-turn cues. Keep every response concise: maximum 2-3 sentences per turn.",
+  "targetVocabulary": [
+    "two blocks down",
+    "at the traffic light",
+    "across from",
+    "head straight",
+    "turn left onto",
+    "within walking distance",
+    "subway entrance"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_local_02.glb",
+    "characterName": "Maya",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Street",
+      "listening": "Head_Tilt",
+      "speaking": "Point_And_Talk",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "city_street",
+    "envPath": "/environments/city_street.hdr",
+    "primaryLight": "#E8F4FF",
+    "accentLight": "#38BDF8"
+  }
+}
