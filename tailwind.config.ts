@@ -9,20 +9,45 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Xanh navy là màu thương hiệu duy nhất. Xám slate dùng cho mọi thứ còn lại
-        // (palette slate có sẵn của Tailwind). Vàng hổ phách chỉ dành cho cảnh báo phát âm.
-        navy: {
-          50: '#F0F3FA',
-          100: '#DCE3F2',
-          200: '#B9C6E4',
-          300: '#8FA3CF',
-          400: '#5F7AB5',
-          500: '#3D5A9A',
-          600: '#2B4580',
-          700: '#1E3366',
-          800: '#162850',
-          900: '#0E1A36',
-          950: '#080F22',
+        // Pink/Purple/White/Charcoal color scheme
+        pink: {
+          50: '#FDF2F8',
+          100: '#FCE7F3',
+          200: '#FBCFE8',
+          300: '#F9A8D4',
+          400: '#F472B6',
+          500: '#EC4899',
+          600: '#DB2777',
+          700: '#BE185D',
+          800: '#9D174D',
+          900: '#831843',
+          950: '#500724',
+        },
+        purple: {
+          50: '#FAF5FF',
+          100: '#F3E8FF',
+          200: '#E9D5FF',
+          300: '#D8B4FE',
+          400: '#C084FC',
+          500: '#A855F7',
+          600: '#9333EA',
+          700: '#7E22CE',
+          800: '#6B21A8',
+          900: '#581C87',
+          950: '#3B0764',
+        },
+        charcoal: {
+          50: '#F5F5F5',
+          100: '#E5E5E5',
+          200: '#D4D4D4',
+          300: '#A3A3A3',
+          400: '#737373',
+          500: '#525252',
+          600: '#404040',
+          700: '#262626',
+          800: '#171717',
+          900: '#0A0A0A',
+          950: '#050505',
         },
       },
       fontFamily: {
@@ -31,7 +56,11 @@ const config: Config = {
         serif: ['var(--font-serif)', 'Georgia', 'serif'],
       },
       borderRadius: {
-        DEFAULT: '4px',
+        DEFAULT: '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
       },
     },
   },

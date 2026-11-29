@@ -411,34 +411,8 @@ export default function CradLearnWorkspace() {
     setTtsSpeed((prev) => (prev === 1.0 ? 1.15 : prev === 1.15 ? 0.85 : 1.0));
   }, []);
 
-  const handleSelectDemoState = useCallback(
-    (nextState: SessionState) => {
-      clearPendingTimers();
-      setIsRecording(nextState === 'LISTENING');
-      if (nextState === 'PAUSED_BY_A3' || nextState === 'A3_EXPLAINING') {
-        setIntervention((prev) =>
-          prev ?? {
-            messageId: 'demo-intervention',
-            userText: 'Hi! I want order one ice latte with oat milk please.',
-            correctedText:
-              "Hi! I'd like to order an iced latte with oat milk, please.",
-            explanation:
-              'Demo preview of Tutor A3 intervention: watch the 3D character step back and dim while A3 explains the L1 transfer pattern.',
-            errorCategories: ['Word Choice', 'Final Consonant'],
-            vietnameseTip:
-              'Dùng "would like to order an iced latte" và bật rõ âm cuối /t/ ở từ "iced".',
-          }
-        );
-      } else {
-        setIntervention(null);
-      }
-      setSessionState(nextState);
-    },
-    [clearPendingTimers]
-  );
-
   return (
-    <div className="h-app w-full flex flex-col overflow-hidden bg-slate-100">
+    <div className="h-app w-full flex flex-col overflow-hidden bg-pink-50">
       {/* Top Slim Header (48px) */}
       <TopHeader
         activeScenario={activeScenario}
@@ -479,7 +453,6 @@ export default function CradLearnWorkspace() {
               isA3Speaking={
                 ttsPlayback.isSpeaking && ttsPlayback.activeRole === 'a3'
               }
-              ttsMuted={ttsPlayback.isMuted}
               onToggleCollapse={() => setIsA3Collapsed((prev) => !prev)}
               onPracticeRetry={handlePracticeRetry}
               onResumeWithA1={handleResumeWithA1}

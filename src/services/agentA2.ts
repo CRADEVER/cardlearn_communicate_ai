@@ -106,8 +106,8 @@ interface SpanCandidate extends AgentA2InlineError {
 }
 
 const MODEL_RULES = rawModelRules as unknown as ExportedModelRules;
-const MIN_PATTERN_PRECISION = MODEL_RULES.thresholds?.min_pattern_precision ?? 0.9;
-const MIN_LEXICON_COUNT = MODEL_RULES.thresholds?.min_lexicon_pair_count ?? 3;
+const MIN_PATTERN_PRECISION = MODEL_RULES.thresholds?.min_pattern_precision ?? 0.75;
+const MIN_LEXICON_COUNT = MODEL_RULES.thresholds?.min_lexicon_pair_count ?? 1;
 const RECENT_HISTORY_WINDOW = 5;
 
 /**
