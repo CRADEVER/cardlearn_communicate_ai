@@ -245,6 +245,27 @@ export default function CharacterStageRig({
             />
           </mesh>
 
+          {/* Barista Apron / Vest Accent */}
+          {modelConfig.characterName.toLowerCase() === 'liam' && (
+            <mesh position={[0, 0.62, 0.16]} castShadow receiveShadow>
+              <boxGeometry args={[0.34, 0.48, 0.16]} />
+              <meshStandardMaterial
+                color={isPaused ? '#57534E' : '#78350F'}
+                roughness={0.72}
+              />
+            </mesh>
+          )}
+
+          {/* Left & Right Shoulders / Arms */}
+          <mesh position={[-0.31, 0.72, 0]} rotation={[0, 0, 0.14]} castShadow receiveShadow>
+            <capsuleGeometry args={[0.075, 0.36, 8, 16]} />
+            <meshStandardMaterial color={jacketColor} roughness={0.58} metalness={0.08} />
+          </mesh>
+          <mesh position={[0.31, 0.72, 0]} rotation={[0, 0, -0.14]} castShadow receiveShadow>
+            <capsuleGeometry args={[0.075, 0.36, 8, 16]} />
+            <meshStandardMaterial color={jacketColor} roughness={0.58} metalness={0.08} />
+          </mesh>
+
           {/* Shirt Collar Accent */}
           <mesh position={[0, 1.0, 0.14]} rotation={[0.2, 0, 0]} castShadow>
             <boxGeometry args={[0.22, 0.12, 0.1]} />

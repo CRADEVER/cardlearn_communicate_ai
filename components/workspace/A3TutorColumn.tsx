@@ -264,24 +264,30 @@ export default function A3TutorColumn({
               </div>
 
               <div className="space-y-1.5">
-                {errorStats.map((stat) => (
-                  <div
-                    key={stat.category}
-                    className="rounded-md border border-slate-200 bg-white p-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-800 truncate">
-                        {stat.category}
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-navy-800 tabular-nums shrink-0">
-                        {stat.count}x
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[10px] text-slate-500 leading-snug">
-                      {stat.example}
-                    </p>
+                {errorStats.length === 0 ? (
+                  <div className="rounded-md border border-dashed border-slate-200 bg-white p-3 text-center text-[11px] text-slate-400">
+                    No error patterns detected in this session yet.
                   </div>
-                ))}
+                ) : (
+                  errorStats.map((stat) => (
+                    <div
+                      key={stat.category}
+                      className="rounded-md border border-slate-200 bg-white p-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-slate-800 truncate">
+                          {stat.category}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-navy-800 tabular-nums shrink-0">
+                          {stat.count}x
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[10px] text-slate-500 leading-snug">
+                        {stat.example}
+                      </p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

@@ -531,6 +531,21 @@ function detectDroppedFinalConsonants(
     }
   }
 
+  // Common café/everyday dropped-final-d in "iced <drink>"
+  const icedRegex = /\bice\s+(coffee|latte|tea|americano|matcha|mocha|espresso)\b/gi;
+  let icedMatch: RegExpExecArray | null;
+  while ((icedMatch = icedRegex.exec(text)) !== null) {
+    candidates.push({
+      category: 'dropped_final_consonant',
+      span: icedMatch[0],
+      correction: `iced ${icedMatch[1].toLowerCase()}`,
+      reasonShort: `Pronounce the final /t/ sound in "iced ${icedMatch[1].toLowerCase()}".`,
+      start: icedMatch.index,
+      end: icedMatch.index + icedMatch[0].length,
+      priority: 90,
+    });
+  }
+
   // Also check exported dropped_final_consonant multi-word patterns like `\bmy\s+bes\s+friend\b`
   const patterns = MODEL_RULES.rules?.dropped_final_consonant?.patterns ?? [];
   for (const rule of patterns) {
@@ -765,6 +780,21 @@ function detectVietnameseCalques(text: string, candidates: SpanCandidate[]): voi
       regex: /\bfriend\s+of\s+me\b/gi,
       correction: () => 'my friend',
       reason: 'Use "my friend" instead of "friend of me".',
+    },
+    {
+      regex: /\bhelp\s+me\s+(?:a|an|one|the|some)\s+([a-z]+)\b/gi,
+      correction: (m) => `get me a ${m[1]}`,
+      reason: 'Use "get me a..." or "help me order a..." instead of "help me a...".',
+    },
+    {
+      regex: /\bwant\s+(order|buy|eat|drink|go|see|try|have|get|make|visit|study|learn|speak|practice)\b/gi,
+      correction: (m) => `want to ${m[1].toLowerCase()}`,
+      reason: 'Use "want to + verb" instead of joining two verbs directly.',
+    },
+    {
+      regex: /\b(i|we|you|they|he|she)\s+(am|is|are)\s+(agree|disagree|understand|know|like|love|want|need|hate|prefer)\b/gi,
+      correction: (m) => `${m[1]} ${m[3].toLowerCase()}`,
+      reason: 'Do not use "am/is/are" before action or stative verbs.',
     },
   ];
 

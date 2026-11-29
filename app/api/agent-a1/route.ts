@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   try {
     const apiKey = getAgentA1Key();
     if (!apiKey) {
+      console.error('[Agent A1] Missing API key. Set GEMINI_API_KEY_A1 (or VITE_API_KEY_A1) in environment.');
       return NextResponse.json(
         { error: 'a1_key_missing', message: 'Agent A1 API key is not configured.' },
         { status: 503 }
@@ -34,9 +35,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'invalid_contents' }, { status: 400 });
     }
 
+    const resolvedModel = process.env.GEMINI_MODEL || model || DEFAULT_MODEL;
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
-      model: model || process.env.GEMINI_MODEL || DEFAULT_MODEL,
+      model: resolvedModel,
       contents: contents.slice(-5),
       config: {
         systemInstruction: systemInstruction ?? '',
@@ -47,12 +49,14 @@ export async function POST(req: NextRequest) {
 
     const reply = response.text?.trim() ?? '';
     if (!reply) {
+      console.error(`[Agent A1] Empty response from Gemini (model=${resolvedModel}).`);
       return NextResponse.json({ error: 'empty_response' }, { status: 502 });
     }
 
     return NextResponse.json({ reply });
   } catch (error: unknown) {
     const err = error as { status?: number; message?: string };
+    console.error(`[Agent A1] Gemini request failed: status=${err?.status ?? 'unknown'} message=${err?.message ?? String(error)}`);
     if (err?.status === 429) {
       return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
     }

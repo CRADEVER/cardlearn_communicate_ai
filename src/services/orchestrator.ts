@@ -231,7 +231,11 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
         fetch('/api/agent-a1', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction, contents, model }),
+          body: JSON.stringify({
+            systemInstruction,
+            contents,
+            ...(input.model ? { model: input.model } : {}),
+          }),
         }),
         timeoutMs
       );
@@ -240,9 +244,12 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
         if (data.reply?.trim()) {
           return { reply: data.reply.trim(), usedFallback: false };
         }
+      } else {
+        const errBody = await res.text().catch(() => '');
+        console.warn(`[Orchestrator A1] /api/agent-a1 returned ${res.status}: ${errBody}`);
       }
-    } catch {
-      // Fall through to safe local fallback
+    } catch (err) {
+      console.warn('[Orchestrator A1] /api/agent-a1 request failed, using fallback:', err);
     }
     return {
       reply: buildA1FallbackReply(input.scenario),
@@ -405,7 +412,11 @@ export async function callAgentA3(
         fetch('/api/agent-a3', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction, promptPayload, model }),
+          body: JSON.stringify({
+            systemInstruction,
+            promptPayload,
+            ...(input.model ? { model: input.model } : {}),
+          }),
         }),
         timeoutMs
       );
@@ -415,9 +426,12 @@ export async function callAgentA3(
           const parsed = parseA3JsonResponse(data.text.trim(), fallback);
           return { result: parsed, usedFallback: parsed === fallback };
         }
+      } else {
+        const errBody = await res.text().catch(() => '');
+        console.warn(`[Orchestrator A3] /api/agent-a3 returned ${res.status}: ${errBody}`);
       }
-    } catch {
-      // Fall through to safe local fallback
+    } catch (err) {
+      console.warn('[Orchestrator A3] /api/agent-a3 request failed, using local fallback:', err);
     }
     return { result: fallback, usedFallback: true };
   }

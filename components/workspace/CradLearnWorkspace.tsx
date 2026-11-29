@@ -40,23 +40,7 @@ import ChatStreamColumn from './ChatStreamColumn';
 import A3TutorColumn from './A3TutorColumn';
 import BottomInputBar from './BottomInputBar';
 
-const INITIAL_STATS: VietnameseErrorStat[] = [
-  {
-    category: 'Final Consonant',
-    count: 1,
-    example: '"ice latte" → "iced latte"',
-  },
-  {
-    category: 'Verb Tense',
-    count: 1,
-    example: '"Yesterday I go" → "Yesterday I went"',
-  },
-  {
-    category: 'Word Choice',
-    count: 1,
-    example: '"want order one" → "would like to order an"',
-  },
-];
+const INITIAL_STATS: VietnameseErrorStat[] = [];
 
 function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
   return [
@@ -65,37 +49,6 @@ function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
       sender: 'a1',
       text: scenario.initialGreeting,
       timestamp: '09:00',
-    },
-    {
-      id: `msg-user-demo-${scenario.scenarioId}`,
-      sender: 'user',
-      text: 'Hi! I want order one ice latte with oat milk please.',
-      timestamp: '09:01',
-      inputMode: 'Voice',
-      a2Analysis: {
-        hasErrors: true,
-        shouldPause: false,
-        errorTags: [
-          {
-            category: 'Word Choice',
-            original: 'want order one',
-            suggestion: 'would like to order an',
-          },
-          {
-            category: 'Final Consonant',
-            original: 'ice latte',
-            suggestion: 'iced latte',
-          },
-        ],
-        correctedSentence:
-          "Hi! I'd like to order an iced latte with oat milk, please.",
-      },
-    },
-    {
-      id: `msg-a1-followup-${scenario.scenarioId}`,
-      sender: 'a1',
-      text: 'Sure thing! One oat milk iced latte coming up. Would you like that for here or to go?',
-      timestamp: '09:01',
     },
   ];
 }
@@ -184,6 +137,7 @@ export default function CradLearnWorkspace() {
       setActiveScenario(next);
       setMessages(createInitialMessages(next));
       setIntervention(null);
+      setErrorStats(INITIAL_STATS);
       setSessionState('IDLE');
     },
     [clearPendingTimers]
