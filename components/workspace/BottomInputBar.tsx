@@ -8,6 +8,7 @@ interface BottomInputBarProps {
   sessionState: SessionState;
   isRecording: boolean;
   recordingSeconds: number;
+  interimTranscript?: string;
   ttsEnabled: boolean;
   ttsSpeed: number;
   onSendText: (text: string) => void;
@@ -28,6 +29,7 @@ export default function BottomInputBar({
   sessionState,
   isRecording,
   recordingSeconds,
+  interimTranscript,
   ttsEnabled,
   ttsSpeed,
   onSendText,
@@ -36,9 +38,12 @@ export default function BottomInputBar({
   onCycleTtsSpeed,
 }: BottomInputBarProps) {
   const [draft, setDraft] = useState('');
-  const isPausedByA3 = sessionState === 'PAUSED_BY_A3';
+  const isPausedByA3 =
+    sessionState === 'PAUSED_BY_A3' || sessionState === 'A3_EXPLAINING';
   const isBusy =
-    sessionState === 'ANALYZING' || sessionState === 'A1_SPEAKING';
+    sessionState === 'A2_ANALYZING' ||
+    sessionState === 'A1_SPEAKING' ||
+    sessionState === 'RESUMING';
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -50,6 +55,15 @@ export default function BottomInputBar({
 
   return (
     <footer className="shrink-0 border-t border-slate-200 bg-white px-3 py-2.5">
+      {isRecording && (
+        <div className="mb-2 flex items-center gap-2 rounded border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-xs text-rose-900">
+          <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
+          <span className="font-semibold shrink-0">Live transcript:</span>
+          <span className="truncate italic text-slate-700">
+            {interimTranscript?.trim() || 'Listening... speak in English'}
+          </span>
+        </div>
+      )}
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-2"

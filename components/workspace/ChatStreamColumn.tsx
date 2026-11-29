@@ -7,7 +7,10 @@ import {
   ChevronUp,
   HelpCircle,
   Mic,
+  Square,
   Type,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '@/types/workspace';
@@ -15,7 +18,11 @@ import type { ChatMessage } from '@/types/workspace';
 interface ChatStreamColumnProps {
   messages: ChatMessage[];
   characterName: string;
+  activeTtsMessageId?: string | null;
+  ttsMuted?: boolean;
   onExplainError: (message: ChatMessage) => void;
+  onReplayMessage?: (message: ChatMessage) => void;
+  onToggleMute?: () => void;
 }
 
 function InlineA2CorrectionCard({
@@ -100,7 +107,11 @@ function InlineA2CorrectionCard({
 export default function ChatStreamColumn({
   messages,
   characterName,
+  activeTtsMessageId,
+  ttsMuted = false,
   onExplainError,
+  onReplayMessage,
+  onToggleMute,
 }: ChatStreamColumnProps) {
   const feedRef = useRef<HTMLDivElement>(null);
 
@@ -134,6 +145,7 @@ export default function ChatStreamColumn({
           const isUser = msg.sender === 'user';
 
           if (!isUser) {
+            const isPlayingThis = activeTtsMessageId === msg.id;
             return (
               <div key={msg.id} className="flex flex-col items-start">
                 <div className="mb-0.5 flex items-center gap-1.5 text-[10px] text-slate-500">
@@ -142,6 +154,35 @@ export default function ChatStreamColumn({
                   </span>
                   <span>•</span>
                   <span>{msg.timestamp}</span>
+                  {onReplayMessage && (
+                    <button
+                      type="button"
+                      onClick={() => onReplayMessage(msg)}
+                      title={isPlayingThis ? 'Stop A1 audio' : 'Replay A1 message'}
+                      className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-medium text-navy-700 hover:bg-slate-200/70 transition-colors"
+                    >
+                      {isPlayingThis ? (
+                        <Square className="h-2.5 w-2.5 fill-current" />
+                      ) : (
+                        <Volume2 className="h-2.5 w-2.5" />
+                      )}
+                      <span>{isPlayingThis ? 'Stop' : 'Replay'}</span>
+                    </button>
+                  )}
+                  {onToggleMute && (
+                    <button
+                      type="button"
+                      onClick={onToggleMute}
+                      title={ttsMuted ? 'Unmute TTS' : 'Mute TTS'}
+                      className="inline-flex items-center rounded p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 transition-colors"
+                    >
+                      {ttsMuted ? (
+                        <VolumeX className="h-2.5 w-2.5 text-rose-500" />
+                      ) : (
+                        <Volume2 className="h-2.5 w-2.5" />
+                      )}
+                    </button>
+                  )}
                 </div>
                 <div className="max-w-[90%] rounded-lg rounded-tl-none border border-slate-200 bg-white px-3 py-2 text-[13px] leading-snug text-slate-800 shadow-sm">
                   {msg.text}
@@ -150,9 +191,24 @@ export default function ChatStreamColumn({
             );
           }
 
+          const isPlayingUser = activeTtsMessageId === msg.id;
           return (
             <div key={msg.id} className="flex flex-col items-end">
               <div className="mb-0.5 flex items-center gap-1.5 text-[10px] text-slate-500">
+                {onReplayMessage && (
+                  <button
+                    type="button"
+                    onClick={() => onReplayMessage(msg)}
+                    title={isPlayingUser ? 'Stop audio' : 'Replay message'}
+                    className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200/70 transition-colors"
+                  >
+                    {isPlayingUser ? (
+                      <Square className="h-2.5 w-2.5 fill-current" />
+                    ) : (
+                      <Volume2 className="h-2.5 w-2.5" />
+                    )}
+                  </button>
+                )}
                 <span className="inline-flex items-center gap-1 rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
                   {msg.inputMode === 'Voice' ? (
                     <Mic className="h-2.5 w-2.5 text-rose-600" />

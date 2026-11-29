@@ -6,6 +6,27 @@ import {
   getScenarioById,
   type CurriculumScenario,
 } from '@/src/data/curriculum';
+import {
+  createAgentA2State,
+  type SpeechRecognitionAlternative,
+} from '@/src/services/agentA2';
+import {
+  chatMessagesToHistory,
+  explainMessageError,
+  orchestrateUserTurn,
+  resumeConversationWithA1,
+} from '@/src/services/orchestrator';
+import {
+  createSpeechRecognizer,
+  replayMessageTts,
+  setTtsMuted,
+  speakAsA1,
+  speakAsA3,
+  stopSpeaking,
+  subscribeTtsState,
+  type SpeechRecognizerController,
+  type TtsPlaybackState,
+} from '@/src/services/speechService';
 import type {
   A3Intervention,
   ChatMessage,
@@ -94,21 +115,46 @@ export default function CradLearnWorkspace() {
 
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [interimTranscript, setInterimTranscript] = useState('');
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [ttsSpeed, setTtsSpeed] = useState(1.0);
+  const [ttsPlayback, setTtsPlayback] = useState<TtsPlaybackState>({
+    isSpeaking: false,
+    isMuted: false,
+    activeMessageId: null,
+    activeRole: null,
+  });
 
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const a2StateRef = useRef(createAgentA2State());
+  const recognizerRef = useRef<SpeechRecognizerController | null>(null);
+  const messagesRef = useRef<ChatMessage[]>(messages);
+  messagesRef.current = messages;
 
   const clearPendingTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
   }, []);
 
-  useEffect(() => () => clearPendingTimers(), [clearPendingTimers]);
-
-  // Auto-expand A3 panel whenever Agent A3 pauses the conversation
   useEffect(() => {
-    if (sessionState === 'PAUSED_BY_A3') {
+    const unsubscribe = subscribeTtsState((state) => {
+      setTtsPlayback(state);
+      setTtsEnabled(!state.isMuted);
+    });
+    return () => {
+      unsubscribe();
+      recognizerRef.current?.abort();
+      stopSpeaking();
+      clearPendingTimers();
+    };
+  }, [clearPendingTimers]);
+
+  // Auto-expand A3 panel whenever Agent A3 pauses or explains
+  useEffect(() => {
+    if (
+      sessionState === 'PAUSED_BY_A3' ||
+      sessionState === 'A3_EXPLAINING'
+    ) {
       setIsA3Collapsed(false);
     }
   }, [sessionState]);
@@ -130,7 +176,11 @@ export default function CradLearnWorkspace() {
       const next = getScenarioById(scenarioId);
       if (!next) return;
       clearPendingTimers();
+      recognizerRef.current?.abort();
+      stopSpeaking();
+      a2StateRef.current = createAgentA2State();
       setIsRecording(false);
+      setInterimTranscript('');
       setActiveScenario(next);
       setMessages(createInitialMessages(next));
       setIntervention(null);
@@ -141,7 +191,11 @@ export default function CradLearnWorkspace() {
 
   const handleResetSession = useCallback(() => {
     clearPendingTimers();
+    recognizerRef.current?.abort();
+    stopSpeaking();
+    a2StateRef.current = createAgentA2State();
     setIsRecording(false);
+    setInterimTranscript('');
     setMessages([
       {
         id: `msg-a1-reset-${Date.now()}`,
@@ -158,8 +212,12 @@ export default function CradLearnWorkspace() {
     setSessionState('IDLE');
   }, [activeScenario, clearPendingTimers]);
 
-  const simulateTurn = useCallback(
-    (text: string, mode: InputMode) => {
+  const submitUserTurn = useCallback(
+    async (
+      text: string,
+      mode: InputMode,
+      alternatives: Array<string | SpeechRecognitionAlternative> = []
+    ) => {
       clearPendingTimers();
       const now = new Date().toLocaleTimeString([], {
         hour: '2-digit',
@@ -167,122 +225,227 @@ export default function CradLearnWorkspace() {
       });
       const userMsgId = `msg-user-${Date.now()}`;
 
-      const looksLikeError =
-        /\b(want order|yesterday i go|very like|i am agree)\b/i.test(text);
-
       const userMsg: ChatMessage = {
         id: userMsgId,
         sender: 'user',
         text,
         timestamp: now,
         inputMode: mode,
-        a2Analysis: looksLikeError
-          ? {
-              hasErrors: true,
-              shouldPause: true,
-              errorTags: [
-                {
-                  category: 'Verb Tense',
-                  original: 'Yesterday I go',
-                  suggestion: 'Yesterday I went',
-                },
-                {
-                  category: 'Word Choice',
-                  original: 'want order',
-                  suggestion: 'wanted to order',
-                },
-              ],
-              correctedSentence:
-                'Yesterday I went to the café and wanted to order a coffee.',
-            }
-          : {
-              hasErrors: false,
-              shouldPause: false,
-              errorTags: [],
-              correctedSentence: text,
-            },
       };
 
+      const historySnapshot = chatMessagesToHistory(messagesRef.current);
       setMessages((prev) => [...prev, userMsg]);
-      setSessionState('ANALYZING');
 
-      const t1 = setTimeout(() => {
-        if (looksLikeError) {
-          setIntervention({
-            messageId: userMsgId,
-            userText: text,
-            correctedText:
-              userMsg.a2Analysis?.correctedSentence ??
-              'Use standard past tense and infinitive framing.',
-            explanation:
-              'Vietnamese speakers often omit past-tense markers when a time word like "yesterday" is present, and drop "to" between two verbs.',
-            errorCategories: ['Verb Tense', 'Word Choice'],
-            vietnameseTip:
-              'Mẹo nhanh: Dù đã có "Yesterday", động từ vẫn phải chia quá khứ ("went"), và sau "want" luôn dùng "to + V".',
-          });
-          setSessionState('PAUSED_BY_A3');
-          return;
+      await orchestrateUserTurn({
+        messageId: userMsgId,
+        userTranscript: text,
+        speechRecognitionAlternatives: alternatives,
+        scenario: activeScenario,
+        history: historySnapshot,
+        a2State: a2StateRef.current,
+        callbacks: {
+          onStateChange: (nextState) => setSessionState(nextState),
+          onA2Analyzed: (a2Result, workspaceA2) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === userMsgId ? { ...m, a2Analysis: workspaceA2 } : m
+              )
+            );
+            if (a2Result.errorsInline.length > 0) {
+              setErrorStats((prev) => {
+                const updated = [...prev];
+                for (const err of a2Result.errorsInline) {
+                  const existing = updated.find(
+                    (s) => s.category.toLowerCase() === err.category.toLowerCase()
+                  );
+                  const example = `"${err.span}" → "${err.correction}"`;
+                  if (existing) {
+                    existing.count += 1;
+                    existing.example = example;
+                  } else {
+                    updated.push({ category: err.category, count: 1, example });
+                  }
+                }
+                return updated;
+              });
+            }
+          },
+          onA3Explanation: (_a3Result, nextIntervention) => {
+            setIntervention(nextIntervention);
+          },
+          onPlayA3TTS: (spokenText) => {
+            speakAsA3(spokenText, {
+              messageId: `a3-${userMsgId}`,
+              speedMultiplier: ttsSpeed,
+            });
+          },
+          onA1Reply: (reply) => {
+            const a1MsgId = `msg-a1-${Date.now()}`;
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: a1MsgId,
+                sender: 'a1',
+                text: reply,
+                timestamp: new Date().toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }),
+              },
+            ]);
+            speakAsA1(reply, {
+              messageId: a1MsgId,
+              characterName: activeScenario.modelConfig.characterName,
+              speedMultiplier: ttsSpeed,
+            });
+          },
+        },
+      });
+    },
+    [activeScenario, clearPendingTimers, ttsSpeed]
+  );
+
+  const handleToggleMic = useCallback(() => {
+    if (isRecording) {
+      recognizerRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+
+    setInterimTranscript('');
+    const recognizer = createSpeechRecognizer({
+      lang: 'en-US',
+      maxAlternatives: 5,
+      onInterimTranscript: (interim, finalSoFar) => {
+        const combined = [finalSoFar, interim].filter(Boolean).join(' ').trim();
+        setInterimTranscript(combined);
+      },
+      onFinalResult: ({ transcript, alternatives }) => {
+        setInterimTranscript('');
+        setIsRecording(false);
+        void submitUserTurn(transcript, 'Voice', alternatives);
+      },
+      onError: (code) => {
+        setIsRecording(false);
+        setInterimTranscript('');
+        if (code === 'unsupported') {
+          void submitUserTurn(
+            'Yesterday I go to the café and I want order a coffee.',
+            'Voice'
+          );
+        } else {
+          setSessionState('IDLE');
         }
+      },
+      onEnd: () => {
+        setIsRecording(false);
+      },
+    });
 
-        setSessionState('A1_SPEAKING');
-        const t2 = setTimeout(() => {
+    recognizerRef.current = recognizer;
+    const started = recognizer.start();
+    if (started) {
+      setIsRecording(true);
+      setSessionState('LISTENING');
+    }
+  }, [isRecording, submitUserTurn]);
+
+  const handleExplainError = useCallback(
+    (message: ChatMessage) => {
+      const tags = message.a2Analysis?.errorTags ?? [];
+      void explainMessageError({
+        messageId: message.id,
+        userTranscript: message.text,
+        a2Result: {
+          errorsInline: tags.map((t) => ({
+            category: t.category,
+            span: t.original,
+            correction: t.suggestion,
+            reasonShort: `${t.original} → ${t.suggestion}`,
+          })),
+          toA3: {
+            errorCount: tags.length,
+            errorTypes: Array.from(new Set(tags.map((t) => t.category))),
+            severity: tags.length > 1 ? 'medium' : tags.length === 1 ? 'low' : 'none',
+            repeatedPattern: false,
+            shouldPause: true,
+            pauseReason: 'Manual explanation requested.',
+          },
+        },
+        scenario: activeScenario,
+        callbacks: {
+          onStateChange: (s) => setSessionState(s),
+          onA3Explanation: (_res, nextIntervention) => {
+            setIntervention(nextIntervention);
+          },
+          onPlayA3TTS: (spokenText) => {
+            speakAsA3(spokenText, {
+              messageId: `a3-${message.id}`,
+              speedMultiplier: ttsSpeed,
+            });
+          },
+        },
+      });
+    },
+    [activeScenario, ttsSpeed]
+  );
+
+  const handleResumeWithA1 = useCallback(() => {
+    stopSpeaking();
+    setIntervention(null);
+    const historySnapshot = chatMessagesToHistory(messagesRef.current);
+    void resumeConversationWithA1({
+      scenario: activeScenario,
+      history: historySnapshot,
+      callbacks: {
+        onStateChange: (s) => setSessionState(s),
+        onA1Reply: (reply) => {
+          const a1MsgId = `msg-a1-${Date.now()}`;
           setMessages((prev) => [
             ...prev,
             {
-              id: `msg-a1-${Date.now()}`,
+              id: a1MsgId,
               sender: 'a1',
-              text: `Got it! That sounds great in "${activeScenario.title}". Could you tell me a bit more about your preference?`,
+              text: reply,
               timestamp: new Date().toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit',
               }),
             },
           ]);
-          setSessionState('IDLE');
-        }, 700);
-        timersRef.current.push(t2);
-      }, 500);
+          speakAsA1(reply, {
+            messageId: a1MsgId,
+            characterName: activeScenario.modelConfig.characterName,
+            speedMultiplier: ttsSpeed,
+          });
+        },
+      },
+    });
+  }, [activeScenario, ttsSpeed]);
 
-      timersRef.current.push(t1);
+  const handleReplayMessage = useCallback(
+    (message: ChatMessage) => {
+      replayMessageTts(message.id, message.text, 'a1', {
+        characterName: activeScenario.modelConfig.characterName,
+        speedMultiplier: ttsSpeed,
+      });
     },
-    [activeScenario.title, clearPendingTimers]
+    [activeScenario.modelConfig.characterName, ttsSpeed]
   );
 
-  const handleToggleMic = useCallback(() => {
-    if (isRecording) {
-      setIsRecording(false);
-      simulateTurn(
-        'Yesterday I go to the café and I want order a coffee.',
-        'Voice'
-      );
-    } else {
-      setIsRecording(true);
-      setSessionState('LISTENING');
-    }
-  }, [isRecording, simulateTurn]);
+  const handleReplayA3 = useCallback(() => {
+    if (!intervention) return;
+    replayMessageTts(
+      `a3-${intervention.messageId}`,
+      intervention.explanation,
+      'a3',
+      { speedMultiplier: ttsSpeed }
+    );
+  }, [intervention, ttsSpeed]);
 
-  const handleExplainError = useCallback((message: ChatMessage) => {
-    setIntervention({
-      messageId: message.id,
-      userText: message.text,
-      correctedText:
-        message.a2Analysis?.correctedSentence ?? message.text,
-      explanation:
-        'In English, "iced" needs the final /t/ sound ("iced latte"), and verbs like "want" require "to + base verb" plus an article ("an").',
-      errorCategories:
-        message.a2Analysis?.errorTags.map((t) => t.category) ?? [
-          'Grammar Review',
-        ],
-      vietnameseTip:
-        'Chú ý âm cuối /t/ ở "iced" và cấu trúc "would like to order an..." thay vì ghép trực tiếp "want order".',
-    });
-    setSessionState('PAUSED_BY_A3');
-  }, []);
-
-  const handleResumeWithA1 = useCallback(() => {
-    setIntervention(null);
-    setSessionState('IDLE');
-  }, []);
+  const handleToggleTts = useCallback(() => {
+    setTtsMuted(ttsEnabled);
+  }, [ttsEnabled]);
 
   const handlePracticeRetry = useCallback(() => {
     setIntervention(null);
@@ -293,6 +456,32 @@ export default function CradLearnWorkspace() {
   const handleCycleTtsSpeed = useCallback(() => {
     setTtsSpeed((prev) => (prev === 1.0 ? 1.15 : prev === 1.15 ? 0.85 : 1.0));
   }, []);
+
+  const handleSelectDemoState = useCallback(
+    (nextState: SessionState) => {
+      clearPendingTimers();
+      setIsRecording(nextState === 'LISTENING');
+      if (nextState === 'PAUSED_BY_A3' || nextState === 'A3_EXPLAINING') {
+        setIntervention((prev) =>
+          prev ?? {
+            messageId: 'demo-intervention',
+            userText: 'Hi! I want order one ice latte with oat milk please.',
+            correctedText:
+              "Hi! I'd like to order an iced latte with oat milk, please.",
+            explanation:
+              'Demo preview of Tutor A3 intervention: watch the 3D character step back and dim while A3 explains the L1 transfer pattern.',
+            errorCategories: ['Word Choice', 'Final Consonant'],
+            vietnameseTip:
+              'Dùng "would like to order an iced latte" và bật rõ âm cuối /t/ ở từ "iced".',
+          }
+        );
+      } else {
+        setIntervention(null);
+      }
+      setSessionState(nextState);
+    },
+    [clearPendingTimers]
+  );
 
   return (
     <div className="h-app w-full flex flex-col overflow-hidden bg-slate-100">
@@ -307,7 +496,11 @@ export default function CradLearnWorkspace() {
       {/* Main Content Area filling remaining viewport height without page scroll */}
       <main className="flex-1 min-h-0 flex flex-col lg:flex-row">
         {/* Left Column (32%): 3D Stage + Overlay Badge */}
-        <Stage3DColumn scenario={activeScenario} sessionState={sessionState} />
+        <Stage3DColumn
+          scenario={activeScenario}
+          sessionState={sessionState}
+          onSelectDemoState={handleSelectDemoState}
+        />
 
         {/* Middle (40%+) + Right (28% or collapsed) + Shared Bottom Bar (68%) */}
         <div className="w-full lg:w-[68%] flex-1 min-w-0 min-h-0 flex flex-col">
@@ -316,7 +509,11 @@ export default function CradLearnWorkspace() {
             <ChatStreamColumn
               messages={messages}
               characterName={activeScenario.modelConfig.characterName}
+              activeTtsMessageId={ttsPlayback.activeMessageId}
+              ttsMuted={ttsPlayback.isMuted}
               onExplainError={handleExplainError}
+              onReplayMessage={handleReplayMessage}
+              onToggleMute={handleToggleTts}
             />
 
             {/* Right Column: 28% of viewport (41.1765% of 68%) or 44px rail when collapsed */}
@@ -325,9 +522,15 @@ export default function CradLearnWorkspace() {
               intervention={intervention}
               errorStats={errorStats}
               isCollapsed={isA3Collapsed}
+              isA3Speaking={
+                ttsPlayback.isSpeaking && ttsPlayback.activeRole === 'a3'
+              }
+              ttsMuted={ttsPlayback.isMuted}
               onToggleCollapse={() => setIsA3Collapsed((prev) => !prev)}
               onPracticeRetry={handlePracticeRetry}
               onResumeWithA1={handleResumeWithA1}
+              onReplayA3={handleReplayA3}
+              onToggleMute={handleToggleTts}
             />
           </div>
 
@@ -336,11 +539,12 @@ export default function CradLearnWorkspace() {
             sessionState={sessionState}
             isRecording={isRecording}
             recordingSeconds={recordingSeconds}
+            interimTranscript={interimTranscript}
             ttsEnabled={ttsEnabled}
             ttsSpeed={ttsSpeed}
-            onSendText={(text) => simulateTurn(text, 'Text')}
+            onSendText={(text) => void submitUserTurn(text, 'Text')}
             onToggleMic={handleToggleMic}
-            onToggleTts={() => setTtsEnabled((prev) => !prev)}
+            onToggleTts={handleToggleTts}
             onCycleTtsSpeed={handleCycleTtsSpeed}
           />
         </div>

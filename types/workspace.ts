@@ -1,9 +1,11 @@
 export type SessionState =
   | 'IDLE'
   | 'LISTENING'
-  | 'ANALYZING'
+  | 'A2_ANALYZING'
   | 'A1_SPEAKING'
-  | 'PAUSED_BY_A3';
+  | 'PAUSED_BY_A3'
+  | 'A3_EXPLAINING'
+  | 'RESUMING';
 
 export type InputMode = 'Voice' | 'Text';
 

@@ -28,7 +28,7 @@ const STATE_BADGE_MAP: Record<
     className: 'bg-sky-50 text-sky-700 border-sky-300',
     dotClass: 'bg-sky-500 animate-pulse',
   },
-  ANALYZING: {
+  A2_ANALYZING: {
     label: 'ANALYZING',
     className: 'bg-indigo-50 text-indigo-700 border-indigo-300',
     dotClass: 'bg-indigo-500 animate-pulse',
@@ -42,6 +42,16 @@ const STATE_BADGE_MAP: Record<
     label: 'PAUSED BY A3',
     className: 'bg-amber-50 text-amber-800 border-amber-400',
     dotClass: 'bg-amber-500 animate-pulse',
+  },
+  A3_EXPLAINING: {
+    label: 'A3 EXPLAINING',
+    className: 'bg-amber-100 text-amber-900 border-amber-400',
+    dotClass: 'bg-amber-600 animate-pulse',
+  },
+  RESUMING: {
+    label: 'RESUMING',
+    className: 'bg-teal-50 text-teal-700 border-teal-300',
+    dotClass: 'bg-teal-500 animate-pulse',
   },
 };
 
