@@ -280,6 +280,10 @@ function buildDroppedConsonantMap(): Map<string, string> {
     ['thin', 'think'],
     ['difficul', 'difficult'],
     ['importan', 'important'],
+    ['pleas', 'please'],
+    ['breakfas', 'breakfast'],
+    ['restauran', 'restaurant'],
+    ['apartmen', 'apartment'],
   ];
   for (const [err, corr] of extraPairs) {
     if (!map.has(err)) map.set(err, corr);
@@ -796,6 +800,63 @@ function detectVietnameseCalques(text: string, candidates: SpanCandidate[]): voi
       correction: (m) => `${m[1]} ${m[3].toLowerCase()}`,
       reason: 'Do not use "am/is/are" before action or stative verbs.',
     },
+    {
+      regex: /\b(i|we|you|they|he|she)\s+(am|is|are)\s+(go|come|work|study|eat|drink|order|play|watch|sleep|stay|live|help)\b/gi,
+      correction: (m) => `${m[1]} ${m[2].toLowerCase()} ${m[3].toLowerCase()}ing`,
+      reason: 'Use "-ing" after "am/is/are" or drop "be" for simple present.',
+    },
+    {
+      regex: /\b(can|could|will|would|should|must|may|might)\s+(goes|went|going|wants|likes|ordered|buying)\b/gi,
+      correction: (m) => {
+        const baseMap: Record<string, string> = {
+          goes: 'go',
+          went: 'go',
+          going: 'go',
+          wants: 'want',
+          likes: 'like',
+          ordered: 'order',
+          buying: 'buy',
+        };
+        return `${m[1]} ${baseMap[m[2].toLowerCase()] ?? m[2].toLowerCase()}`;
+      },
+      reason: 'Use the base verb after modal verbs like "can/will/would/should".',
+    },
+    {
+      regex: /\bto\s+(went|came|saw|ate|bought|did|had|goes|likes|wants|needs|ordered)\b/gi,
+      correction: (m) => {
+        const baseMap: Record<string, string> = {
+          went: 'go',
+          came: 'come',
+          saw: 'see',
+          ate: 'eat',
+          bought: 'buy',
+          did: 'do',
+          had: 'have',
+          goes: 'go',
+          likes: 'like',
+          wants: 'want',
+          needs: 'need',
+          ordered: 'order',
+        };
+        return `to ${baseMap[m[1].toLowerCase()] ?? m[1].toLowerCase()}`;
+      },
+      reason: 'Use the base verb after "to" (to + infinitive).',
+    },
+    {
+      regex: /\bfor\s+me\s+(?:a|an|one)\s+(coffee|latte|tea|croissant|sandwich|water|drink)\b/gi,
+      correction: (m) => `I'd like a ${m[1].toLowerCase()}`,
+      reason: 'Use "I\'d like a..." or "Could I have a..." when ordering.',
+    },
+    {
+      regex: /\bhow\s+much\s+price\b/gi,
+      correction: () => 'how much is it',
+      reason: 'Use "How much is it?" instead of "how much price".',
+    },
+    {
+      regex: /\bhow\s+many\s+cost\b/gi,
+      correction: () => 'how much does it cost',
+      reason: 'Use "How much does it cost?" instead of "how many cost".',
+    },
   ];
 
   for (const rule of calqueRules) {
@@ -810,6 +871,149 @@ function detectVietnameseCalques(text: string, candidates: SpanCandidate[]): voi
         end: match.index + match[0].length,
         priority: 87,
       });
+    }
+  }
+}
+
+const COMMON_TYPO_MAP: Record<string, string> = {
+  cofe: 'coffee',
+  coffe: 'coffee',
+  cofffe: 'coffee',
+  helllo: 'hello',
+  helo: 'hello',
+  hllo: 'hello',
+  lattee: 'latte',
+  latee: 'latte',
+  expresso: 'espresso',
+  capuccino: 'cappuccino',
+  cappucino: 'cappuccino',
+  croisant: 'croissant',
+  reciept: 'receipt',
+  receit: 'receipt',
+  pleasse: 'please',
+  plase: 'please',
+  thnak: 'thank',
+  thankss: 'thanks',
+  tomorow: 'tomorrow',
+  tommorow: 'tomorrow',
+  yesterdy: 'yesterday',
+  yestarday: 'yesterday',
+  becuase: 'because',
+  becasue: 'because',
+  beacuse: 'because',
+  wich: 'which',
+  thier: 'their',
+  freind: 'friend',
+  frend: 'friend',
+  studnet: 'student',
+  langauge: 'language',
+  alway: 'always',
+  realy: 'really',
+  ordr: 'order',
+  orderr: 'order',
+  drnik: 'drink',
+  warter: 'water',
+  suger: 'sugar',
+  chcolate: 'chocolate',
+  chocolat: 'chocolate',
+  sandwitch: 'sandwich',
+};
+
+const CORE_TYPO_TARGET_WORDS = [
+  'coffee', 'hello', 'latte', 'milk', 'sugar', 'water', 'tea', 'juice',
+  'bread', 'cake', 'order', 'please', 'thanks', 'morning', 'today',
+  'tomorrow', 'yesterday', 'really', 'because', 'different', 'important',
+  'interested', 'favorite', 'direction', 'street', 'station', 'library',
+  'project', 'science', 'student', 'study', 'career', 'university',
+  'technology', 'education', 'receipt', 'croissant', 'espresso', 'cappuccino',
+];
+
+function damerauLevenshtein(a: string, b: string): number {
+  const la = a.length;
+  const lb = b.length;
+  const dp: number[][] = Array.from({ length: la + 1 }, () => Array(lb + 1).fill(0));
+  for (let i = 0; i <= la; i++) dp[i][0] = i;
+  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+  for (let i = 1; i <= la; i++) {
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + cost);
+      }
+    }
+  }
+  return dp[la][lb];
+}
+
+function detectSpellingTypos(
+  tokens: ReturnType<typeof tokenizeWithSpans>,
+  targetVocab: string[],
+  candidates: SpanCandidate[]
+): void {
+  const vocabTargets = Array.from(new Set([...CORE_TYPO_TARGET_WORDS, ...targetVocab]));
+  const vocabSet = new Set(vocabTargets);
+
+  for (const tok of tokens) {
+    const lower = tok.lower;
+    if (lower.length < 3 || PROTECTED_ENGLISH_WORDS.has(lower) || vocabSet.has(lower)) {
+      continue;
+    }
+
+    const mapped = COMMON_TYPO_MAP[lower];
+    if (mapped) {
+      candidates.push({
+        category: 'spelling_typo',
+        span: tok.word,
+        correction: mapped,
+        reasonShort: `Check spelling: "${tok.word}" → "${mapped}".`,
+        start: tok.start,
+        end: tok.end,
+        priority: 96,
+      });
+      continue;
+    }
+
+    // Triple+ repeated letters (e.g. "helllo", "pleeease", "cofffee")
+    if (/([a-z])\1{2,}/.test(lower)) {
+      const collapsedTwo = lower.replace(/([a-z])\1{2,}/g, '$1$1');
+      const collapsedOne = lower.replace(/([a-z])\1{2,}/g, '$1');
+      const best = vocabSet.has(collapsedTwo)
+        ? collapsedTwo
+        : vocabSet.has(collapsedOne)
+          ? collapsedOne
+          : collapsedTwo;
+      candidates.push({
+        category: 'spelling_typo',
+        span: tok.word,
+        correction: best,
+        reasonShort: `Remove extra repeated letters: "${tok.word}" → "${best}".`,
+        start: tok.start,
+        end: tok.end,
+        priority: 94,
+      });
+      continue;
+    }
+
+    // Check 1-edit typo against scenario target vocabulary & core domain words
+    // only when the token has unusual consonant/vowel structure or doesn't match common suffixes
+    if (lower.length >= 4 && !/(ing|ed|ly|tion|ment|ness|able|ful|less|er|est|s)$/.test(lower)) {
+      for (const target of vocabTargets) {
+        if (Math.abs(target.length - lower.length) > 1) continue;
+        if (target[0] !== lower[0]) continue;
+        if (damerauLevenshtein(lower, target) === 1) {
+          candidates.push({
+            category: 'spelling_typo',
+            span: tok.word,
+            correction: target,
+            reasonShort: `Possible typo: "${tok.word}" → "${target}".`,
+            start: tok.start,
+            end: tok.end,
+            priority: 75,
+          });
+          break;
+        }
+      }
     }
   }
 }
@@ -952,6 +1156,7 @@ export function analyzeAgentA2(
   const tokens = tokenizeWithSpans(transcript);
 
   const candidates: SpanCandidate[] = [];
+  detectSpellingTypos(tokens, targetVocab, candidates);
   detectExportedModelPatterns(transcript, candidates);
   detectDroppedFinalConsonants(transcript, tokens, alternatives, targetVocab, candidates);
   detectPastTenseOmission(transcript, tokens, candidates);
