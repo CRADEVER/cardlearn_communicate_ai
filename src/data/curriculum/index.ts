@@ -42,6 +42,14 @@ export interface CurriculumScenario {
   title: string;
   level: string;
   objective: string;
+  userRole: string;
+  aiRole: string;
+  toneAndStyle: string;
+  context: string;
+  openingPrompt: string;
+  flowSteps: string[];
+  focusAreas: string[];
+  commonVnErrors: string[];
   initialGreeting: string;
   a1SystemContext: string;
   a1RolePrompt: string;

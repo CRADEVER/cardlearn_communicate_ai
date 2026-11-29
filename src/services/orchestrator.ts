@@ -31,6 +31,7 @@ export interface AgentA1Input {
 export interface AgentA1Output {
   reply: string;
   usedFallback: boolean;
+  errorDetail?: string;
 }
 
 export interface AgentA3Input {
@@ -86,6 +87,7 @@ export interface OrchestrateUserTurnResult {
   a3UsedFallback?: boolean;
   a1Reply?: string;
   a1UsedFallback?: boolean;
+  a1Error?: string;
 }
 
 export interface ExplainErrorInput {
@@ -176,13 +178,29 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 }
 
 function buildCompactA1SystemPrompt(scenario: CurriculumScenario): string {
-  const roleDesc = scenario.a1RolePrompt || scenario.a1SystemContext;
+  const aiRole = scenario.aiRole || scenario.a1RolePrompt || scenario.modelConfig.characterName;
+  const userRole = scenario.userRole || 'English learner practicing speaking';
+  const toneAndStyle =
+    scenario.toneAndStyle ||
+    'Natural, warm, concise (1-3 short sentences), and one clear follow-up question per turn.';
+  const context = scenario.context || scenario.a1SystemContext;
+  const flowSummary =
+    Array.isArray(scenario.flowSteps) && scenario.flowSteps.length > 0
+      ? `Flow: ${scenario.flowSteps.join(' -> ')}`
+      : '';
+
   return [
-    `Role: ${scenario.modelConfig.characterName} in "${scenario.title}" (${scenario.level}).`,
-    `Context: ${roleDesc}`,
-    `Goal: ${scenario.objective}`,
-    'Rules: Stay strictly in character. Respond naturally in 1-3 short sentences. End with ONE engaging follow-up question. NEVER explain grammar or correct mistakes.',
-  ].join('\n');
+    `Scenario: "${scenario.title}" (${scenario.level})`,
+    `AI Role: ${aiRole}`,
+    `User Role: ${userRole}`,
+    `Tone & Style: ${toneAndStyle}`,
+    `Context: ${context}`,
+    `Objective: ${scenario.objective}`,
+    flowSummary,
+    'Strict Rules: Stay 100% in character. Respond naturally in 1-3 short sentences and end with ONE engaging follow-up question. NEVER explain grammar or act like a tutor (Agent A3 handles coaching).',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 function buildA1FallbackReply(scenario: CurriculumScenario): string {
@@ -226,6 +244,7 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
   const model = resolveModel(input.model);
 
   if (typeof window !== 'undefined' && !input.apiKey && typeof fetch === 'function') {
+    let errorDetail = 'Agent A1 request failed';
     try {
       const res = await withTimeout(
         fetch('/api/agent-a1', {
@@ -244,16 +263,20 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
         if (data.reply?.trim()) {
           return { reply: data.reply.trim(), usedFallback: false };
         }
+        errorDetail = 'Agent A1 returned an empty reply.';
       } else {
         const errBody = await res.text().catch(() => '');
-        console.warn(`[Orchestrator A1] /api/agent-a1 returned ${res.status}: ${errBody}`);
+        errorDetail = `HTTP ${res.status}: ${errBody || res.statusText}`;
+        console.error(`[Orchestrator A1] /api/agent-a1 failed (${errorDetail})`);
       }
     } catch (err) {
-      console.warn('[Orchestrator A1] /api/agent-a1 request failed, using fallback:', err);
+      errorDetail = err instanceof Error ? err.message : String(err);
+      console.error('[Orchestrator A1] /api/agent-a1 network/timeout error:', errorDetail);
     }
     return {
       reply: buildA1FallbackReply(input.scenario),
       usedFallback: true,
+      errorDetail,
     };
   }
 
@@ -617,6 +640,7 @@ export async function orchestrateUserTurn(
     workspaceA2,
     a1Reply: a1Output.reply,
     a1UsedFallback: a1Output.usedFallback,
+    ...(a1Output.errorDetail ? { a1Error: a1Output.errorDetail } : {}),
   };
 }
 
