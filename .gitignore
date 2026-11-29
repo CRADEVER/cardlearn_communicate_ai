@@ -5,7 +5,3 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 
-# Ignore large model files (>100MB)
-src/data/a2_model/*.pt
-
-src/data/a2_model/*.pt

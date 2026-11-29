@@ -179,25 +179,30 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 
 function buildCompactA1SystemPrompt(scenario: CurriculumScenario): string {
   const aiRole = scenario.aiRole || scenario.a1RolePrompt || scenario.modelConfig.characterName;
-  const userRole = scenario.userRole || 'English learner practicing speaking';
+  const userRole = scenario.userRole || 'English learner in this real-life scene';
   const toneAndStyle =
     scenario.toneAndStyle ||
-    'Natural, warm, concise (1-3 short sentences), and one clear follow-up question per turn.';
+    'Warm, natural, and concise (1-2 sentences). React directly to what the user said and keep the conversation moving naturally.';
   const context = scenario.context || scenario.a1SystemContext;
   const flowSummary =
     Array.isArray(scenario.flowSteps) && scenario.flowSteps.length > 0
-      ? `Flow: ${scenario.flowSteps.join(' -> ')}`
+      ? `Scene progression: ${scenario.flowSteps.join(' -> ')}`
+      : '';
+  const vocabHint =
+    Array.isArray(scenario.targetVocabulary) && scenario.targetVocabulary.length > 0
+      ? `Natural phrases you may weave in: ${scenario.targetVocabulary.slice(0, 5).join(', ')}`
       : '';
 
   return [
-    `Scenario: "${scenario.title}" (${scenario.level})`,
-    `AI Role: ${aiRole}`,
-    `User Role: ${userRole}`,
+    `Scene: "${scenario.title}" (${scenario.level})`,
+    `Your Role (A1): ${aiRole}`,
+    `User's Role: ${userRole}`,
     `Tone & Style: ${toneAndStyle}`,
-    `Context: ${context}`,
-    `Objective: ${scenario.objective}`,
+    `Setting & Context: ${context}`,
+    `Goal: ${scenario.objective}`,
     flowSummary,
-    'Strict Rules: Stay 100% in character. Respond naturally in 1-3 short sentences and end with ONE engaging follow-up question. NEVER explain grammar or act like a tutor (Agent A3 handles coaching).',
+    vocabHint,
+    'Strict Rules: Stay 100% in character. React directly to the user\'s message in 1-2 natural sentences (plus one brief follow-up question when appropriate). NEVER break character, score the user, or explain grammar (Agent A3 handles coaching).',
   ]
     .filter(Boolean)
     .join('\n');

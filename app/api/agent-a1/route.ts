@@ -25,8 +25,15 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { systemInstruction, contents, model } = body as {
+    const { systemInstruction, scenario, contents, model } = body as {
       systemInstruction?: string;
+      scenario?: {
+        title?: string;
+        userRole?: string;
+        aiRole?: string;
+        toneAndStyle?: string;
+        context?: string;
+      };
       contents?: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
       model?: string;
     };
@@ -35,13 +42,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'invalid_contents' }, { status: 400 });
     }
 
+    const effectiveInstruction =
+      systemInstruction?.trim() ||
+      [
+        scenario?.title ? `Scene: "${scenario.title}"` : '',
+        scenario?.aiRole ? `Your Role (A1): ${scenario.aiRole}` : '',
+        scenario?.userRole ? `User's Role: ${scenario.userRole}` : '',
+        scenario?.toneAndStyle ? `Tone & Style: ${scenario.toneAndStyle}` : '',
+        scenario?.context ? `Setting & Context: ${scenario.context}` : '',
+        'Stay strictly in character, react naturally in 1-2 sentences, and never explain grammar.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
     const resolvedModel = process.env.GEMINI_MODEL || model || DEFAULT_MODEL;
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: resolvedModel,
       contents: contents.slice(-5),
       config: {
-        systemInstruction: systemInstruction ?? '',
+        systemInstruction: effectiveInstruction,
         temperature: 0.7,
         maxOutputTokens: 220,
       },
