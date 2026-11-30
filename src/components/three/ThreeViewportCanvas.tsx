@@ -22,15 +22,31 @@ function StageCameraRig() {
 interface ThreeViewportCanvasProps {
   scenario: CurriculumScenario;
   sessionState: SessionState;
+  isAiSpeaking?: boolean;
 }
 
 export default function ThreeViewportCanvas({
   scenario,
   sessionState,
+  isAiSpeaking = false,
 }: ThreeViewportCanvasProps) {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const [contextLost, setContextLost] = useState(false);
   const isPaused =
     sessionState === 'PAUSED_BY_A3' || sessionState === 'A3_EXPLAINING';
+
+  if (contextLost) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center bg-charcoal-900 p-6 text-center text-charcoal-100">
+        <p className="text-sm font-semibold text-pink-300">
+          {scenario.modelConfig.characterName}
+        </p>
+        <p className="mt-1 text-xs text-charcoal-300">
+          3D stage paused while graphics context restores.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -48,6 +64,16 @@ export default function ThreeViewportCanvas({
         dpr={[1, 2]}
         camera={{ position: [0, 1.22, 2.85], fov: 38 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          const canvas = gl.domElement;
+          canvas.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            setContextLost(true);
+          });
+          canvas.addEventListener('webglcontextrestored', () => {
+            setContextLost(false);
+          });
+        }}
       >
         <StageCameraRig />
         <ScenarioBackdrop
@@ -58,6 +84,7 @@ export default function ThreeViewportCanvas({
           modelConfig={scenario.modelConfig}
           accentColor={scenario.backgroundConfig.accentLight}
           sessionState={sessionState}
+          isAiSpeaking={isAiSpeaking}
           pointer={pointer}
         />
       </Canvas>

@@ -9,7 +9,8 @@ function getAgentA1Key(): string | undefined {
   return (
     process.env.GEMINI_API_KEY_A1 ||
     process.env.A1_GEMINI_API_KEY ||
-    process.env.VITE_API_KEY_A1
+    process.env.VITE_API_KEY_A1 ||
+    process.env.GEMINI_API_KEY
   );
 }
 
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
         aiRole?: string;
         toneAndStyle?: string;
         context?: string;
+        a1RolePrompt?: string;
       };
       contents?: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
       model?: string;
@@ -46,11 +48,12 @@ export async function POST(req: NextRequest) {
       systemInstruction?.trim() ||
       [
         scenario?.title ? `Scene: "${scenario.title}"` : '',
-        scenario?.aiRole ? `Your Role (A1): ${scenario.aiRole}` : '',
-        scenario?.userRole ? `User's Role: ${scenario.userRole}` : '',
+        scenario?.aiRole ? `YOUR ASSIGNED ROLE (AI / Agent A1): ${scenario.aiRole}` : '',
+        scenario?.userRole ? `THE USER'S ASSIGNED ROLE: ${scenario.userRole}` : '',
+        scenario?.a1RolePrompt ? `Role Directive: ${scenario.a1RolePrompt}` : '',
         scenario?.toneAndStyle ? `Tone & Style: ${scenario.toneAndStyle}` : '',
         scenario?.context ? `Setting & Context: ${scenario.context}` : '',
-        'Stay strictly in character, react naturally in 1-2 sentences, and never explain grammar.',
+        'CRITICAL ROLE-LOCK: Always speak strictly from your assigned role. Never flip into the user role, never act as a teacher/tutor, and keep replies to 1-3 natural sentences.',
       ]
         .filter(Boolean)
         .join('\n');
@@ -59,7 +62,7 @@ export async function POST(req: NextRequest) {
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: resolvedModel,
-      contents: contents.slice(-5),
+      contents: contents.slice(-10),
       config: {
         systemInstruction: effectiveInstruction,
         temperature: 0.7,

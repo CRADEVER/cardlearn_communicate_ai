@@ -54,21 +54,18 @@ export default function BottomInputBar({
   };
 
   return (
-    <footer className="shrink-0 border-t border-slate-200 bg-white px-3 py-2.5">
+    <footer className="shrink-0 w-full rounded-2xl border border-purple-300/40 bg-white px-2.5 py-2 shadow-lg">
       {isRecording && (
-        <div className="mb-2 flex items-center gap-2 rounded border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-xs text-rose-900">
-          <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
-          <span className="font-semibold shrink-0">Live transcript:</span>
-          <span className="truncate italic text-slate-700">
-            {interimTranscript?.trim() || 'Listening... speak in English'}
+        <div className="mb-2 flex items-center gap-2 rounded-xl border border-pink-300 bg-pink-50 px-2.5 py-1.5 text-[11px] text-pink-950">
+          <span className="h-2 w-2 rounded-full bg-pink-600 animate-pulse shrink-0" />
+          <span className="font-semibold shrink-0">Listening:</span>
+          <span className="truncate italic text-charcoal-700">
+            {interimTranscript?.trim() || 'Speak in English...'}
           </span>
         </div>
       )}
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2"
-      >
-        {/* Text Input */}
+      <form onSubmit={handleSubmit} className="flex items-center gap-1.5 min-w-0">
+        {/* Compact Text Input */}
         <input
           type="text"
           value={draft}
@@ -76,33 +73,36 @@ export default function BottomInputBar({
           disabled={isPausedByA3 || isBusy}
           placeholder={
             isPausedByA3
-              ? 'Paused by Agent A3 — review explanation or click Resume...'
-              : 'Type your response in English or use the microphone...'
+              ? 'Paused by A3 — click Resume...'
+              : 'Reply in English...'
           }
-          className="h-9 flex-1 min-w-0 rounded border border-slate-300 bg-slate-50 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+          className="h-8 flex-1 min-w-0 rounded-xl border border-charcoal-200 bg-charcoal-50 px-2.5 text-xs text-charcoal-900 placeholder:text-charcoal-400 focus:border-purple-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 disabled:cursor-not-allowed disabled:bg-charcoal-100 disabled:text-charcoal-400 transition-colors"
         />
 
-        {/* Send Button */}
+        {/* Compact Send Button */}
         <button
           type="submit"
           disabled={!draft.trim() || isPausedByA3 || isBusy}
-          className="inline-flex h-9 items-center gap-1.5 rounded bg-navy-800 px-3 text-xs font-semibold text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:bg-slate-300 transition-colors shrink-0"
+          title="Send message"
+          aria-label="Send message"
+          className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-purple-600 px-2.5 text-[11px] font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:bg-charcoal-200 disabled:text-charcoal-400 transition-colors shrink-0 whitespace-nowrap shadow-sm"
         >
           <Send className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Send</span>
+          <span className="hidden xl:inline">Send</span>
         </button>
 
-        {/* Hold / Toggle Microphone Button with Live Recording Timer */}
+        {/* Compact Microphone Button */}
         <button
           type="button"
           onClick={onToggleMic}
           disabled={isPausedByA3 || isBusy}
-          className={`inline-flex h-9 items-center gap-1.5 rounded border px-3 text-xs font-semibold transition-colors shrink-0 ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-semibold transition-colors shrink-0 whitespace-nowrap shadow-sm ${
             isRecording
-              ? 'border-rose-500 bg-rose-600 text-white hover:bg-rose-700'
-              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-          } disabled:cursor-not-allowed disabled:opacity-50`}
+              ? 'bg-pink-600 text-white hover:bg-pink-700'
+              : 'bg-charcoal-900 text-charcoal-50 hover:bg-charcoal-800'
+          } disabled:cursor-not-allowed disabled:opacity-45`}
           title={isRecording ? 'Stop recording' : 'Start voice input'}
+          aria-label={isRecording ? 'Stop recording' : 'Start voice input'}
         >
           {isRecording ? (
             <>
@@ -112,36 +112,35 @@ export default function BottomInputBar({
               </span>
             </>
           ) : (
-            <>
-              <Mic className="h-3.5 w-3.5 text-navy-700" />
-              <span className="hidden sm:inline">Voice</span>
-            </>
+            <Mic className="h-3.5 w-3.5 text-pink-400" />
           )}
         </button>
 
-        {/* TTS Voice Toggle + Examiner Speed Toggle */}
-        <div className="flex items-center rounded border border-slate-300 bg-slate-50 shrink-0">
+        {/* Compact TTS Voice Toggle + Speed */}
+        <div className="flex items-center rounded-xl border border-charcoal-200 bg-charcoal-50 overflow-hidden shrink-0">
           <button
             type="button"
             onClick={onToggleTts}
-            className={`inline-flex h-9 items-center gap-1 px-2.5 text-xs font-medium transition-colors ${
-              ttsEnabled ? 'text-navy-800' : 'text-slate-400'
+            className={`inline-flex h-8 w-8 items-center justify-center transition-colors ${
+              ttsEnabled
+                ? 'text-purple-700 hover:bg-purple-50'
+                : 'text-charcoal-400 hover:bg-charcoal-100'
             }`}
-            title={ttsEnabled ? 'Mute A1 voice' : 'Enable A1 voice'}
+            title={ttsEnabled ? 'Mute AI voice' : 'Unmute AI voice'}
+            aria-label={ttsEnabled ? 'Mute AI voice' : 'Unmute AI voice'}
           >
             {ttsEnabled ? (
               <Volume2 className="h-3.5 w-3.5" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5" />
+              <VolumeX className="h-3.5 w-3.5 text-pink-600" />
             )}
-            <span className="hidden md:inline">TTS</span>
           </button>
 
           <button
             type="button"
             onClick={onCycleTtsSpeed}
-            className="h-9 border-l border-slate-300 px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 tabular-nums"
-            title="Cycle examiner speaking speed"
+            className="h-8 border-l border-charcoal-200 px-2 text-[11px] font-semibold text-charcoal-800 hover:bg-purple-50 hover:text-purple-700 tabular-nums transition-colors"
+            title="Cycle speaking speed"
           >
             {ttsSpeed.toFixed(2).replace(/\.00$/, '')}x
           </button>

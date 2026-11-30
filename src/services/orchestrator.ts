@@ -39,6 +39,7 @@ export interface AgentA3Input {
   errorsInline: AgentA2InlineError[];
   pauseReason: string;
   scenarioTopic: string;
+  correctedSentence?: string;
   trigger?: 'auto_pause' | 'manual_explain';
   apiKey?: string;
   model?: string;
@@ -112,7 +113,7 @@ export interface ResumeConversationInput {
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_TIMEOUT_MS = 10_000;
-const MAX_A1_HISTORY_TURNS = 4;
+const MAX_A1_HISTORY_TURNS = 8;
 
 function getEnvVar(name: string): string | undefined {
   if (typeof process !== 'undefined' && process.env?.[name]) {
@@ -178,11 +179,12 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 }
 
 function buildCompactA1SystemPrompt(scenario: CurriculumScenario): string {
-  const aiRole = scenario.aiRole || scenario.a1RolePrompt || scenario.modelConfig.characterName;
+  const aiRole = scenario.aiRole || scenario.modelConfig.characterName;
   const userRole = scenario.userRole || 'English learner in this real-life scene';
+  const roleDirective = scenario.a1RolePrompt || scenario.a1SystemContext || '';
   const toneAndStyle =
     scenario.toneAndStyle ||
-    'Warm, natural, and concise (1-2 sentences). React directly to what the user said and keep the conversation moving naturally.';
+    'Warm, natural, and concise (1-3 sentences). React directly to what the user said and stay strictly in character.';
   const context = scenario.context || scenario.a1SystemContext;
   const flowSummary =
     Array.isArray(scenario.flowSteps) && scenario.flowSteps.length > 0
@@ -195,27 +197,72 @@ function buildCompactA1SystemPrompt(scenario: CurriculumScenario): string {
 
   return [
     `Scene: "${scenario.title}" (${scenario.level})`,
-    `Your Role (A1): ${aiRole}`,
-    `User's Role: ${userRole}`,
+    `YOUR ASSIGNED ROLE (AI / Agent A1): ${aiRole}`,
+    `THE USER'S ASSIGNED ROLE: ${userRole}`,
+    roleDirective ? `Role Directive: ${roleDirective}` : '',
     `Tone & Style: ${toneAndStyle}`,
     `Setting & Context: ${context}`,
     `Goal: ${scenario.objective}`,
     flowSummary,
     vocabHint,
-    'Strict Rules: Stay 100% in character. React directly to the user\'s message in 1-2 natural sentences (plus one brief follow-up question when appropriate). NEVER break character, score the user, or explain grammar (Agent A3 handles coaching).',
+    `CRITICAL ROLE-LOCK RULES:`,
+    `1. Speak and act 100% from YOUR ASSIGNED ROLE (${aiRole}) addressing THE USER (${userRole}).`,
+    `2. NEVER flip roles: never act as ${userRole}, never place an order/ask for directions/answer exam questions as if you were the user.`,
+    `3. NEVER break character, act as a generic AI assistant, score the user, or explain grammar (Agent A3 handles all error coaching).`,
+    `4. Keep every response natural and concise (1-3 sentences) and ask one natural role-appropriate follow-up when helpful.`,
   ]
     .filter(Boolean)
     .join('\n');
 }
 
-function buildA1FallbackReply(scenario: CurriculumScenario): string {
-  return `That sounds great! Let's keep going with "${scenario.title}". What would you like to say next?`;
+function buildA1FallbackReply(
+  scenario: CurriculumScenario,
+  userMessage?: string
+): string {
+  const text = (userMessage ?? '').toLowerCase();
+
+  switch (scenario.scenarioId) {
+    case 'daily_ordering_food': {
+      if (/\b(hello|hi|hey|good morning|good afternoon)\b/.test(text) && text.split(/\s+/).length <= 5) {
+        return 'Hi! Welcome to Maple Leaf Café. What would you like to order today?';
+      }
+      if (/\b(latte|coffee|americano|tea|matcha|espresso|cappuccino|mocha|drink)\b/.test(text)) {
+        return 'Sure thing! Would you like that small, medium, or large—and hot or iced?';
+      }
+      if (/\b(small|medium|large|tall|grande|venti|hot|iced|oat|soy|almond|milk)\b/.test(text)) {
+        return 'Got it! Would you like anything from our bakery, like a warm croissant, or will that be for here or to go?';
+      }
+      if (/\b(here|to go|takeaway|croissant|sandwich|muffin|pastry)\b/.test(text)) {
+        return 'Perfect, your total comes to $6.50. Would you like to tap to pay, and would you like a receipt?';
+      }
+      return 'Of course! What size would you like for that, and would you prefer it for here or to go?';
+    }
+    case 'daily_asking_directions': {
+      if (/\b(library|museum|station|subway|cafe|café|bank|hospital|park|store)\b/.test(text)) {
+        return 'Oh, that is easy to reach from here! Walk two blocks straight ahead and turn left at the traffic light—would you prefer walking or taking the subway?';
+      }
+      return 'No problem at all! Which place are you trying to get to so I can point you in the right direction?';
+    }
+    case 'school_science_project': {
+      return 'That sounds like a solid plan for our solar water filter! Should I bring the plastic bottles and sand while you handle the charcoal and data chart?';
+    }
+    case 'school_career_orientation': {
+      return 'That is really helpful to know about your interests. Which school subjects or hands-on projects make you feel most excited about a future major?';
+    }
+    case 'ielts_part2_person_helped': {
+      return 'Thank you. Could you tell me how that person’s support affected you afterward?';
+    }
+    case 'ielts_part3_tech_education': {
+      return 'That is an interesting point. Do you think digital tools make learning fairer for all students, or can they widen the gap between schools?';
+    }
+    default:
+      return scenario.openingPrompt || scenario.initialGreeting;
+  }
 }
 
 /**
  * Agent A1: Conversational partner using dedicated A1 key
  * (`GEMINI_API_KEY_A1` / `A1_GEMINI_API_KEY` / `VITE_API_KEY_A1`).
- * Sends only the last 4 turns of conversation history to minimize token usage.
  * In browser contexts without an explicit `apiKey`, routes through `/api/agent-a1`
  * so server-side keys stay protected.
  */
@@ -240,13 +287,32 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
   if (contents.length === 0 || contents[0].role === 'model') {
     contents.unshift({
       role: 'user',
-      parts: [{ text: `[Continue scenario: ${input.scenario.title}]` }],
+      parts: [
+        {
+          text: `(Scene starts. User role: ${input.scenario.userRole})`,
+        },
+      ],
+    });
+  }
+
+  // Ensure the final turn belongs to 'user' so A1 responds in its assigned role
+  if (contents[contents.length - 1].role === 'model') {
+    contents.push({
+      role: 'user',
+      parts: [
+        {
+          text: `(I am ready as ${input.scenario.userRole}. Please respond in character as ${input.scenario.aiRole}.)`,
+        },
+      ],
     });
   }
 
   const systemInstruction = buildCompactA1SystemPrompt(input.scenario);
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const model = resolveModel(input.model);
+  const latestUserText =
+    input.userMessage?.trim() ||
+    [...contents].reverse().find((c) => c.role === 'user')?.parts[0]?.text;
 
   if (typeof window !== 'undefined' && !input.apiKey && typeof fetch === 'function') {
     let errorDetail = 'Agent A1 request failed';
@@ -257,6 +323,14 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction,
+            scenario: {
+              title: input.scenario.title,
+              userRole: input.scenario.userRole,
+              aiRole: input.scenario.aiRole,
+              toneAndStyle: input.scenario.toneAndStyle,
+              context: input.scenario.context,
+              a1RolePrompt: input.scenario.a1RolePrompt,
+            },
             contents,
             ...(input.model ? { model: input.model } : {}),
           }),
@@ -279,7 +353,7 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
       console.error('[Orchestrator A1] /api/agent-a1 network/timeout error:', errorDetail);
     }
     return {
-      reply: buildA1FallbackReply(input.scenario),
+      reply: buildA1FallbackReply(input.scenario, latestUserText),
       usedFallback: true,
       errorDetail,
     };
@@ -288,7 +362,7 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
   const apiKey = getAgentA1ApiKey(input.apiKey);
   if (!apiKey) {
     return {
-      reply: buildA1FallbackReply(input.scenario),
+      reply: buildA1FallbackReply(input.scenario, latestUserText),
       usedFallback: true,
     };
   }
@@ -312,7 +386,7 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
     const text = response.text?.trim();
     if (!text) {
       return {
-        reply: buildA1FallbackReply(input.scenario),
+        reply: buildA1FallbackReply(input.scenario, latestUserText),
         usedFallback: true,
       };
     }
@@ -321,12 +395,12 @@ export async function callAgentA1(input: AgentA1Input): Promise<AgentA1Output> {
   } catch (err) {
     if (isRateLimitOrTimeoutError(err)) {
       return {
-        reply: buildA1FallbackReply(input.scenario),
+        reply: buildA1FallbackReply(input.scenario, latestUserText),
         usedFallback: true,
       };
     }
     return {
-      reply: buildA1FallbackReply(input.scenario),
+      reply: buildA1FallbackReply(input.scenario, latestUserText),
       usedFallback: true,
     };
   }
@@ -340,26 +414,27 @@ export function buildA3FallbackExplanation(
   userTranscript: string,
   errorsInline: AgentA2InlineError[],
   pauseReason: string,
-  scenarioTopic: string
+  scenarioTopic: string,
+  correctedOverride?: string
 ): AgentA3Output {
   if (errorsInline.length === 0) {
     return {
-      spokenExplanation: `Câu của bạn trong chủ đề "${scenarioTopic}" khá tự nhiên rồi! Hãy tiếp tục luyện tập phản xạ nhé.`,
+      spokenExplanation: `Câu của bạn trong chủ đề "${scenarioTopic}" chuẩn tự nhiên rồi! Hãy tiếp tục phản xạ nhé.`,
       suggestedErrorPatterns: [],
       practicePrompt: userTranscript,
     };
   }
 
-  const topErrors = errorsInline.slice(0, 2);
-  const tips = topErrors
+  const tips = errorsInline
     .map((e) => `"${e.span}" → "${e.correction}" (${e.reasonShort})`)
-    .join('; ');
+    .join(' | ');
 
-  const corrected = applyInlineCorrections(userTranscript, errorsInline);
+  const corrected =
+    correctedOverride?.trim() || applyInlineCorrections(userTranscript, errorsInline);
   const reasonLead = pauseReason ? `${pauseReason} ` : '';
 
   return {
-    spokenExplanation: `${reasonLead}Mẹo nhanh: Bạn sửa ${tips}. Thử đọc lại câu chuẩn nhé!`,
+    spokenExplanation: `${reasonLead}Bạn cần sửa ${errorsInline.length} lỗi: ${tips}. Hãy đọc lại câu chuẩn bên dưới trước khi nói tiếp nhé!`,
     suggestedErrorPatterns: Array.from(new Set(errorsInline.map((e) => e.category))),
     practicePrompt: corrected,
   };
@@ -413,7 +488,8 @@ export async function callAgentA3(
     input.userTranscript,
     input.errorsInline,
     input.pauseReason,
-    input.scenarioTopic
+    input.scenarioTopic,
+    input.correctedSentence
   );
 
   const promptPayload = JSON.stringify({
@@ -424,11 +500,11 @@ export async function callAgentA3(
   });
 
   const systemInstruction = [
-    'You are Agent A3, a supportive bilingual Vietnamese-English speaking tutor.',
+    'You are Agent A3, a strict yet supportive bilingual Vietnamese-English speaking tutor.',
     'Given ONLY the learner sentence, A2 errors, pauseReason, and scenarioTopic, return strict JSON matching:',
     '{ "spokenExplanation": string, "suggestedErrorPatterns": string[], "practicePrompt": string }',
-    'spokenExplanation must be concise (1-2 sentences), encouraging, and bilingual (Vietnamese + English examples).',
-    'practicePrompt must be the corrected natural English sentence for the learner to repeat.',
+    'spokenExplanation must address EVERY error listed in errorsInline concisely (1-3 sentences) in Vietnamese with English examples.',
+    'practicePrompt must be the fully corrected, natural English sentence fixing ALL errors in errorsInline (plus any remaining obvious grammar errors) for the learner to repeat.',
   ].join('\n');
 
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -512,7 +588,10 @@ function applyInlineCorrections(
   for (const err of errorsInline) {
     if (!err.span || !err.correction) continue;
     const escaped = err.span.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    updated = updated.replace(new RegExp(escaped, 'i'), err.correction);
+    const startsWord = /^[A-Za-z0-9]/.test(err.span);
+    const endsWord = /[A-Za-z0-9]$/.test(err.span);
+    const pattern = `${startsWord ? '\\b' : ''}${escaped}${endsWord ? '\\b' : ''}`;
+    updated = updated.replace(new RegExp(pattern, 'i'), err.correction);
   }
   return updated;
 }
@@ -529,7 +608,9 @@ export function toWorkspaceA2Analysis(
       original: err.span,
       suggestion: err.correction,
     })),
-    correctedSentence: applyInlineCorrections(userTranscript, a2Result.errorsInline),
+    correctedSentence:
+      a2Result.correctedSentence?.trim() ||
+      applyInlineCorrections(userTranscript, a2Result.errorsInline),
     confidenceNote: a2Result.toA3.pauseReason || undefined,
   };
 }
@@ -596,6 +677,7 @@ export async function orchestrateUserTurn(
       errorsInline: a2Result.errorsInline,
       pauseReason: a2Result.toA3.pauseReason,
       scenarioTopic: input.scenario.title,
+      correctedSentence: a2Result.correctedSentence,
       trigger: 'auto_pause',
       apiKey: input.apiKeyA3,
       model: input.model,
@@ -611,7 +693,6 @@ export async function orchestrateUserTurn(
 
     callbacks?.onStateChange?.('PAUSED_BY_A3');
     callbacks?.onA3Explanation?.(a3Result, a3Intervention, usedFallback);
-    callbacks?.onPlayA3TTS?.(a3Result.spokenExplanation);
 
     return {
       finalState: 'PAUSED_BY_A3',
@@ -624,8 +705,6 @@ export async function orchestrateUserTurn(
     };
   }
 
-  callbacks?.onStateChange?.('A1_SPEAKING');
-
   const a1Output = await callAgentA1({
     scenario: input.scenario,
     history: input.history,
@@ -635,8 +714,11 @@ export async function orchestrateUserTurn(
     timeoutMs: input.timeoutMs,
   });
 
-  callbacks?.onA1Reply?.(a1Output.reply, a1Output.usedFallback);
-  callbacks?.onStateChange?.('IDLE');
+  if (callbacks?.onA1Reply) {
+    callbacks.onA1Reply(a1Output.reply, a1Output.usedFallback);
+  } else {
+    callbacks?.onStateChange?.('IDLE');
+  }
 
   return {
     finalState: 'IDLE',
@@ -669,6 +751,7 @@ export async function explainMessageError(
     errorsInline: input.a2Result.errorsInline,
     pauseReason: input.a2Result.toA3.pauseReason || 'Manual explanation requested.',
     scenarioTopic: input.scenario.title,
+    correctedSentence: input.a2Result.correctedSentence,
     trigger: 'manual_explain',
     apiKey: input.apiKeyA3,
     model: input.model,
@@ -684,7 +767,6 @@ export async function explainMessageError(
 
   callbacks?.onStateChange?.('PAUSED_BY_A3');
   callbacks?.onA3Explanation?.(a3Result, a3Intervention, usedFallback);
-  callbacks?.onPlayA3TTS?.(a3Result.spokenExplanation);
 
   return {
     finalState: 'PAUSED_BY_A3',
@@ -696,7 +778,7 @@ export async function explainMessageError(
 
 /**
  * Resumes the scenario conversation after an A3 pause:
- * Transitions `RESUMING` -> `A1_SPEAKING` -> calls Agent A1 -> `IDLE`.
+ * Transitions `RESUMING` -> calls Agent A1 -> hands reply to `onA1Reply` for TTS/IDLE.
  */
 export async function resumeConversationWithA1(
   input: ResumeConversationInput
@@ -708,7 +790,6 @@ export async function resumeConversationWithA1(
   const { callbacks } = input;
 
   callbacks?.onStateChange?.('RESUMING');
-  callbacks?.onStateChange?.('A1_SPEAKING');
 
   const a1Output = await callAgentA1({
     scenario: input.scenario,
@@ -718,8 +799,11 @@ export async function resumeConversationWithA1(
     timeoutMs: input.timeoutMs,
   });
 
-  callbacks?.onA1Reply?.(a1Output.reply, a1Output.usedFallback);
-  callbacks?.onStateChange?.('IDLE');
+  if (callbacks?.onA1Reply) {
+    callbacks.onA1Reply(a1Output.reply, a1Output.usedFallback);
+  } else {
+    callbacks?.onStateChange?.('IDLE');
+  }
 
   return {
     finalState: 'IDLE',

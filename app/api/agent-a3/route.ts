@@ -9,7 +9,8 @@ function getAgentA3Key(): string | undefined {
   return (
     process.env.GEMINI_API_KEY_A3 ||
     process.env.A3_GEMINI_API_KEY ||
-    process.env.VITE_API_KEY_A3
+    process.env.VITE_API_KEY_A3 ||
+    process.env.GEMINI_API_KEY
   );
 }
 

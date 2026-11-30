@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   ALL_SCENARIOS,
   getScenarioById,
@@ -21,7 +28,6 @@ import {
   replayMessageTts,
   setTtsMuted,
   speakAsA1,
-  speakAsA3,
   stopSpeaking,
   subscribeTtsState,
   type SpeechRecognizerController,
@@ -41,6 +47,12 @@ import A3TutorColumn from './A3TutorColumn';
 import BottomInputBar from './BottomInputBar';
 
 const INITIAL_STATS: VietnameseErrorStat[] = [];
+const DEFAULT_STAGE_WIDTH_PCT = 32;
+const DEFAULT_A3_WIDTH_PCT = 38;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
 
 function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
   return [
@@ -66,6 +78,12 @@ export default function CradLearnWorkspace() {
     useState<VietnameseErrorStat[]>(INITIAL_STATS);
   const [isA3Collapsed, setIsA3Collapsed] = useState(false);
 
+  const [stageWidthPct, setStageWidthPct] = useState(DEFAULT_STAGE_WIDTH_PCT);
+  const [a3WidthPct, setA3WidthPct] = useState(DEFAULT_A3_WIDTH_PCT);
+  const [draggingHandle, setDraggingHandle] = useState<'stage' | 'a3' | null>(
+    null
+  );
+
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [interimTranscript, setInterimTranscript] = useState('');
@@ -78,6 +96,8 @@ export default function CradLearnWorkspace() {
     activeRole: null,
   });
 
+  const mainContainerRef = useRef<HTMLElement>(null);
+  const rightAreaRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const a2StateRef = useRef(createAgentA2State());
   const recognizerRef = useRef<SpeechRecognizerController | null>(null);
@@ -93,6 +113,9 @@ export default function CradLearnWorkspace() {
     const unsubscribe = subscribeTtsState((state) => {
       setTtsPlayback(state);
       setTtsEnabled(!state.isMuted);
+      if (!state.isSpeaking || state.activeRole !== 'a1') {
+        setSessionState((prev) => (prev === 'A1_SPEAKING' ? 'IDLE' : prev));
+      }
     });
     return () => {
       unsubscribe();
@@ -124,6 +147,29 @@ export default function CradLearnWorkspace() {
     return () => clearInterval(interval);
   }, [isRecording]);
 
+  const speakA1Reply = useCallback(
+    (messageId: string, text: string, characterName: string) => {
+      const started = speakAsA1(text, {
+        messageId,
+        characterName,
+        speedMultiplier: ttsSpeed,
+        onStart: () => setSessionState('A1_SPEAKING'),
+        onEnd: () =>
+          setSessionState((prev) => (prev === 'A1_SPEAKING' ? 'IDLE' : prev)),
+        onError: () =>
+          setSessionState((prev) => (prev === 'A1_SPEAKING' ? 'IDLE' : prev)),
+      });
+      if (!started) {
+        setSessionState((prev) =>
+          prev === 'A2_ANALYZING' || prev === 'RESUMING' || prev === 'A1_SPEAKING'
+            ? 'IDLE'
+            : prev
+        );
+      }
+    },
+    [ttsSpeed]
+  );
+
   const handleSelectScenario = useCallback(
     (scenarioId: string) => {
       const next = getScenarioById(scenarioId);
@@ -135,12 +181,18 @@ export default function CradLearnWorkspace() {
       setIsRecording(false);
       setInterimTranscript('');
       setActiveScenario(next);
-      setMessages(createInitialMessages(next));
+      const initialMsgs = createInitialMessages(next);
+      setMessages(initialMsgs);
       setIntervention(null);
       setErrorStats(INITIAL_STATS);
       setSessionState('IDLE');
+      speakA1Reply(
+        initialMsgs[0].id,
+        next.initialGreeting,
+        next.modelConfig.characterName
+      );
     },
-    [clearPendingTimers]
+    [clearPendingTimers, speakA1Reply]
   );
 
   const handleResetSession = useCallback(() => {
@@ -150,9 +202,10 @@ export default function CradLearnWorkspace() {
     a2StateRef.current = createAgentA2State();
     setIsRecording(false);
     setInterimTranscript('');
+    const initId = `msg-a1-reset-${Date.now()}`;
     setMessages([
       {
-        id: `msg-a1-reset-${Date.now()}`,
+        id: initId,
         sender: 'a1',
         text: activeScenario.initialGreeting,
         timestamp: new Date().toLocaleTimeString([], {
@@ -164,7 +217,12 @@ export default function CradLearnWorkspace() {
     setIntervention(null);
     setErrorStats(INITIAL_STATS);
     setSessionState('IDLE');
-  }, [activeScenario, clearPendingTimers]);
+    speakA1Reply(
+      initId,
+      activeScenario.initialGreeting,
+      activeScenario.modelConfig.characterName
+    );
+  }, [activeScenario, clearPendingTimers, speakA1Reply]);
 
   const submitUserTurn = useCallback(
     async (
@@ -227,12 +285,6 @@ export default function CradLearnWorkspace() {
           onA3Explanation: (_a3Result, nextIntervention) => {
             setIntervention(nextIntervention);
           },
-          onPlayA3TTS: (spokenText) => {
-            speakAsA3(spokenText, {
-              messageId: `a3-${userMsgId}`,
-              speedMultiplier: ttsSpeed,
-            });
-          },
           onA1Reply: (reply) => {
             const a1MsgId = `msg-a1-${Date.now()}`;
             setMessages((prev) => [
@@ -247,16 +299,16 @@ export default function CradLearnWorkspace() {
                 }),
               },
             ]);
-            speakAsA1(reply, {
-              messageId: a1MsgId,
-              characterName: activeScenario.modelConfig.characterName,
-              speedMultiplier: ttsSpeed,
-            });
+            speakA1Reply(
+              a1MsgId,
+              reply,
+              activeScenario.modelConfig.characterName
+            );
           },
         },
       });
     },
-    [activeScenario, clearPendingTimers, ttsSpeed]
+    [activeScenario, clearPendingTimers, speakA1Reply]
   );
 
   const handleToggleMic = useCallback(() => {
@@ -266,6 +318,7 @@ export default function CradLearnWorkspace() {
       return;
     }
 
+    stopSpeaking();
     setInterimTranscript('');
     const recognizer = createSpeechRecognizer({
       lang: 'en-US',
@@ -332,16 +385,10 @@ export default function CradLearnWorkspace() {
           onA3Explanation: (_res, nextIntervention) => {
             setIntervention(nextIntervention);
           },
-          onPlayA3TTS: (spokenText) => {
-            speakAsA3(spokenText, {
-              messageId: `a3-${message.id}`,
-              speedMultiplier: ttsSpeed,
-            });
-          },
         },
       });
     },
-    [activeScenario, ttsSpeed]
+    [activeScenario]
   );
 
   const handleResumeWithA1 = useCallback(() => {
@@ -367,53 +414,136 @@ export default function CradLearnWorkspace() {
               }),
             },
           ]);
-          speakAsA1(reply, {
-            messageId: a1MsgId,
-            characterName: activeScenario.modelConfig.characterName,
-            speedMultiplier: ttsSpeed,
-          });
+          speakA1Reply(
+            a1MsgId,
+            reply,
+            activeScenario.modelConfig.characterName
+          );
         },
       },
     });
-  }, [activeScenario, ttsSpeed]);
+  }, [activeScenario, speakA1Reply]);
 
   const handleReplayMessage = useCallback(
     (message: ChatMessage) => {
       replayMessageTts(message.id, message.text, 'a1', {
         characterName: activeScenario.modelConfig.characterName,
         speedMultiplier: ttsSpeed,
+        onStart: () => setSessionState('A1_SPEAKING'),
+        onEnd: () =>
+          setSessionState((prev) => (prev === 'A1_SPEAKING' ? 'IDLE' : prev)),
+        onError: () =>
+          setSessionState((prev) => (prev === 'A1_SPEAKING' ? 'IDLE' : prev)),
       });
     },
     [activeScenario.modelConfig.characterName, ttsSpeed]
   );
-
-  const handleReplayA3 = useCallback(() => {
-    if (!intervention) return;
-    replayMessageTts(
-      `a3-${intervention.messageId}`,
-      intervention.explanation,
-      'a3',
-      { speedMultiplier: ttsSpeed }
-    );
-  }, [intervention, ttsSpeed]);
 
   const handleToggleTts = useCallback(() => {
     setTtsMuted(ttsEnabled);
   }, [ttsEnabled]);
 
   const handlePracticeRetry = useCallback(() => {
+    stopSpeaking();
     setIntervention(null);
-    setSessionState('LISTENING');
-    setIsRecording(true);
-  }, []);
+    setSessionState('IDLE');
+    if (!isRecording) {
+      handleToggleMic();
+    }
+  }, [handleToggleMic, isRecording]);
 
   const handleCycleTtsSpeed = useCallback(() => {
     setTtsSpeed((prev) => (prev === 1.0 ? 1.15 : prev === 1.15 ? 0.85 : 1.0));
   }, []);
 
+  const handleStageHandleDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDraggingHandle('stage');
+    },
+    []
+  );
+
+  const handleStageHandleMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (draggingHandle !== 'stage' || !mainContainerRef.current) return;
+      const rect = mainContainerRef.current.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setStageWidthPct(clamp(pct, 20, 52));
+    },
+    [draggingHandle]
+  );
+
+  const handleA3HandleDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDraggingHandle('a3');
+    },
+    []
+  );
+
+  const handleA3HandleMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (draggingHandle !== 'a3' || !rightAreaRef.current) return;
+      const rect = rightAreaRef.current.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((rect.right - e.clientX) / rect.width) * 100;
+      setA3WidthPct(clamp(pct, 24, 56));
+    },
+    [draggingHandle]
+  );
+
+  const handleHandleUp = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      setDraggingHandle(null);
+    },
+    []
+  );
+
+  const handleStageKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setStageWidthPct((prev) => clamp(prev - 2, 20, 52));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setStageWidthPct((prev) => clamp(prev + 2, 20, 52));
+      }
+    },
+    []
+  );
+
+  const handleA3KeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setA3WidthPct((prev) => clamp(prev + 2, 24, 56));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setA3WidthPct((prev) => clamp(prev - 2, 24, 56));
+      }
+    },
+    []
+  );
+
+  const isA3Expanded =
+    !isA3Collapsed ||
+    ((sessionState === 'PAUSED_BY_A3' || sessionState === 'A3_EXPLAINING') &&
+      intervention !== null);
+
   return (
-    <div className="h-app w-full flex flex-col overflow-hidden bg-pink-50">
-      {/* Top Slim Header (48px) */}
+    <div
+      className={`h-app w-full flex flex-col overflow-hidden bg-charcoal-950 p-2 sm:p-3 gap-2 sm:gap-3 ${
+        draggingHandle ? 'select-none' : ''
+      }`}
+    >
+      {/* Top Slim Header */}
       <TopHeader
         activeScenario={activeScenario}
         onSelectScenario={handleSelectScenario}
@@ -422,18 +552,53 @@ export default function CradLearnWorkspace() {
       />
 
       {/* Main Content Area filling remaining viewport height without page scroll */}
-      <main className="flex-1 min-h-0 flex flex-col lg:flex-row">
-        {/* Left Column (32%): 3D Stage + Overlay Badge */}
+      <main
+        ref={mainContainerRef}
+        className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2 lg:gap-0"
+      >
+        {/* Left Column: Resizable 3D Stage + Overlay HUD */}
         <Stage3DColumn
           scenario={activeScenario}
           sessionState={sessionState}
-          onSelectDemoState={handleSelectDemoState}
+          isAiSpeaking={ttsPlayback.isSpeaking && ttsPlayback.activeRole === 'a1'}
+          widthPercent={stageWidthPct}
+          isResizing={draggingHandle !== null}
         />
 
-        {/* Middle (40%+) + Right (28% or collapsed) + Shared Bottom Bar (68%) */}
-        <div className="w-full lg:w-[68%] flex-1 min-w-0 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-            {/* Middle Column: flex-1 expands smoothly when Right Column collapses */}
+        {/* Drag Handle: 3D Stage <-> Chat & Tutor */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize 3D stage and chat workspace"
+          aria-valuenow={Math.round(stageWidthPct)}
+          aria-valuemin={20}
+          aria-valuemax={52}
+          tabIndex={0}
+          onPointerDown={handleStageHandleDown}
+          onPointerMove={handleStageHandleMove}
+          onPointerUp={handleHandleUp}
+          onPointerCancel={handleHandleUp}
+          onDoubleClick={() => setStageWidthPct(DEFAULT_STAGE_WIDTH_PCT)}
+          onKeyDown={handleStageKeyDown}
+          title="Drag to resize panels (double-click to reset)"
+          className="hidden lg:flex w-3 shrink-0 cursor-col-resize items-center justify-center group focus:outline-none"
+        >
+          <div
+            className={`h-14 w-1 rounded-full transition-colors ${
+              draggingHandle === 'stage'
+                ? 'bg-pink-400'
+                : 'bg-charcoal-700 group-hover:bg-purple-400 group-focus-visible:bg-pink-400'
+            }`}
+          />
+        </div>
+
+        {/* Right Workspace: Resizable Chat Panel (with fitted input bar) + A3 Tutor Panel */}
+        <div
+          ref={rightAreaRef}
+          className="flex-1 min-w-0 min-h-0 flex flex-col md:flex-row gap-2 md:gap-0 overflow-hidden"
+        >
+          {/* Middle Chat Panel Column: Chat Stream + Compact Input Bar matched to Chat width */}
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-2">
             <ChatStreamColumn
               messages={messages}
               characterName={activeScenario.modelConfig.characterName}
@@ -444,35 +609,59 @@ export default function CradLearnWorkspace() {
               onToggleMute={handleToggleTts}
             />
 
-            {/* Right Column: 28% of viewport (41.1765% of 68%) or 44px rail when collapsed */}
-            <A3TutorColumn
+            <BottomInputBar
               sessionState={sessionState}
-              intervention={intervention}
-              errorStats={errorStats}
-              isCollapsed={isA3Collapsed}
-              isA3Speaking={
-                ttsPlayback.isSpeaking && ttsPlayback.activeRole === 'a3'
-              }
-              onToggleCollapse={() => setIsA3Collapsed((prev) => !prev)}
-              onPracticeRetry={handlePracticeRetry}
-              onResumeWithA1={handleResumeWithA1}
-              onReplayA3={handleReplayA3}
-              onToggleMute={handleToggleTts}
+              isRecording={isRecording}
+              recordingSeconds={recordingSeconds}
+              interimTranscript={interimTranscript}
+              ttsEnabled={ttsEnabled}
+              ttsSpeed={ttsSpeed}
+              onSendText={(text) => void submitUserTurn(text, 'Text')}
+              onToggleMic={handleToggleMic}
+              onToggleTts={handleToggleTts}
+              onCycleTtsSpeed={handleCycleTtsSpeed}
             />
           </div>
 
-          {/* Bottom Input Bar spanning Middle + Right columns */}
-          <BottomInputBar
+          {/* Drag Handle: Chat Panel <-> Agent A3 Tutor */}
+          {isA3Expanded && (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize chat panel and Agent A3 tutor panel"
+              aria-valuenow={Math.round(a3WidthPct)}
+              aria-valuemin={24}
+              aria-valuemax={56}
+              tabIndex={0}
+              onPointerDown={handleA3HandleDown}
+              onPointerMove={handleA3HandleMove}
+              onPointerUp={handleHandleUp}
+              onPointerCancel={handleHandleUp}
+              onDoubleClick={() => setA3WidthPct(DEFAULT_A3_WIDTH_PCT)}
+              onKeyDown={handleA3KeyDown}
+              title="Drag to resize panels (double-click to reset)"
+              className="hidden md:flex w-3 shrink-0 cursor-col-resize items-center justify-center group focus:outline-none"
+            >
+              <div
+                className={`h-14 w-1 rounded-full transition-colors ${
+                  draggingHandle === 'a3'
+                    ? 'bg-pink-400'
+                    : 'bg-charcoal-700 group-hover:bg-purple-400 group-focus-visible:bg-pink-400'
+                }`}
+              />
+            </div>
+          )}
+
+          {/* Right Column: Resizable Agent A3 Tutor Panel */}
+          <A3TutorColumn
             sessionState={sessionState}
-            isRecording={isRecording}
-            recordingSeconds={recordingSeconds}
-            interimTranscript={interimTranscript}
-            ttsEnabled={ttsEnabled}
-            ttsSpeed={ttsSpeed}
-            onSendText={(text) => void submitUserTurn(text, 'Text')}
-            onToggleMic={handleToggleMic}
-            onToggleTts={handleToggleTts}
-            onCycleTtsSpeed={handleCycleTtsSpeed}
+            intervention={intervention}
+            errorStats={errorStats}
+            isCollapsed={isA3Collapsed}
+            widthPercent={a3WidthPct}
+            onToggleCollapse={() => setIsA3Collapsed((prev) => !prev)}
+            onPracticeRetry={handlePracticeRetry}
+            onResumeWithA1={handleResumeWithA1}
           />
         </div>
       </main>

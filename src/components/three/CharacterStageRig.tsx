@@ -17,6 +17,7 @@ interface CharacterStageRigProps {
   modelConfig: ScenarioModelConfig;
   accentColor: string;
   sessionState: SessionState;
+  isAiSpeaking?: boolean;
   pointer: { x: number; y: number };
   onInspectionReady?: (info: {
     usingFallback: boolean;
@@ -60,6 +61,7 @@ export default function CharacterStageRig({
   modelConfig,
   accentColor,
   sessionState,
+  isAiSpeaking = false,
   pointer,
   onInspectionReady,
 }: CharacterStageRigProps) {
@@ -68,16 +70,25 @@ export default function CharacterStageRig({
 
   const controllerRef = useRef<AvatarAnimationController | null>(null);
   const proceduralRootRef = useRef<THREE.Group>(null);
+  const proceduralTorsoRef = useRef<THREE.Group>(null);
   const proceduralHeadRef = useRef<THREE.Group>(null);
   const proceduralMouthRef = useRef<THREE.Mesh>(null);
+  const proceduralLeftArmRef = useRef<THREE.Mesh>(null);
+  const proceduralRightArmRef = useRef<THREE.Mesh>(null);
   const leftEyelidRef = useRef<THREE.Mesh>(null);
   const rightEyelidRef = useRef<THREE.Mesh>(null);
   const speakingRingRef = useRef<THREE.Mesh>(null);
 
-  const animState = mapSessionStateToAvatarState(sessionState);
-  const isSpeaking = sessionState === 'A1_SPEAKING';
+  const effectiveSessionState: SessionState = isAiSpeaking
+    ? 'A1_SPEAKING'
+    : sessionState === 'A1_SPEAKING'
+      ? 'IDLE'
+      : sessionState;
+  const animState = mapSessionStateToAvatarState(effectiveSessionState);
+  const isSpeaking = animState === 'speaking';
   const isPaused =
-    sessionState === 'PAUSED_BY_A3' || sessionState === 'A3_EXPLAINING';
+    effectiveSessionState === 'PAUSED_BY_A3' ||
+    effectiveSessionState === 'A3_EXPLAINING';
 
   // Load .glb safely if present in /public/models, otherwise use procedural fallback
   useEffect(() => {
@@ -151,8 +162,11 @@ export default function CharacterStageRig({
     if (useFallback && proceduralRootRef.current) {
       const handles: ProceduralRigHandles = {
         root: proceduralRootRef.current,
+        torso: proceduralTorsoRef.current ?? undefined,
         head: proceduralHeadRef.current ?? undefined,
         mouth: proceduralMouthRef.current ?? undefined,
+        leftArm: proceduralLeftArmRef.current ?? undefined,
+        rightArm: proceduralRightArmRef.current ?? undefined,
         leftEyelid: leftEyelidRef.current ?? undefined,
         rightEyelid: rightEyelidRef.current ?? undefined,
       };
@@ -221,9 +235,9 @@ export default function CharacterStageRig({
       >
         <ringGeometry args={[0.52, 0.6, 48]} />
         <meshStandardMaterial
-          color={isSpeaking ? '#10B981' : accentHex}
-          emissive={isSpeaking ? '#10B981' : accentHex}
-          emissiveIntensity={isSpeaking ? 1.1 : 0.45}
+          color={isSpeaking ? '#EC4899' : accentHex}
+          emissive={isSpeaking ? '#EC4899' : accentHex}
+          emissiveIntensity={isSpeaking ? 1.25 : 0.45}
           transparent
           opacity={0.3}
           side={THREE.DoubleSide}
@@ -235,42 +249,56 @@ export default function CharacterStageRig({
       ) : (
         /* Procedural Western-Stylized 3D Character Fallback */
         <group ref={proceduralRootRef} position={[0, 0, 0]}>
-          {/* Torso / Tailored Jacket */}
-          <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
-            <capsuleGeometry args={[0.25, 0.44, 12, 24]} />
-            <meshStandardMaterial
-              color={jacketColor}
-              roughness={0.58}
-              metalness={0.08}
-            />
-          </mesh>
-
-          {/* Barista Apron / Vest Accent */}
-          {modelConfig.characterName.toLowerCase() === 'liam' && (
-            <mesh position={[0, 0.62, 0.16]} castShadow receiveShadow>
-              <boxGeometry args={[0.34, 0.48, 0.16]} />
+          <group ref={proceduralTorsoRef}>
+            {/* Torso / Tailored Jacket */}
+            <mesh position={[0, 0.68, 0]} castShadow receiveShadow>
+              <capsuleGeometry args={[0.25, 0.44, 12, 24]} />
               <meshStandardMaterial
-                color={isPaused ? '#57534E' : '#78350F'}
-                roughness={0.72}
+                color={jacketColor}
+                roughness={0.58}
+                metalness={0.08}
               />
             </mesh>
-          )}
 
-          {/* Left & Right Shoulders / Arms */}
-          <mesh position={[-0.31, 0.72, 0]} rotation={[0, 0, 0.14]} castShadow receiveShadow>
-            <capsuleGeometry args={[0.075, 0.36, 8, 16]} />
-            <meshStandardMaterial color={jacketColor} roughness={0.58} metalness={0.08} />
-          </mesh>
-          <mesh position={[0.31, 0.72, 0]} rotation={[0, 0, -0.14]} castShadow receiveShadow>
-            <capsuleGeometry args={[0.075, 0.36, 8, 16]} />
-            <meshStandardMaterial color={jacketColor} roughness={0.58} metalness={0.08} />
-          </mesh>
+            {/* Barista Apron / Vest Accent */}
+            {modelConfig.characterName.toLowerCase() === 'liam' && (
+              <mesh position={[0, 0.62, 0.16]} castShadow receiveShadow>
+                <boxGeometry args={[0.34, 0.48, 0.16]} />
+                <meshStandardMaterial
+                  color={isPaused ? '#57534E' : '#78350F'}
+                  roughness={0.72}
+                />
+              </mesh>
+            )}
 
-          {/* Shirt Collar Accent */}
-          <mesh position={[0, 1.0, 0.14]} rotation={[0.2, 0, 0]} castShadow>
-            <boxGeometry args={[0.22, 0.12, 0.1]} />
-            <meshStandardMaterial color="#F8FAFC" roughness={0.6} />
-          </mesh>
+            {/* Left & Right Shoulders / Arms */}
+            <mesh
+              ref={proceduralLeftArmRef}
+              position={[-0.31, 0.72, 0]}
+              rotation={[0, 0, 0.14]}
+              castShadow
+              receiveShadow
+            >
+              <capsuleGeometry args={[0.075, 0.36, 8, 16]} />
+              <meshStandardMaterial color={jacketColor} roughness={0.58} metalness={0.08} />
+            </mesh>
+            <mesh
+              ref={proceduralRightArmRef}
+              position={[0.31, 0.72, 0]}
+              rotation={[0, 0, -0.14]}
+              castShadow
+              receiveShadow
+            >
+              <capsuleGeometry args={[0.075, 0.36, 8, 16]} />
+              <meshStandardMaterial color={jacketColor} roughness={0.58} metalness={0.08} />
+            </mesh>
+
+            {/* Shirt Collar Accent */}
+            <mesh position={[0, 1.0, 0.14]} rotation={[0.2, 0, 0]} castShadow>
+              <boxGeometry args={[0.22, 0.12, 0.1]} />
+              <meshStandardMaterial color="#F8FAFC" roughness={0.6} />
+            </mesh>
+          </group>
 
           {/* Neck */}
           <mesh position={[0, 1.08, 0]} castShadow>

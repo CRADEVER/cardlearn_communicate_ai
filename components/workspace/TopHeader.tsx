@@ -14,44 +14,51 @@ interface TopHeaderProps {
   onResetSession: () => void;
 }
 
-const STATE_BADGE_MAP: Record<
+const STATE_LABEL_MAP: Record<
   SessionState,
-  { label: string; className: string; dotClass: string }
+  { label: string; textClass: string; isLive: boolean; dotClass: string }
 > = {
   IDLE: {
-    label: 'IDLE',
-    className: 'bg-purple-100 text-purple-700 border-purple-300',
+    label: 'Ready',
+    textClass: 'text-charcoal-200',
+    isLive: false,
     dotClass: 'bg-purple-400',
   },
   LISTENING: {
-    label: 'LISTENING',
-    className: 'bg-pink-100 text-pink-700 border-pink-300',
+    label: 'Listening',
+    textClass: 'text-pink-300',
+    isLive: true,
     dotClass: 'bg-pink-500 animate-pulse',
   },
   A2_ANALYZING: {
-    label: 'ANALYZING',
-    className: 'bg-purple-100 text-purple-700 border-purple-300',
-    dotClass: 'bg-purple-500 animate-pulse',
+    label: 'Analyzing',
+    textClass: 'text-purple-300',
+    isLive: true,
+    dotClass: 'bg-purple-400 animate-pulse',
   },
   A1_SPEAKING: {
-    label: 'A1 SPEAKING',
-    className: 'bg-pink-100 text-pink-700 border-pink-300',
-    dotClass: 'bg-pink-500 animate-pulse',
+    label: 'A1 Speaking',
+    textClass: 'text-purple-200',
+    isLive: true,
+    dotClass: 'bg-purple-400 animate-pulse',
   },
   PAUSED_BY_A3: {
-    label: 'PAUSED BY A3',
-    className: 'bg-pink-100 text-pink-800 border-pink-400',
+    label: 'Paused for A3',
+    textClass: 'text-pink-300',
+    isLive: true,
     dotClass: 'bg-pink-500 animate-pulse',
   },
   A3_EXPLAINING: {
-    label: 'A3 EXPLAINING',
-    className: 'bg-purple-100 text-purple-900 border-purple-400',
-    dotClass: 'bg-purple-600 animate-pulse',
+    label: 'A3 Explaining',
+    textClass: 'text-pink-200',
+    isLive: true,
+    dotClass: 'bg-pink-400 animate-pulse',
   },
   RESUMING: {
-    label: 'RESUMING',
-    className: 'bg-pink-100 text-pink-700 border-pink-300',
-    dotClass: 'bg-pink-500 animate-pulse',
+    label: 'Resuming',
+    textClass: 'text-purple-300',
+    isLive: true,
+    dotClass: 'bg-purple-400 animate-pulse',
   },
 };
 
@@ -61,33 +68,33 @@ export default function TopHeader({
   sessionState,
   onResetSession,
 }: TopHeaderProps) {
-  const badge = STATE_BADGE_MAP[sessionState];
+  const stateInfo = STATE_LABEL_MAP[sessionState];
 
   return (
-    <header className="h-12 shrink-0 border-b border-purple-200 bg-white px-4 flex items-center justify-between gap-3">
-      {/* Left: App Title */}
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div className="h-7 w-7 rounded-xl bg-purple-600 text-white flex items-center justify-center text-xs font-bold tracking-tight shrink-0">
+    <header className="h-14 shrink-0 rounded-2xl border border-purple-500/30 bg-charcoal-900 px-4 flex items-center justify-between gap-4 shadow-lg">
+      {/* Zone 1: Brand Title */}
+      <div className="flex items-center gap-3 min-w-0 shrink-0">
+        <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 text-white flex items-center justify-center text-xs font-bold tracking-tight shrink-0 shadow-sm">
           CL
         </div>
-        <h1 className="text-sm font-semibold text-charcoal-900 truncate">
-          CradLearn Communicate With AI
+        <h1 className="text-sm sm:text-base font-semibold tracking-tight text-charcoal-50 whitespace-nowrap truncate">
+          CradLearn AI Tutor
         </h1>
       </div>
 
-      {/* Center: Grouped Folder & Scenario Selector */}
-      <div className="flex items-center gap-2 min-w-0 max-w-md flex-1 justify-center">
+      {/* Zone 2: Scenario Selector */}
+      <div className="flex items-center gap-2.5 min-w-0 max-w-md flex-1 justify-center">
         <label
           htmlFor="scenario-selector"
-          className="text-xs font-medium text-purple-400 hidden xl:inline shrink-0"
+          className="text-xs font-medium text-charcoal-300 hidden xl:inline shrink-0 whitespace-nowrap"
         >
-          Scenario:
+          Scenario
         </label>
         <select
           id="scenario-selector"
           value={activeScenario.scenarioId}
           onChange={(e) => onSelectScenario(e.target.value)}
-          className="h-8 w-full max-w-xs rounded-xl border border-purple-300 bg-purple-50 px-2.5 text-xs font-medium text-charcoal-800 focus:border-purple-600 focus:bg-white focus:outline-none truncate"
+          className="h-9 w-full max-w-xs rounded-xl border border-purple-400/35 bg-charcoal-800 px-3 text-xs font-medium text-charcoal-50 focus:border-pink-400 focus:bg-charcoal-950 focus:outline-none truncate transition-colors"
         >
           {CURRICULUM_FOLDERS.map((folder) => (
             <optgroup key={folder.id} label={folder.label}>
@@ -101,22 +108,25 @@ export default function TopHeader({
         </select>
       </div>
 
-      {/* Right: Session State Badge & Reset Button */}
-      <div className="flex items-center gap-2.5 shrink-0">
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${badge.className}`}
+      {/* Zone 3: Live State & Reset Action */}
+      <div className="flex items-center gap-4 shrink-0">
+        <div
+          className={`hidden sm:inline-flex items-center gap-2 text-xs font-medium whitespace-nowrap ${stateInfo.textClass}`}
+          aria-live="polite"
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${badge.dotClass}`} />
-          {badge.label}
-        </span>
+          {stateInfo.isLive && (
+            <span className={`h-2 w-2 rounded-full ${stateInfo.dotClass}`} />
+          )}
+          <span>{stateInfo.label}</span>
+        </div>
 
         <button
           type="button"
           onClick={onResetSession}
-          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-purple-300 bg-white px-2.5 text-xs font-medium text-charcoal-700 hover:bg-purple-50 hover:text-purple-800 transition-colors"
+          className="inline-flex h-9 items-center gap-2 rounded-xl border border-pink-400/40 bg-charcoal-800 px-3.5 text-xs font-semibold text-pink-100 hover:bg-pink-600 hover:border-pink-500 hover:text-white transition-colors whitespace-nowrap shrink-0"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Reset Session</span>
+          <span className="hidden sm:inline">Reset</span>
         </button>
       </div>
     </header>

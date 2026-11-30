@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0E1A36',
+  themeColor: '#09090D',
 }
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -32,15 +32,15 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'CradLearn IELTS Speaking Lab',
+    default: 'CradLearn English AI Tutor',
     template: '%s | CradLearn',
   },
   description:
-    'Automated IELTS Speaking evaluation with band estimates for four criteria and pronunciation diagnostics for Vietnamese speakers.',
+    'Interactive multi-agent English speaking studio with 3D roleplay, strict Vietnamese-L1 error analysis, and bilingual coaching.',
   openGraph: {
-    title: 'CradLearn IELTS Speaking Lab',
+    title: 'CradLearn English AI Tutor',
     description:
-      'Automated IELTS Speaking evaluation and Vietnamese pronunciation diagnostics.',
+      'Interactive multi-agent English speaking studio with 3D roleplay and bilingual coaching.',
     type: 'website',
     locale: 'en_US',
   },
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body className="h-app bg-slate-100 text-slate-900">{children}</body>
+      <body className="h-app bg-charcoal-950 text-charcoal-50">{children}</body>
     </html>
   )
 }

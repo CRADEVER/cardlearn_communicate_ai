@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   // three.js phát hành ESM: để Next biên dịch cho đúng
   transpilePackages: ['three'],
   experimental: {

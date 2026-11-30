@@ -5,11 +5,12 @@ const config: Config = {
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
       colors: {
-        // Pink/Purple/White/Charcoal color scheme
+        // Pink/Purple/Black/Charcoal-White color scheme
         pink: {
           50: '#FDF2F8',
           100: '#FCE7F3',
@@ -37,17 +38,17 @@ const config: Config = {
           950: '#3B0764',
         },
         charcoal: {
-          50: '#F5F5F5',
-          100: '#E5E5E5',
-          200: '#D4D4D4',
-          300: '#A3A3A3',
-          400: '#737373',
-          500: '#525252',
-          600: '#404040',
-          700: '#262626',
-          800: '#171717',
-          900: '#0A0A0A',
-          950: '#050505',
+          50: '#F7F6FA',
+          100: '#EFEFF4',
+          200: '#DFDEE8',
+          300: '#B8B6C7',
+          400: '#868499',
+          500: '#5C5A6E',
+          600: '#3F3D4D',
+          700: '#272633',
+          800: '#181820',
+          900: '#101016',
+          950: '#09090D',
         },
       },
       fontFamily: {
