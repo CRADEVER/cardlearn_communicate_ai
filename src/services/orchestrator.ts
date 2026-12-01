@@ -13,6 +13,7 @@ import {
   type AgentA2SessionState,
   type SpeechRecognitionAlternative,
 } from './agentA2';
+import { mergeA2Analyses, type RemoteA2Response } from './a2Hybrid';
 
 export interface ConversationTurn {
   role: 'user' | 'model';
@@ -656,7 +657,7 @@ export async function orchestrateUserTurn(
 
   callbacks?.onStateChange?.('A2_ANALYZING');
 
-  const a2Result = analyzeAgentA2(
+  const localA2Result = analyzeAgentA2(
     {
       userTranscript: input.userTranscript,
       speechRecognitionAlternatives: input.speechRecognitionAlternatives,
@@ -664,6 +665,51 @@ export async function orchestrateUserTurn(
     },
     input.a2State ? { state: input.a2State } : undefined
   );
+
+  let a2Result = localA2Result;
+
+  if (
+    typeof window !== 'undefined' &&
+    typeof fetch === 'function' &&
+    input.userTranscript.trim()
+  ) {
+    try {
+      const res = await withTimeout(
+        fetch('/api/agent-a2', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userTranscript: input.userTranscript,
+            speechRecognitionAlternatives: input.speechRecognitionAlternatives,
+            scenarioContext: {
+              scenarioId: input.scenario.scenarioId,
+              title: input.scenario.title,
+              level: input.scenario.level,
+              targetVocabulary: input.scenario.targetVocabulary,
+            },
+          }),
+        }),
+        2800
+      );
+
+      if (res.ok) {
+        const remoteData = (await res.json()) as RemoteA2Response;
+        if (remoteData.remoteUsed) {
+          a2Result = mergeA2Analyses(localA2Result, remoteData, input.userTranscript);
+          if (input.a2State && input.a2State.recentErrorTypes.length > 0) {
+            input.a2State.recentErrorTypes[input.a2State.recentErrorTypes.length - 1] = [
+              ...a2Result.toA3.errorTypes,
+            ];
+            if (a2Result.toA3.shouldPause) {
+              input.a2State.lastPauseTurn = input.a2State.turnCount;
+            }
+          }
+        }
+      }
+    } catch {
+      // Automatic silent fallback to localA2Result
+    }
+  }
 
   const workspaceA2 = toWorkspaceA2Analysis(input.userTranscript, a2Result);
   callbacks?.onA2Analyzed?.(a2Result, workspaceA2);

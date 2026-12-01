@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -13,10 +14,32 @@ import {
   getScenarioById,
   type CurriculumScenario,
 } from '@/src/data/curriculum';
+import type { DictionaryEntry } from '@/src/data/learningContent';
 import {
   createAgentA2State,
+  type AgentA2InlineError,
   type SpeechRecognitionAlternative,
 } from '@/src/services/agentA2';
+import {
+  addMistakesFromTurn,
+  createInitialProgressState,
+  deleteCustomPracticeSentence,
+  deleteMistakeEntry,
+  getDueSm2Cards,
+  loadProgressFromStorage,
+  markScenarioCompleted,
+  recordActivityAndXp,
+  reviewSm2Card,
+  saveCustomPracticeSentence,
+  saveProgressToStorage,
+  syncErrorStatsIntoMastery,
+  toggleMistakeReviewed,
+  upsertCardIntoProgress,
+  type LearningProgressState,
+  type PlacementResult,
+  type PronunciationAssessmentResult,
+  type Sm2Rating,
+} from '@/src/services/learningEngine';
 import {
   chatMessagesToHistory,
   explainMessageError,
@@ -40,11 +63,17 @@ import type {
   SessionState,
   VietnameseErrorStat,
 } from '@/types/workspace';
-import TopHeader from './TopHeader';
-import Stage3DColumn from './Stage3DColumn';
-import ChatStreamColumn from './ChatStreamColumn';
-import A3TutorColumn from './A3TutorColumn';
-import BottomInputBar from './BottomInputBar';
+import type { WordAnchorRect } from './ChatStreamColumn';
+import WordLookupPopover from '../studio/WordLookupPopover';
+import type { WritingAndGamesSubTab } from '../studio/WritingAndGamesView';
+import LexiNavShell, { type LexiMainTab } from '../lexi/LexiNavShell';
+import HomeDashboardView from '../lexi/HomeDashboardView';
+import LearningRoadmapView from '../lexi/LearningRoadmapView';
+import LexiTutorHubView from '../lexi/LexiTutorHubView';
+import PracticeLabHubView, {
+  type PracticeSubTab,
+} from '../lexi/PracticeLabHubView';
+import ProgressProfileView from '../lexi/ProgressProfileView';
 
 const INITIAL_STATS: VietnameseErrorStat[] = [];
 const DEFAULT_STAGE_WIDTH_PCT = 32;
@@ -66,6 +95,9 @@ function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
 }
 
 export default function CradLearnWorkspace() {
+  const [activeTab, setActiveTab] = useState<LexiMainTab>('home');
+  const [practiceSubTab, setPracticeSubTab] = useState<PracticeSubTab>('overview');
+  const [gamesSubTab, setGamesSubTab] = useState<WritingAndGamesSubTab>('writing');
   const [activeScenario, setActiveScenario] = useState<CurriculumScenario>(
     ALL_SCENARIOS[0]
   );
@@ -77,6 +109,20 @@ export default function CradLearnWorkspace() {
   const [errorStats, setErrorStats] =
     useState<VietnameseErrorStat[]>(INITIAL_STATS);
   const [isA3Collapsed, setIsA3Collapsed] = useState(false);
+
+  const [progress, setProgress] = useState<LearningProgressState>(() =>
+    createInitialProgressState()
+  );
+  const [hasLoadedStorage, setHasLoadedStorage] = useState(false);
+
+  const [lookupPopover, setLookupPopover] = useState<{
+    word: string;
+    contextSentence: string;
+    anchorRect: WordAnchorRect;
+  } | null>(null);
+  const [importedPronounceText, setImportedPronounceText] = useState<string | null>(
+    null
+  );
 
   const [stageWidthPct, setStageWidthPct] = useState(DEFAULT_STAGE_WIDTH_PCT);
   const [a3WidthPct, setA3WidthPct] = useState(DEFAULT_A3_WIDTH_PCT);
@@ -103,6 +149,19 @@ export default function CradLearnWorkspace() {
   const recognizerRef = useRef<SpeechRecognizerController | null>(null);
   const messagesRef = useRef<ChatMessage[]>(messages);
   messagesRef.current = messages;
+  const errorStatsRef = useRef<VietnameseErrorStat[]>(errorStats);
+  errorStatsRef.current = errorStats;
+
+  // Hydrate progress state safely from localStorage on client mount
+  useEffect(() => {
+    setProgress(loadProgressFromStorage());
+    setHasLoadedStorage(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedStorage) return;
+    saveProgressToStorage(progress);
+  }, [progress, hasLoadedStorage]);
 
   const clearPendingTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
@@ -149,7 +208,12 @@ export default function CradLearnWorkspace() {
 
   const speakA1Reply = useCallback(
     (messageId: string, text: string, characterName: string) => {
-      const started = speakAsA1(text, {
+      setSessionState((prev) =>
+        prev === 'A2_ANALYZING' || prev === 'RESUMING' || prev === 'A1_SPEAKING'
+          ? 'IDLE'
+          : prev
+      );
+      speakAsA1(text, {
         messageId,
         characterName,
         speedMultiplier: ttsSpeed,
@@ -159,13 +223,6 @@ export default function CradLearnWorkspace() {
         onError: () =>
           setSessionState((prev) => (prev === 'A1_SPEAKING' ? 'IDLE' : prev)),
       });
-      if (!started) {
-        setSessionState((prev) =>
-          prev === 'A2_ANALYZING' || prev === 'RESUMING' || prev === 'A1_SPEAKING'
-            ? 'IDLE'
-            : prev
-        );
-      }
     },
     [ttsSpeed]
   );
@@ -186,6 +243,7 @@ export default function CradLearnWorkspace() {
       setIntervention(null);
       setErrorStats(INITIAL_STATS);
       setSessionState('IDLE');
+      setLookupPopover(null);
       speakA1Reply(
         initialMsgs[0].id,
         next.initialGreeting,
@@ -202,6 +260,7 @@ export default function CradLearnWorkspace() {
     a2StateRef.current = createAgentA2State();
     setIsRecording(false);
     setInterimTranscript('');
+    setLookupPopover(null);
     const initId = `msg-a1-reset-${Date.now()}`;
     setMessages([
       {
@@ -247,6 +306,7 @@ export default function CradLearnWorkspace() {
 
       const historySnapshot = chatMessagesToHistory(messagesRef.current);
       setMessages((prev) => [...prev, userMsg]);
+      setProgress((prev) => recordActivityAndXp(prev, 10));
 
       await orchestrateUserTurn({
         messageId: userMsgId,
@@ -264,22 +324,27 @@ export default function CradLearnWorkspace() {
               )
             );
             if (a2Result.errorsInline.length > 0) {
-              setErrorStats((prev) => {
-                const updated = [...prev];
-                for (const err of a2Result.errorsInline) {
-                  const existing = updated.find(
-                    (s) => s.category.toLowerCase() === err.category.toLowerCase()
-                  );
-                  const example = `"${err.span}" → "${err.correction}"`;
-                  if (existing) {
-                    existing.count += 1;
-                    existing.example = example;
-                  } else {
-                    updated.push({ category: err.category, count: 1, example });
-                  }
+              const updatedStats = errorStatsRef.current.map((s) => ({ ...s }));
+              for (const err of a2Result.errorsInline) {
+                const existing = updatedStats.find(
+                  (s) => s.category.toLowerCase() === err.category.toLowerCase()
+                );
+                const example = `"${err.span}" → "${err.correction}"`;
+                if (existing) {
+                  existing.count += 1;
+                  existing.example = example;
+                } else {
+                  updatedStats.push({ category: err.category, count: 1, example });
                 }
-                return updated;
-              });
+              }
+              setErrorStats(updatedStats);
+              setProgress((p) =>
+                addMistakesFromTurn(
+                  syncErrorStatsIntoMastery(p, updatedStats),
+                  a2Result.errorsInline,
+                  'roleplay'
+                )
+              );
             }
           },
           onA3Explanation: (_a3Result, nextIntervention) => {
@@ -456,6 +521,137 @@ export default function CradLearnWorkspace() {
     setTtsSpeed((prev) => (prev === 1.0 ? 1.15 : prev === 1.15 ? 0.85 : 1.0));
   }, []);
 
+  // Studio callbacks
+  const handleSaveEntryToDeck = useCallback((entry: DictionaryEntry) => {
+    setProgress((prev) => recordActivityAndXp(upsertCardIntoProgress(prev, entry), 5));
+  }, []);
+
+  const handleReviewSm2Card = useCallback((cardId: string, rating: Sm2Rating) => {
+    setProgress((prev) => {
+      const updatedCards = prev.cards.map((c) =>
+        c.id === cardId ? reviewSm2Card(c, rating) : c
+      );
+      return recordActivityAndXp({ ...prev, cards: updatedCards }, 10);
+    });
+  }, []);
+
+  const handleRecordPronunciation = useCallback(
+    (result: PronunciationAssessmentResult) => {
+      setProgress((prev) => {
+        const nextWeak = { ...prev.weakWords };
+        for (const w of result.words) {
+          if (w.score < 85) {
+            const key = w.expected.toLowerCase().replace(/[^a-z0-9']/g, '');
+            if (!key) continue;
+            const prevStat = nextWeak[key];
+            nextWeak[key] = {
+              word: key,
+              attempts: (prevStat?.attempts ?? 0) + 1,
+              lastScore: w.score,
+              ipa: w.ipa,
+            };
+          }
+        }
+        const history = [
+          {
+            id: `pron-${Date.now()}`,
+            sentence: result.expectedText,
+            overallScore: result.overallScore,
+            timestamp: Date.now(),
+          },
+          ...prev.pronunciationHistory,
+        ].slice(0, 30);
+
+        return recordActivityAndXp(
+          {
+            ...prev,
+            weakWords: nextWeak,
+            pronunciationHistory: history,
+          },
+          15
+        );
+      });
+    },
+    []
+  );
+
+  const handleRewardGameXp = useCallback(
+    (xpDelta: number, practicedCategory?: string) => {
+      setProgress((prev) => {
+        const nextMastery = { ...prev.errorMastery };
+        if (practicedCategory) {
+          const cur = nextMastery[practicedCategory] ?? {
+            encounters: 1,
+            practiced: 0,
+          };
+          nextMastery[practicedCategory] = {
+            encounters: cur.encounters,
+            practiced: cur.practiced + 1,
+          };
+        }
+        return recordActivityAndXp(
+          {
+            ...prev,
+            gamesCompleted: prev.gamesCompleted + 1,
+            errorMastery: nextMastery,
+          },
+          xpDelta
+        );
+      });
+    },
+    []
+  );
+
+  const handleCompletePlacement = useCallback((result: PlacementResult) => {
+    setProgress((prev) =>
+      recordActivityAndXp(
+        {
+          ...prev,
+          cefrLevel: result.level,
+          placementScorePct: result.scorePct,
+        },
+        25
+      )
+    );
+  }, []);
+
+  const handleCompleteScenario = useCallback((scenarioId: string) => {
+    setProgress((prev) => {
+      const already = prev.completedScenarioIds.includes(scenarioId);
+      const next = markScenarioCompleted(prev, scenarioId);
+      return already ? next : recordActivityAndXp(next, 30);
+    });
+  }, []);
+
+  const handleWritingAnalyzed = useCallback((inlineErrors: AgentA2InlineError[]) => {
+    const nextStats = errorStatsRef.current.map((s) => ({ ...s }));
+    for (const err of inlineErrors) {
+      const existing = nextStats.find(
+        (s) => s.category.toLowerCase() === err.category.toLowerCase()
+      );
+      const example = `"${err.span}" → "${err.correction}"`;
+      if (existing) {
+        existing.count += 1;
+        existing.example = example;
+      } else {
+        nextStats.push({ category: err.category, count: 1, example });
+      }
+    }
+    if (inlineErrors.length > 0) setErrorStats(nextStats);
+    setProgress((prev) => {
+      const withMistakes = addMistakesFromTurn(
+        syncErrorStatsIntoMastery(prev, nextStats),
+        inlineErrors,
+        'writing'
+      );
+      return {
+        ...withMistakes,
+        writingReviewsCompleted: withMistakes.writingReviewsCompleted + 1,
+      };
+    });
+  }, []);
+
+  // Resizer handlers
   const handleStageHandleDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       e.preventDefault();
@@ -532,139 +728,210 @@ export default function CradLearnWorkspace() {
     []
   );
 
+  const savedWordSet = useMemo(
+    () => new Set(progress.cards.map((c) => c.word.toLowerCase())),
+    [progress.cards]
+  );
+  const dueCardsCount = useMemo(
+    () => getDueSm2Cards(progress.cards).length,
+    [progress.cards]
+  );
+
+  const unreviewedMistakesCount = useMemo(
+    () => progress.mistakes.filter((m) => !m.reviewed).length,
+    [progress.mistakes]
+  );
+
+  const practicedVocabulary = useMemo(() => {
+    const userCorpus = messages
+      .filter((m) => m.sender === 'user')
+      .map((m) => m.text.toLowerCase())
+      .join(' ');
+    return activeScenario.targetVocabulary.filter((phrase) =>
+      userCorpus.includes(phrase.toLowerCase())
+    );
+  }, [activeScenario.targetVocabulary, messages]);
+
   const isA3Expanded =
     !isA3Collapsed ||
     ((sessionState === 'PAUSED_BY_A3' || sessionState === 'A3_EXPLAINING') &&
       intervention !== null);
 
   return (
-    <div
-      className={`h-app w-full flex flex-col overflow-hidden bg-charcoal-950 p-2 sm:p-3 gap-2 sm:gap-3 ${
-        draggingHandle ? 'select-none' : ''
-      }`}
-    >
-      {/* Top Slim Header */}
-      <TopHeader
-        activeScenario={activeScenario}
-        onSelectScenario={handleSelectScenario}
-        sessionState={sessionState}
+    <div className={draggingHandle ? 'select-none' : ''}>
+      <LexiNavShell
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          setLookupPopover(null);
+          setActiveTab(tab);
+        }}
+        cefrLevel={progress.cefrLevel}
+        xp={progress.xp}
+        streakDays={progress.streakDays}
+        dueCardsCount={dueCardsCount}
+        unreviewedMistakesCount={unreviewedMistakesCount}
+        activeScenarioTitle={activeScenario.title}
         onResetSession={handleResetSession}
-      />
-
-      {/* Main Content Area filling remaining viewport height without page scroll */}
-      <main
-        ref={mainContainerRef}
-        className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2 lg:gap-0"
       >
-        {/* Left Column: Resizable 3D Stage + Overlay HUD */}
-        <Stage3DColumn
-          scenario={activeScenario}
-          sessionState={sessionState}
-          isAiSpeaking={ttsPlayback.isSpeaking && ttsPlayback.activeRole === 'a1'}
-          widthPercent={stageWidthPct}
-          isResizing={draggingHandle !== null}
-        />
-
-        {/* Drag Handle: 3D Stage <-> Chat & Tutor */}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize 3D stage and chat workspace"
-          aria-valuenow={Math.round(stageWidthPct)}
-          aria-valuemin={20}
-          aria-valuemax={52}
-          tabIndex={0}
-          onPointerDown={handleStageHandleDown}
-          onPointerMove={handleStageHandleMove}
-          onPointerUp={handleHandleUp}
-          onPointerCancel={handleHandleUp}
-          onDoubleClick={() => setStageWidthPct(DEFAULT_STAGE_WIDTH_PCT)}
-          onKeyDown={handleStageKeyDown}
-          title="Drag to resize panels (double-click to reset)"
-          className="hidden lg:flex w-3 shrink-0 cursor-col-resize items-center justify-center group focus:outline-none"
-        >
-          <div
-            className={`h-14 w-1 rounded-full transition-colors ${
-              draggingHandle === 'stage'
-                ? 'bg-pink-400'
-                : 'bg-charcoal-700 group-hover:bg-purple-400 group-focus-visible:bg-pink-400'
-            }`}
+        {/* 1. LEXILINGO HOME DASHBOARD */}
+        {activeTab === 'home' && (
+          <HomeDashboardView
+            progress={progress}
+            activeScenario={activeScenario}
+            savedWords={savedWordSet}
+            onNavigateMain={(tab) => setActiveTab(tab)}
+            onLaunchScenario={(scenarioId) => {
+              handleSelectScenario(scenarioId);
+              setActiveTab('tutor');
+            }}
+            onNavigatePractice={(subTab, subGame) => {
+              setPracticeSubTab(subTab);
+              if (subGame) setGamesSubTab(subGame);
+              setActiveTab('practice');
+            }}
+            onSaveWordToDeck={handleSaveEntryToDeck}
+            onLookupWord={(word, contextSentence, anchorRect) =>
+              setLookupPopover({ word, contextSentence, anchorRect })
+            }
           />
-        </div>
+        )}
 
-        {/* Right Workspace: Resizable Chat Panel (with fitted input bar) + A3 Tutor Panel */}
-        <div
-          ref={rightAreaRef}
-          className="flex-1 min-w-0 min-h-0 flex flex-col md:flex-row gap-2 md:gap-0 overflow-hidden"
-        >
-          {/* Middle Chat Panel Column: Chat Stream + Compact Input Bar matched to Chat width */}
-          <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-2">
-            <ChatStreamColumn
-              messages={messages}
-              characterName={activeScenario.modelConfig.characterName}
-              activeTtsMessageId={ttsPlayback.activeMessageId}
-              ttsMuted={ttsPlayback.isMuted}
-              onExplainError={handleExplainError}
-              onReplayMessage={handleReplayMessage}
-              onToggleMute={handleToggleTts}
-            />
+        {/* 2. LEXILINGO LEARNING ROADMAP */}
+        {activeTab === 'roadmap' && (
+          <LearningRoadmapView
+            completedScenarioIds={progress.completedScenarioIds}
+            gamesCompleted={progress.gamesCompleted}
+            pronunciationCount={progress.pronunciationHistory.length}
+            onLaunchScenario={(scenarioId) => {
+              handleSelectScenario(scenarioId);
+              setActiveTab('tutor');
+            }}
+            onNavigatePractice={(subTab, subGame) => {
+              setPracticeSubTab(subTab);
+              if (subGame) setGamesSubTab(subGame);
+              setActiveTab('practice');
+            }}
+          />
+        )}
 
-            <BottomInputBar
-              sessionState={sessionState}
-              isRecording={isRecording}
-              recordingSeconds={recordingSeconds}
-              interimTranscript={interimTranscript}
-              ttsEnabled={ttsEnabled}
-              ttsSpeed={ttsSpeed}
-              onSendText={(text) => void submitUserTurn(text, 'Text')}
-              onToggleMic={handleToggleMic}
-              onToggleTts={handleToggleTts}
-              onCycleTtsSpeed={handleCycleTtsSpeed}
-            />
-          </div>
-
-          {/* Drag Handle: Chat Panel <-> Agent A3 Tutor */}
-          {isA3Expanded && (
-            <div
-              role="separator"
-              aria-orientation="vertical"
-              aria-label="Resize chat panel and Agent A3 tutor panel"
-              aria-valuenow={Math.round(a3WidthPct)}
-              aria-valuemin={24}
-              aria-valuemax={56}
-              tabIndex={0}
-              onPointerDown={handleA3HandleDown}
-              onPointerMove={handleA3HandleMove}
-              onPointerUp={handleHandleUp}
-              onPointerCancel={handleHandleUp}
-              onDoubleClick={() => setA3WidthPct(DEFAULT_A3_WIDTH_PCT)}
-              onKeyDown={handleA3KeyDown}
-              title="Drag to resize panels (double-click to reset)"
-              className="hidden md:flex w-3 shrink-0 cursor-col-resize items-center justify-center group focus:outline-none"
-            >
-              <div
-                className={`h-14 w-1 rounded-full transition-colors ${
-                  draggingHandle === 'a3'
-                    ? 'bg-pink-400'
-                    : 'bg-charcoal-700 group-hover:bg-purple-400 group-focus-visible:bg-pink-400'
-                }`}
-              />
-            </div>
-          )}
-
-          {/* Right Column: Resizable Agent A3 Tutor Panel */}
-          <A3TutorColumn
+        {/* 3. LEXI HUB + 3D ROLEPLAY STUDIO */}
+        {activeTab === 'tutor' && (
+          <LexiTutorHubView
+            activeScenario={activeScenario}
+            completedScenarioIds={progress.completedScenarioIds}
             sessionState={sessionState}
+            messages={messages}
             intervention={intervention}
             errorStats={errorStats}
-            isCollapsed={isA3Collapsed}
-            widthPercent={a3WidthPct}
-            onToggleCollapse={() => setIsA3Collapsed((prev) => !prev)}
+            isA3Collapsed={isA3Collapsed}
+            isA3Expanded={isA3Expanded}
+            stageWidthPct={stageWidthPct}
+            a3WidthPct={a3WidthPct}
+            draggingHandle={draggingHandle}
+            practicedVocabulary={practicedVocabulary}
+            ttsPlayback={ttsPlayback}
+            ttsEnabled={ttsEnabled}
+            ttsSpeed={ttsSpeed}
+            isRecording={isRecording}
+            recordingSeconds={recordingSeconds}
+            interimTranscript={interimTranscript}
+            mainContainerRef={mainContainerRef}
+            rightAreaRef={rightAreaRef}
+            onSelectScenario={handleSelectScenario}
+            onCompleteScenario={handleCompleteScenario}
+            onExplainError={handleExplainError}
+            onReplayMessage={handleReplayMessage}
+            onToggleTts={handleToggleTts}
+            onLookupWord={(word, contextSentence, anchorRect) =>
+              setLookupPopover({ word, contextSentence, anchorRect })
+            }
+            onSendText={(text) => void submitUserTurn(text, 'Text')}
+            onToggleMic={handleToggleMic}
+            onCycleTtsSpeed={handleCycleTtsSpeed}
+            onToggleA3Collapse={() => setIsA3Collapsed((prev) => !prev)}
             onPracticeRetry={handlePracticeRetry}
             onResumeWithA1={handleResumeWithA1}
+            onStageHandleDown={handleStageHandleDown}
+            onStageHandleMove={handleStageHandleMove}
+            onA3HandleDown={handleA3HandleDown}
+            onA3HandleMove={handleA3HandleMove}
+            onHandleUp={handleHandleUp}
+            onResetStageWidth={() => setStageWidthPct(DEFAULT_STAGE_WIDTH_PCT)}
+            onResetA3Width={() => setA3WidthPct(DEFAULT_A3_WIDTH_PCT)}
+            onStageKeyDown={handleStageKeyDown}
+            onA3KeyDown={handleA3KeyDown}
           />
-        </div>
-      </main>
+        )}
+
+        {/* 4. PRACTICE LAB, MISTAKE NOTEBOOK, GAMES & GUIDED READING */}
+        {activeTab === 'practice' && (
+          <PracticeLabHubView
+            activeSubTab={practiceSubTab}
+            gamesSubTab={gamesSubTab}
+            onSelectSubTab={(sub) => {
+              setLookupPopover(null);
+              setPracticeSubTab(sub);
+            }}
+            onSelectGamesSubTab={setGamesSubTab}
+            progress={progress}
+            errorStats={errorStats}
+            savedWords={savedWordSet}
+            importedPronounceText={importedPronounceText}
+            onSendToPronounceLab={(sentence) => setImportedPronounceText(sentence)}
+            onRecordAssessment={handleRecordPronunciation}
+            onSaveWordToDeck={handleSaveEntryToDeck}
+            onReviewSm2Card={handleReviewSm2Card}
+            onSaveMySentence={(sentence) =>
+              setProgress((prev) => saveCustomPracticeSentence(prev, sentence))
+            }
+            onDeleteMySentence={(sentence) =>
+              setProgress((prev) => deleteCustomPracticeSentence(prev, sentence))
+            }
+            onToggleMistakeReviewed={(mistakeId) =>
+              setProgress((prev) => toggleMistakeReviewed(prev, mistakeId))
+            }
+            onDeleteMistake={(mistakeId) =>
+              setProgress((prev) => deleteMistakeEntry(prev, mistakeId))
+            }
+            onRewardXp={handleRewardGameXp}
+            onWritingAnalyzed={handleWritingAnalyzed}
+            onLookupWord={(word, contextSentence, anchorRect) =>
+              setLookupPopover({ word, contextSentence, anchorRect })
+            }
+          />
+        )}
+
+        {/* 5. MY PROGRESS, RANK PODIUM & CEFR PLACEMENT */}
+        {activeTab === 'progress' && (
+          <ProgressProfileView
+            progress={progress}
+            onUpdateDailyGoalXp={(goalXp) =>
+              setProgress((prev) => ({ ...prev, dailyGoalXp: goalXp }))
+            }
+            onCompletePlacement={handleCompletePlacement}
+            onJumpToScenario={(scenarioId) => {
+              handleSelectScenario(scenarioId);
+              setActiveTab('tutor');
+            }}
+            onJumpToMistakeNotebook={() => {
+              setPracticeSubTab('mistakes');
+              setActiveTab('practice');
+            }}
+          />
+        )}
+      </LexiNavShell>
+
+      {/* FLOATING WORD LOOKUP POPOVER (Available in Roleplay, Home Word of Day & Guided Reading) */}
+      {lookupPopover && (
+        <WordLookupPopover
+          word={lookupPopover.word}
+          contextSentence={lookupPopover.contextSentence}
+          anchorRect={lookupPopover.anchorRect}
+          savedWords={savedWordSet}
+          onSaveToDeck={handleSaveEntryToDeck}
+          onClose={() => setLookupPopover(null)}
+        />
+      )}
     </div>
   );
 }

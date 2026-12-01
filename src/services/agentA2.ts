@@ -938,7 +938,10 @@ function detectCodeSwitchingAndGibberish(
   candidates: SpanCandidate[]
 ): boolean {
   // 1. Vietnamese diacritics (excluding valid English loanword "café"/"cafés")
-  const sanitizedForDiacritics = text.replace(/\bcaf[eé]s?\b/gi, 'cafe');
+  const sanitizedForDiacritics = text.replace(
+    /(^|[^a-zA-ZÀ-ỹ])caf[eé]s?(?=$|[^a-zA-ZÀ-ỹ])/gi,
+    '$1cafe'
+  );
   if (/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(sanitizedForDiacritics)) {
     candidates.push({
       category: 'code_switching_or_untranslated_l1',
@@ -1519,9 +1522,9 @@ function detectVocabularyCollocationsAndRegister(
   }> = [
     // Awkward / blunt service ordering ("i want a cofe", "give me a latte", "for me a coffee")
     {
-      regex: /\b(?:i\s+)(want)\s+(?:a|an|one|some|the)?\s*(?:hot|iced|cold|warm|small|medium|large)?\s*(coffee|cofe|coffe|latte|tea|matcha|espresso|cappuccino|americano|mocha|water|juice|milk\s+tea|croissant|sandwich|cake|bread|drink|menu|receipt|bill)\b/gi,
+      regex: /\b(?:(?:i|me|we)\s+)(want(?:\s+to\s+(?:buy|order|get|have))?)\s+(?:a\s+(?:cup|glass|bottle|mug)\s+of\s+|a|an|one|some|the)?\s*(?:hot|iced|cold|warm|small|medium|large)?\s*(coffee|cofe|coffe|latte|tea|matcha|espresso|cappuccino|americano|mocha|water|juice|milk\s+tea|croissant|sandwich|cake|bread|drink|menu|receipt|bill)\b/gi,
       category: 'awkward_request_or_ordering_phrasing',
-      correction: () => 'would like',
+      correction: (m) => (m[1].toLowerCase().includes('to ') ? 'would like to order' : 'would like'),
       reason: 'In a café or shop, use polite "I\'d like..." or "Could I have..." instead of blunt "I want...".',
       priority: 95,
       spanGroup: 1,
@@ -2000,6 +2003,23 @@ function detectVerbAndTenseErrors(
       reason: 'Use the base verb after "to".',
       priority: 93,
     },
+    {
+      regex: /\b(buyed|goed|eated|drinked|comed|taked|gived|maked|writed|speaked|runned|finded|thinked|feeled|sleeped|keeped|teached|catched|breaked|choosed|drived|knowed|sayed)\b/gi,
+      category: 'wrong_tense_past_vs_present',
+      correction: (m) => {
+        const irregularMap: Record<string, string> = {
+          buyed: 'bought', goed: 'went', eated: 'ate', drinked: 'drank',
+          comed: 'came', taked: 'took', gived: 'gave', maked: 'made',
+          writed: 'wrote', speaked: 'spoke', runned: 'ran', finded: 'found',
+          thinked: 'thought', feeled: 'felt', sleeped: 'slept', keeped: 'kept',
+          teached: 'taught', catched: 'caught', breaked: 'broke', choosed: 'chose',
+          drived: 'drove', knowed: 'knew', sayed: 'said',
+        };
+        return preserveLeadingCase(m[0], irregularMap[m[1].toLowerCase()] ?? m[1].toLowerCase());
+      },
+      reason: 'Use the standard irregular past tense form instead of adding "-ed".',
+      priority: 95,
+    },
     // Subject-verb agreement
     {
       regex: /\b(he|she|it)\s+(don't|do\s+not)\b/gi,
@@ -2062,9 +2082,13 @@ function detectVerbAndTenseErrors(
       reason: 'Use "am", "was", "have", or "don\'t" with "I".',
     },
     {
-      regex: /\bthere\s+(have|has)\s+(?:a|an|one|many|several|some|two|three|four|five|a\s+lot\s+of|no)\b/gi,
+      regex: /\bthere\s+(have|has)\s+(?!been\b|to\b|had\b)((?:\d+|a|an|one|many|much|lots?\s+of|a\s+lot\s+of|plenty\s+of|several|some|few|a\s+few|two|three|four|five|six|seven|eight|nine|ten|no|good|nice|many\s+more)\b)/gi,
       category: 'subject_verb_agreement_error',
-      correction: (m) => `${preserveLeadingCase(m[0], m[0].toLowerCase().match(/\b(a|an|one)\b/) ? 'there is' : 'there are')} ${m[0].split(/\s+/).slice(2).join(' ')}`,
+      correction: (m) => {
+        const quantifier = m[2].toLowerCase();
+        const isSingular = /^(?:a|an|one|1|much)$/.test(quantifier);
+        return `${preserveLeadingCase(m[0], isSingular ? 'there is' : 'there are')} ${m[2]}`;
+      },
       reason: 'Use "there is / there are" instead of "there have / there has".',
       priority: 94,
     },
@@ -2198,6 +2222,31 @@ function detectVerbAndTenseErrors(
   for (const rule of rules) {
     let match: RegExpExecArray | null;
     while ((match = rule.regex.exec(text)) !== null) {
+      if (rule.category === 'subject_verb_agreement_error') {
+        const prefixText = text.slice(Math.max(0, match.index - 24), match.index);
+        if (
+          /\b(?:does|doesn't|did|didn't|can|can't|could|couldn't|will|won't|would|wouldn't|should|shouldn't|may|might|must)\s+$/i.test(
+            prefixText
+          )
+        ) {
+          continue;
+        }
+        if (
+          /\bwere\b/i.test(match[0]) &&
+          /\b(?:if|wish|wishes|wished|as\s+if|as\s+though|suppose)\s+$/i.test(prefixText)
+        ) {
+          continue;
+        }
+        // In past-time sentences ("Last week she go..."), let missing_past_tense_marker fix go->went instead of go->goes
+        if (
+          PAST_TIME_MARKER_REGEX.test(text) &&
+          match[2] &&
+          PAST_TENSE_VERB_MAP.has(match[2].toLowerCase()) &&
+          !/\bthere\s+(?:have|has)\b/i.test(match[0])
+        ) {
+          continue;
+        }
+      }
       const targetSpan = rule.spanGroup ? match[rule.spanGroup] : match[0];
       const offset = rule.spanGroup ? match[0].indexOf(targetSpan) : 0;
       const start = match.index + Math.max(0, offset);
@@ -2258,6 +2307,7 @@ function detectVerbAndTenseErrors(
       'i', 'we', 'you', 'they', 'he', 'she', 'it', 'yesterday', 'then', 'and', 'also', 'so', 'but',
       'friend', 'friends', 'family', 'sister', 'brother', 'mother', 'father', 'teacher', 'student', 'students',
     ]);
+    const preVerbalAdverbs = new Set(['still', 'also', 'just', 'always', 'never', 'often', 'almost', 'really']);
     for (let i = 0; i < tokens.length; i++) {
       const tok = tokens[i];
       const pastForm = PAST_TENSE_VERB_MAP.get(tok.lower);
@@ -2268,7 +2318,11 @@ function detectVerbAndTenseErrors(
       const prev = i > 0 ? tokens[i - 1].lower : '';
       if (MODAL_OR_AUX_BEFORE_VERB.has(prev)) continue;
       const prev2 = i > 1 ? tokens[i - 2].lower : '';
-      const looksLikePredicate = i > 0 && (clauseSubjectPrev.has(prev) || DETERMINERS.has(prev2));
+      const looksLikePredicate =
+        i > 0 &&
+        (clauseSubjectPrev.has(prev) ||
+          DETERMINERS.has(prev2) ||
+          (preVerbalAdverbs.has(prev) && clauseSubjectPrev.has(prev2)));
       if (!looksLikePredicate) continue;
 
       candidates.push({
@@ -2416,7 +2470,7 @@ function detectNounArticlePronounErrors(
 
   // 3. Plural -s omission on countable noun & uncountable pluralized
   const pluralRegex =
-    /\b(two|three|four|five|six|seven|eight|nine|ten|many|several|few|a\s+few|both|multiple|various)\s+(student|friend|book|cup|coffee|latte|croissant|sandwich|day|week|month|year|hour|minute|block|street|question|reason|example|idea|thing|way|step|problem|project|skill|option|item|person|drink|teacher|classmate|mistake|error|word|sentence|topic|place|city|country|time)\b/gi;
+    /\b(two|three|four|five|six|seven|eight|nine|ten|many|several|few|a\s+few|both|multiple|various)\s+(student|friend|book|cup|coffee|latte|croissant|sandwich|apple|banana|orange|cake|cookie|egg|bottle|glass|day|week|month|year|hour|minute|block|street|question|reason|example|idea|thing|way|step|problem|project|skill|option|item|person|drink|teacher|classmate|mistake|error|word|sentence|topic|place|city|country|time|ticket|photo|picture|page|letter|bag|chair|table|room|car|bike)\b/gi;
   while ((match = pluralRegex.exec(text)) !== null) {
     candidates.push({
       category: 'plural_s_omission_on_countable_noun',
@@ -2444,9 +2498,34 @@ function detectNounArticlePronounErrors(
   }
 
   // 4. Pronoun case, possessive, reflexive, demonstrative, relative
-  const pronounRules: Array<{ regex: RegExp; category: AgentA2Category; corr: (m: RegExpExecArray) => string; reason: string }> = [
+  const pronounRules: Array<{ regex: RegExp; category: AgentA2Category; corr: (m: RegExpExecArray) => string; reason: string; priority?: number; spanGroup?: number }> = [
+    {
+      regex: /(?:^|[.!?]\s+|\b(?:and|but|so|because|yesterday|today|this\s+morning|last\s+week)\s+|,\s+)(me)(?=\s+(?:want|like|need|have|had|am|was|went|can|will|would|don't|didn't|think|know|feel|see|work|study|live|order|ordered|buy|bought)\b)/gi,
+      category: 'pronoun_case_or_form_error',
+      corr: () => 'I',
+      reason: 'Use the subject pronoun "I" before a verb, not "me".',
+      priority: 96,
+      spanGroup: 1,
+    },
+    {
+      regex: /(?:^|[.!?]\s+|\b(?:and|but|so|because)\s+)((me)\s+(wants|likes|needs|has|is|are))\b/gi,
+      category: 'pronoun_case_or_form_error',
+      corr: (m) => {
+        const v = m[3].toLowerCase();
+        const fixedVerb =
+          v === 'wants' ? 'want'
+          : v === 'likes' ? 'like'
+          : v === 'needs' ? 'need'
+          : v === 'has' ? 'have'
+          : 'am';
+        return `I ${fixedVerb}`;
+      },
+      reason: 'Use the subject pronoun "I" with the matching verb form ("I want / I am"), not "me wants / me is".',
+      priority: 96,
+      spanGroup: 1,
+    },
     { regex: /\bMe\s+and\s+([A-Z][a-z]+)\b/g, category: 'pronoun_case_or_form_error', corr: (m) => `${m[1]} and I`, reason: 'Use subject pronoun "I" ("... and I"), not "Me and ...".' },
-    { regex: /\b(Him|Her|Them)\s+(is|are|was|were|went|ordered|bought|likes|wants)\b/g, category: 'pronoun_case_or_form_error', corr: (m) => `${m[1] === 'Him' ? 'He' : m[1] === 'Her' ? 'She' : 'They'} ${m[2]}`, reason: 'Use subject pronoun (He/She/They) before a verb.' },
+    { regex: /(?:^|[.!?]\s+)((him|her|them)(?=\s+(?:is|are|was|were|went|ordered|bought|likes|wants|needs|has|have|can|will)\b))/gi, category: 'pronoun_case_or_form_error', corr: (m) => (m[2].toLowerCase() === 'him' ? 'He' : m[2].toLowerCase() === 'her' ? 'She' : 'They'), reason: 'Use subject pronoun (He/She/They) before a verb.', priority: 95, spanGroup: 1 },
     { regex: /\b(to|for|with|give|tell|ask)\s+(I)\b/g, category: 'pronoun_case_or_form_error', corr: (m) => `${m[1]} me`, reason: 'Use object pronoun "me" after a verb or preposition.' },
     { regex: /\b(friend|friends|sister|brother|mother|father|teacher|teammate|classmate|partner|neighbour|neighbor|name|idea|phone|house|room|car|laptop|book|notebook)\s+of\s+(me|him|her|them|us)\b/gi, category: 'possessive_structure_error', corr: (m) => { const p: Record<string, string> = { me: 'my', him: 'his', her: 'her', them: 'their', us: 'our' }; return `${p[m[2].toLowerCase()] ?? 'my'} ${m[1].toLowerCase()}`; }, reason: 'Use a possessive determiner (my/his/her/their) instead of "of me/him/her".' },
     { regex: /\ba\s+student\b[^.!?]{2,40}?\b(its)\b/gi, category: 'pronoun_reference_or_antecedent_unclear', corr: (m) => m[0].replace(/\bits\b/i, 'their'), reason: 'Use "their" (or "his/her") to refer to a person, not "its".' },
@@ -2460,14 +2539,16 @@ function detectNounArticlePronounErrors(
   ];
   for (const rule of pronounRules) {
     while ((match = rule.regex.exec(text)) !== null) {
+      const span = rule.spanGroup ? match[rule.spanGroup] : match[0];
+      const start = rule.spanGroup ? match.index + match[0].indexOf(span) : match.index;
       candidates.push({
         category: rule.category,
-        span: match[0],
+        span,
         correction: rule.corr(match),
         reasonShort: rule.reason,
-        start: match.index,
-        end: match.index + match[0].length,
-        priority: 91,
+        start,
+        end: start + span.length,
+        priority: rule.priority ?? 91,
       });
     }
   }
@@ -2589,6 +2670,195 @@ function detectPrepositionClauseAndSyntaxErrors(
       start: 0,
       end: text.length,
       priority: 82,
+    });
+  }
+}
+
+function detectClauseAndSentenceStructureErrors(
+  text: string,
+  candidates: SpanCandidate[]
+): void {
+  let match: RegExpExecArray | null;
+
+  // 1. Missing copula "be" before predicative adjectives or origin/location prepositions
+  //    e.g., "I very tired today", "She very happy", "The coffee very hot", "They from Vietnam"
+  const isPastText = PAST_TIME_MARKER_REGEX.test(text);
+  const missingCopulaPronounAdjRegex =
+    /(?:^|[.!?]\s+|\b(?:and|but|so|because|yesterday|today|this\s+morning|last\s+week)\s+|,\s+)((i|me|he|she|it|we|they|you)\s+(?:(very|really|so|quite|too|a\s+bit)\s+)?(tired|happy|sad|busy|hungry|thirsty|cold|hot|sick|ready|late|early|sorry|afraid|excited|nervous|interested|worried|confused|good|great|fine|ok|okay|nice|kind|friendly|helpful|tall|short|young|old|free|full|sure|right|wrong))\b/gi;
+  while ((match = missingCopulaPronounAdjRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const subj = match[2];
+    const subjLow = subj.toLowerCase();
+    const isMe = subjLow === 'me';
+    const copula =
+      subjLow === 'i' || isMe
+        ? isPastText ? 'was' : 'am'
+        : subjLow === 'he' || subjLow === 'she' || subjLow === 'it'
+          ? isPastText ? 'was' : 'is'
+          : isPastText ? 'were' : 'are';
+    const fixedSubj = subjLow === 'i' || isMe ? 'I' : subj;
+    const rest = fullSpan.slice(subj.length).trim();
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: isMe ? 'pronoun_case_or_form_error' : 'missing_auxiliary_or_helping_verb',
+      span: fullSpan,
+      correction: `${fixedSubj} ${copula} ${rest}`,
+      reasonShort: isMe
+        ? `Use subject pronoun "I" + "${copula}" ("I ${copula} ...") instead of "me".`
+        : `Add the linking verb "${copula}" between "${fixedSubj}" and the adjective.`,
+      start,
+      end: start + fullSpan.length,
+      priority: 95,
+    });
+  }
+
+  const missingCopulaNounAdjRegex =
+    /(?:^|[.!?]\s+|\b(?:and|but|so|because)\s+)(((?:the|this|that|my|our|your)\s+(?:coffee|latte|tea|drink|drinks|food|weather|place|cafe|café|order|barista|friend|friends|people|project|room|bus|train|street))\s+(?:(very|really|so|quite|too)\s+)?(hot|cold|warm|cool|good|great|nice|delicious|tasty|refreshing|expensive|cheap|busy|crowded|quiet|far|near|helpful|friendly|ready|late|important|hard|easy))\b/gi;
+  while ((match = missingCopulaNounAdjRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const subjPhrase = match[2];
+    const isPlural = /\b(drinks|friends|people)\b/i.test(subjPhrase);
+    const copula = isPlural ? 'are' : 'is';
+    const rest = fullSpan.slice(subjPhrase.length).trim();
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'missing_auxiliary_or_helping_verb',
+      span: fullSpan,
+      correction: `${subjPhrase} ${copula} ${rest}`,
+      reasonShort: `Include "${copula}" before the adjective.`,
+      start,
+      end: start + fullSpan.length,
+      priority: 94,
+    });
+  }
+
+  const missingCopulaPrepRegex =
+    /(?:^|[.!?]\s+|\b(?:and|but|so|because)\s+)((i|he|she|we|they|you)\s+(?:from\s+(?:vietnam|hanoi|saigon|ho\s+chi\s+minh|hue|da\s+nang|[A-Z][a-z]+)|at\s+(?:home|work|school|the\s+cafe|the\s+office|the\s+library)|in\s+(?:class|bed|town|hanoi|vietnam|the\s+cafe|the\s+library)))\b/gi;
+  while ((match = missingCopulaPrepRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const subj = match[2];
+    const subjLow = subj.toLowerCase();
+    const copula = subjLow === 'i' ? 'am' : subjLow === 'he' || subjLow === 'she' ? 'is' : 'are';
+    const fixedSubj = subjLow === 'i' ? 'I' : subj;
+    const rest = fullSpan.slice(subj.length).trim();
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'missing_auxiliary_or_helping_verb',
+      span: fullSpan,
+      correction: `${fixedSubj} ${copula} ${rest}`,
+      reasonShort: `Add "${copula}" ("${fixedSubj} ${copula} ...") before location or origin phrases.`,
+      start,
+      end: start + fullSpan.length,
+      priority: 94,
+    });
+  }
+
+  // 2. Standalone "How to + verb..." direct question (L1 Vietnamese calque)
+  //    Avoid matching statements with a main verb later ("How to solve it is easy").
+  const standaloneHowToRegex =
+    /(?:^|[.!?]\s+)(how\s+to\s+([a-z]+)\b)/gi;
+  while ((match = standaloneHowToRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const verb = match[2].toLowerCase();
+    const restOfSentence = text.slice(match.index + match[0].length);
+    if (/\b(?:is|are|was|were|can\s+be|helps)\b/i.test(restOfSentence) && !text.trim().endsWith('?')) {
+      continue;
+    }
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'word_order_question_inversion_error',
+      span: fullSpan,
+      correction: `${preserveLeadingCase(fullSpan, 'how')} do I ${verb}`,
+      reasonShort: 'In direct questions, use "How do I..." or "How can I..." instead of "How to...".',
+      start,
+      end: start + fullSpan.length,
+      priority: 93,
+    });
+  }
+
+  // 3. Direct wh-question missing auxiliary or using "no/not" ("Why you no come?", "Why you don't go?", "Where she live?")
+  const whNoNegRegex =
+    /(?:^|[.!?]\s+)((why|where|what|when)\s+(you|they|we|he|she|i)\s+(no|not)\s+([a-z]+))\b/gi;
+  while ((match = whNoNegRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const wh = match[2];
+    const subj = match[3];
+    const verb = match[5].toLowerCase();
+    const subjLow = subj.toLowerCase();
+    const fixedSubj = subjLow === 'i' ? 'I' : subjLow;
+    const isPast = PAST_TIME_MARKER_REGEX.test(text);
+    const negAux = isPast
+      ? "didn't"
+      : subjLow === 'he' || subjLow === 'she'
+        ? "doesn't"
+        : "don't";
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'negation_error_double_or_wrong_do',
+      span: fullSpan,
+      correction: `${preserveLeadingCase(wh, wh.toLowerCase())} ${negAux} ${fixedSubj} ${verb}`,
+      reasonShort: `Use "${negAux} ${fixedSubj} ${verb}" in negative questions instead of "${subj} ${match[4]} ${verb}".`,
+      start,
+      end: start + fullSpan.length,
+      priority: 96,
+    });
+  }
+
+  const whInvertedNegAuxRegex =
+    /(?:^|[.!?]\s+)((why|where|what|when)\s+(you|they|we|he|she)\s+(don't|doesn't|didn't|can't|won't|aren't|isn't)\s+([a-z]+))\b/gi;
+  while ((match = whInvertedNegAuxRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const wh = match[2];
+    const subj = match[3].toLowerCase();
+    const aux = match[4].toLowerCase();
+    const verb = match[5].toLowerCase();
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'word_order_question_inversion_error',
+      span: fullSpan,
+      correction: `${preserveLeadingCase(wh, wh.toLowerCase())} ${aux} ${subj} ${verb}`,
+      reasonShort: `Invert the auxiliary before the subject ("${wh} ${aux} ${subj}...").`,
+      start,
+      end: start + fullSpan.length,
+      priority: 95,
+    });
+  }
+
+  const whHeSheMissingDoesRegex =
+    /(?:^|[.!?]\s+)((what|where|why|when)\s+(he|she)\s+(go|want|like|think|live|work|study|come|buy|eat|drink|need))\b/gi;
+  while ((match = whHeSheMissingDoesRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const wh = match[2];
+    const subj = match[3].toLowerCase();
+    const verb = match[4].toLowerCase();
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'missing_auxiliary_or_helping_verb',
+      span: fullSpan,
+      correction: `${preserveLeadingCase(wh, wh.toLowerCase())} does ${subj} ${verb}`,
+      reasonShort: `Include "does" before "${subj}" in wh-questions.`,
+      start,
+      end: start + fullSpan.length,
+      priority: 92,
+    });
+  }
+
+  // 4. Missing dummy subject "It" before sentence-initial copula ("Is very delicious.", "Is very good today.")
+  const missingDummyItRegex =
+    /(?:^|[.!?]\s+)((is|was)\s+(?:(?:very|really|so|too|quite)\s+)?(good|great|nice|delicious|tasty|refreshing|hot|cold|warm|cool|expensive|cheap|important|helpful|interesting|easy|hard|difficult|busy|crowded|fine|ok|okay|true|possible|ready|rainy|sunny|amazing|terrible|bad|wonderful))\b(?=\s+(?:today|now|here|there)\b|\s*[.!]|$)/gi;
+  while ((match = missingDummyItRegex.exec(text)) !== null) {
+    const fullSpan = match[1];
+    const copula = match[2].toLowerCase();
+    const rest = fullSpan.slice(match[2].length).trim();
+    const start = match.index + match[0].indexOf(fullSpan);
+    candidates.push({
+      category: 'missing_key_content_word',
+      span: fullSpan,
+      correction: `${preserveLeadingCase(match[2], 'it')} ${copula} ${rest}`,
+      reasonShort: `Include the subject "It" before "${copula}" ("It ${copula}...").`,
+      start,
+      end: start + fullSpan.length,
+      priority: 92,
     });
   }
 }
@@ -2750,6 +3020,7 @@ export function analyzeAgentA2(
     detectVerbAndTenseErrors(transcript, tokens, candidates);
     detectNounArticlePronounErrors(transcript, candidates);
     detectPrepositionClauseAndSyntaxErrors(transcript, candidates);
+    detectClauseAndSentenceStructureErrors(transcript, candidates);
   }
 
   const acceptedSpans = resolveNonOverlappingSpans(candidates);

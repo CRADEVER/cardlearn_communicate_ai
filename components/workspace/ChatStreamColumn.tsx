@@ -13,6 +13,12 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '@/types/workspace';
 
+export interface WordAnchorRect {
+  top: number;
+  left: number;
+  bottom: number;
+}
+
 interface ChatStreamColumnProps {
   messages: ChatMessage[];
   characterName: string;
@@ -21,10 +27,49 @@ interface ChatStreamColumnProps {
   onExplainError: (message: ChatMessage) => void;
   onReplayMessage?: (message: ChatMessage) => void;
   onToggleMute?: () => void;
+  onLookupWord?: (
+    word: string,
+    contextSentence: string,
+    anchorRect: WordAnchorRect
+  ) => void;
 }
 
 function formatCategoryName(cat: string): string {
   return cat.replace(/_/g, ' ');
+}
+
+function ClickableSentenceWords({
+  text,
+  onWordClick,
+}: {
+  text: string;
+  onWordClick?: (word: string, rect: WordAnchorRect) => void;
+}) {
+  if (!onWordClick) return <>{text}</>;
+  const parts = text.split(/(\s+)/);
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (/^\s+$/.test(part) || !/[a-zA-Z]/.test(part)) {
+          return <span key={idx}>{part}</span>;
+        }
+        return (
+          <button
+            key={idx}
+            type="button"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              onWordClick(part, { top: r.top, left: r.left, bottom: r.bottom });
+            }}
+            title="Click to view IPA, Vietnamese meaning & save to SM-2 deck"
+            className="inline rounded px-0.5 -mx-0.5 text-left hover:bg-purple-100 hover:text-purple-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-purple-500"
+          >
+            {part}
+          </button>
+        );
+      })}
+    </>
+  );
 }
 
 function InlineA2CorrectionCard({
@@ -110,6 +155,7 @@ export default function ChatStreamColumn({
   onExplainError,
   onReplayMessage,
   onToggleMute,
+  onLookupWord,
 }: ChatStreamColumnProps) {
   const feedRef = useRef<HTMLDivElement>(null);
 
@@ -125,11 +171,18 @@ export default function ChatStreamColumn({
       className="flex-1 min-w-0 min-h-0 flex flex-col rounded-3xl border border-purple-300/40 bg-charcoal-50 shadow-xl overflow-hidden"
     >
       {/* Column Subheader */}
-      <div className="h-11 shrink-0 border-b border-charcoal-200 bg-white px-4 flex items-center justify-between">
-        <span className="text-xs font-semibold tracking-wide text-charcoal-900">
-          Conversation Stream
-        </span>
-        <span className="text-xs font-medium text-purple-700 tabular-nums">
+      <div className="h-11 shrink-0 border-b border-charcoal-200 bg-white px-4 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-xs font-semibold tracking-wide text-charcoal-900 truncate">
+            Conversation Stream
+          </span>
+          {onLookupWord && (
+            <span className="hidden xl:inline text-[11px] text-charcoal-500 truncate">
+              · Click any AI word for IPA &amp; SM-2
+            </span>
+          )}
+        </div>
+        <span className="text-xs font-medium text-purple-700 tabular-nums shrink-0">
           {messages.length} {messages.length === 1 ? 'turn' : 'turns'}
         </span>
       </div>
@@ -183,7 +236,14 @@ export default function ChatStreamColumn({
                   )}
                 </div>
                 <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-charcoal-200 bg-white px-4 py-2.5 text-[13.5px] leading-relaxed text-charcoal-900 shadow-sm">
-                  {msg.text}
+                  <ClickableSentenceWords
+                    text={msg.text}
+                    onWordClick={
+                      onLookupWord
+                        ? (word, rect) => onLookupWord(word, msg.text, rect)
+                        : undefined
+                    }
+                  />
                 </div>
               </div>
             );

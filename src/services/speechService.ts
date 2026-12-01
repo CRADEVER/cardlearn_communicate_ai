@@ -478,3 +478,66 @@ export function replayMessageTts(
   }
   return speakWithProfile(text, role, { ...options, messageId });
 }
+
+/**
+ * Plays a vocabulary word or shadowing sentence in US or UK English at the chosen speed.
+ */
+export function speakPracticePhrase(
+  text: string,
+  options?: {
+    accent?: 'US' | 'UK';
+    speed?: number;
+    messageId?: string;
+    onStart?: () => void;
+    onEnd?: () => void;
+  }
+): boolean {
+  const trimmed = text.trim();
+  if (!trimmed || !isTtsSupported()) return false;
+  const targetLang = options?.accent === 'UK' ? 'en-GB' : 'en-US';
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(trimmed);
+  utterance.lang = targetLang;
+  utterance.rate = Math.min(1.4, Math.max(0.65, options?.speed ?? 1.0));
+  utterance.pitch = 1.0;
+
+  const voice = selectVoiceForRole('a1', undefined, targetLang);
+  if (voice) utterance.voice = voice;
+
+  utterance.onstart = () => {
+    ttsState = {
+      ...ttsState,
+      isSpeaking: true,
+      activeMessageId: options?.messageId ?? null,
+      activeRole: 'a1',
+    };
+    notifyTtsListeners();
+    options?.onStart?.();
+  };
+
+  utterance.onend = () => {
+    ttsState = {
+      ...ttsState,
+      isSpeaking: false,
+      activeMessageId: null,
+      activeRole: null,
+    };
+    notifyTtsListeners();
+    options?.onEnd?.();
+  };
+
+  utterance.onerror = () => {
+    ttsState = {
+      ...ttsState,
+      isSpeaking: false,
+      activeMessageId: null,
+      activeRole: null,
+    };
+    notifyTtsListeners();
+    options?.onEnd?.();
+  };
+
+  window.speechSynthesis.speak(utterance);
+  return true;
+}

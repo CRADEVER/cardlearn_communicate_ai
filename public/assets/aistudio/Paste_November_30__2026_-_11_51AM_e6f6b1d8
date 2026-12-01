@@ -1,0 +1,260 @@
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+Everything up-to-date
+PS D:\CradLearn_Communicate_With_AI> 
+>> git add .
+>> git commit -m "beta update"
+>> git push
+warning: in the working copy of 'src/services/agentA2.ts', LF will be replaced by CRLF the next time Git touches it
+[main de80921] beta update
+Enumerating objects: 9, done.
+Counting objects: 100% (9/9), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (5/5), done.
+Writing objects: 100% (5/5), 2.77 KiB | 945.00 KiB/s, done.
+Total 5 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
+To https://github.com/CRADEVER/cardlearn_communicate_ai.git
+   153a1f6..de80921  main -> main
+PS D:\CradLearn_Communicate_With_AI> 
+>> git add .
+>> git commit -m "beta update"
+>> git push
+warning: in the working copy of 'chats/part1-hometown/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part1-work-study/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part2-person/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part2-place/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part3-education/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part3-technology/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/pronunciation-lab/config.json', LF will be replaced by CRLF the next time Git touches it
+[main 8bc36ce] beta update
+ 7 files changed, 111 insertions(+), 111 deletions(-)
+Enumerating objects: 32, done.
+Counting objects: 100% (32/32), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (10/10), done.
+Writing objects: 100% (17/17), 7.39 KiB | 1.48 MiB/s, done.
+Total 17 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (1/1), completed with 1 local object.
+To https://github.com/CRADEVER/cardlearn_communicate_ai.git
+   de80921..8bc36ce  main -> main
+PS D:\CradLearn_Communicate_With_AI> 
+ *  History restored 
+
+PS D:\CradLearn_Communicate_With_AI> 
+>> git add .
+>> git commit -m "beta update"
+>> git push
+warning: in the working copy of 'components/workspace/A3TutorColumn.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/ChatStreamColumn.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/CradLearnWorkspace.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/Stage3DColumn.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/TopHeader.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/agentA2.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tailwind.config.ts', LF will be replaced by CRLF the next time Git touches it
+[main a3cdc1f] beta update
+Enumerating objects: 25, done.
+Counting objects: 100% (25/25), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (13/13), done.
+Writing objects: 100% (13/13), 3.19 KiB | 135.00 KiB/s, done.
+Total 13 (delta 9), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (9/9), completed with 9 local objects.
+To https://github.com/CRADEVER/cardlearn_communicate_ai.git
+   8bc36ce..a3cdc1f  main -> main
+PS D:\CradLearn_Communicate_With_AI> 
+>> git add .
+>> git commit -m "beta update"
+>> git push
+warning: in the working copy of 'app/globals.css', LF will be replaced by CRLF the next time Git touches it
+[main 0e0a933] beta update
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+Enumerating objects: 7, done.
+Counting objects: 100% (7/7), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (4/4), done.
+Writing objects: 100% (4/4), 692 bytes | 346.00 KiB/s, done.
+Total 4 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
+To https://github.com/CRADEVER/cardlearn_communicate_ai.git
+   a3cdc1f..0e0a933  main -> main
+PS D:\CradLearn_Communicate_With_AI> 
+ *  History restored 
+
+PS D:\CradLearn_Communicate_With_AI> git add .
+>> git commit -m "beta update"
+>> git push
+warning: in the working copy of '.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitattributes', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ARCHITECTURE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/0b/96/2134a3727142daf8599c7f82078c1a695474f09daae45e74f38417f4ecc2', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/11/f5/5ced043a3ae510089a550995485fc198e87aaf1e97b4a04bd73cd79e594b', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/13/32/267dd5703fa768ea106d015c6f096ed38c18c801db959dd12834346d451a', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/17/34/f79dc68c4156d061d60edbf9d616c4f65e9c0006c82881e7b735c3f028f5', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/17/d0/869d449471ab669c6093b7b5b9b82775d101e269b3cd4586d71945098568', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/1c/7b/f0bc3f767dbceb45b9a8320cecc3b20476961557bd19929d17933bef2433', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/1c/8f/f1af85db8c76bf7ea288e60a62806c99668cb0c469b5ad161987f173bdc4', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/1f/8b/dbfb195e962ff981776fede2d42f8ef43fa8e380978136f296501ccfa947', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/27/d9/c7837a5638cabeaf04f4300f6fe703e08b1667e2129714be9d13824ad574', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/2a/33/d2d9a481aabd231bda8a1234f566c5aa557734a64518f6b2c40743406f70', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/2c/63/62d4bc73b9e8ed9027566c4fbb5cad26da2b4a81555ab7efffc06a857db9', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/2e/e6/70ca3dea209356970375dcd5e981f797ec611488cbf191c79a3914a032f8', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/30/68/c5fa2c1aff7fcafd20df320e328de2b282b16c16138201ae37e6f0dd9f9e', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/3f/e9/c81d832112841ea5d315576974286eff5a095d6058862a31327a4de6f00b', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/3f/f4/608db9c82116978a22dd750d12277966191299f39abebcd8dd04ed494192', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/41/b2/1fe9f43b214aad8decc4e9a88829319f2baeff12e23ddb1b74243d27d9f4', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/42/be/8225063d0043748d72923428fda40b02f92c779b6683ec7e5c5dcaad499f', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/44/e0/fc2fec6ad8ebc5fca636b0870187ba917b6c986f12bebe7df16293b6e94f', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/47/1a/8fe75f2ae87e6b901d95158f89a99adc76e5b87e5423e47417e6a7ef2786', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/50/04/a69f3ebe2eb417369814579213e8230e5fc8ffb130e38a777579d66f4320', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/56/55/00374dd6a1a617292208c4a73101736334607a8f76a81180650d259f67db', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/5a/48/197c64fe3a01e71ff835a9ae4decb9a83872a35f511c30f0e66ce6cf642b', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/5b/e8/2a70a0d27bae795c55605624ec2d138f851cdf1eeccd5d896b0a082999e1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/78/46/41865f7f5c8870a3cc060b4d2c60c398d1c07d2049b742f68f90c1974c96', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/7a/79/3adde2ebfee35466ee5553ac7d046e8fb2bd930fa2471eb356bb0faf915b', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/7c/88/43fef3e62cc1c21212ba1f491fc326923b455ae2e0ad2c5fb7c1e2be8c10', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/83/ef/aff47278d7ef72e864717a2bb5e09eca947c1b761d2a3f590af1b5f1b379', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/93/51/0d27a16b0776d3e922ba48a32438993a55950ed62a299935555f778528a5', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/97/43/967be513cd3e0c4443edd6ba5598037316bf5b32481636aef3179a5b0fec', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/98/60/fb9192d31488a98de442ce064300f2013532d47ba2d13ffd5768617674df', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/9e/d5/5b50673c4118d45ad968c43cf57c69df44562fe0018da748f8802e3c3c85', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/9e/fb/121ece61ef51368af30449bc402b3ed5688285433b94e2f9be6acb4d8fa7', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/a5/18/4c4363e11e93e245f4c27987d246194dcdca80440e6b708fd9a5fef33d63', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/a5/ef/2ac2cd4303cbe93e3d5a762a96c6ed6a474ff2a42a2947e338332cb4ac57', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/a8/82/da13e7622a7c537487b3c2bdfbd393f9719a13691f4685cedb94cb3d7497', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/ab/6b/899a5f99ec5ba7449642284d6b4044b82f3a1c1b985d8360c0548422dfd0', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/ac/07/f55a5cae62a40deb3fea6c5d3a1e60347e61ecbebe39d39c36e9af039a5b', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/ad/69/9d52fc45520743477b5baadda9be018a1adcfb05671e11f2d7e188500e4a', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/b5/9b/d0eb7ed4c8cbf8a78d2cfc9070dcf37dfdeb3cd4ad8a78d75071d437c281', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/b5/d7/a5a9573203f5fe20c1b38628e332f8fd2a59e49a42f14027de5394b48e15', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/b9/ff/582d67a0f35669dc505ed8169927842038c96a82fcc6e25824fe3f951559', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/be/13/1450401c653502d08deeaae90370308b70f7e4638bb0091a35e27758e861', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/bf/9c/b1f91f74a3ccfdb8b5a93b6e5884cbfb68cd1e44a7b0b5d472aea805b0da', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/c0/af/fa556745a15ba42ce1f5b33bf7be44044e0cad7e30bf466cf9223e2713e2', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/c8/75/1cc4c82470f731810a5652a487a5facd85dc1b43f5499cfbb7735db0b845', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/ca/4c/260eacf3afb11e53217a1f604d7c6c0a6edf8c88fb90a6bf26e78a135396', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/cd/31/eb4906d1edb49c0bf1576fc34e019562ad9dd0ffc74f0d05405e25442981', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/d1/22/a18ab661282f6d30739e7454db7d2cbc504849485e6b2968967b57abbfd3', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/d2/6b/fb16533f951e7b7464769094514099e0166d8fd62fc6c17948dbced06efa', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/d8/4f/2b65418203aba848340da68883888c2346005bf225c6e5260f269b223bbb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/db/6a/ff054733e3c9046ee9a79a6f536e7cbb182cb982aa79cd11c151b62fc9c5', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/dc/2e/cb5df6cae0f450868a3e377c50103f0a33445d6388fb54729c202928d238', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/dd/a1/e535cad43a0ce02b5a4460966d7e34b7e8f36d498f76735d46aed5045cbf', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/de/6e/190b840c142006badfbf5387f8813fc51219eed55009e0d220ba88036b5f', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/de/dd/04a4f8a1114450764afbc29069aee8b7f6de1193c40e9291bd94640fc747', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/e3/56/79981221138eb847669275b67f769732c8dc001eb0df12ab06c0aa32380b', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/e6/be/6e1283f2345247c106f9fd360a38dfd752ea3fc358323729d4095f466da8', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/e8/63/a6ef18a7b28b4bbf566fb1ae14cd8f77c1c47dec8841464e15e1f00c99e1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/e9/14/1d17054b827753c7a5a93b9a1f46677ee1dda548df4cb4bb1c43ffbd8057', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/ea/2d/dbb96d67a8dafbb38e53a94e362f7e80875786b5407566d55ae9449cf97d', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/eb/58/193d4a0c5a3122715df9d207a40acbcda2bd2d56ae096c1df7e07903ff81', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/eb/b9/b30638f8fcf9c63d8e7033ec84abbdae7b1a589e5a45db7df1be5c0a9f4a', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/ef/39/db8422f1fae5405df49c104d82cc6f658826c990c41c5d65e06cc933d731', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/f5/29/c0fb5ed813eec847ea44e351e0a22e78250ec3f86af529b7a48da9a1f349', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_cacache/index-v5/fe/11/4d327d41b66ce42e82cd4f463f056c9899dcaaee6ecf8b9507c89170b622', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/agent-a1/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/agent-a3/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/chat/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/contexts/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/globals.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/layout.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part1-hometown/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part1-work-study/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part2-person/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part2-place/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part3-education/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/part3-technology/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'chats/pronunciation-lab/config.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/AnalyticsPanel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/Sidebar.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/SpeakingSession.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/SummaryReport.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/Avatar.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/CampusWorld.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/Controls.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/HubCanvas.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/HubOverlay.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/StationBoard.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/hub/fx.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/lab/LabShell.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/A3TutorColumn.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/BottomInputBar.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/ChatStreamColumn.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/CradLearnWorkspace.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/Stage3DColumn.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/workspace/TopHeader.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'cradlearn_english_ai_tutor.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'generate_a2_dataset.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'generate_a2_dataset_v2.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hooks/useAvatar.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hooks/useBrowserVoice.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hooks/useFootsteps.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'hooks/useSpeechRecognition.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/contexts.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/examiner.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/hubLayout.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/ielts.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/layout.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/stations.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/uid.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'next.config.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'postcss.config.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/three/AvatarAnimationController.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/three/CharacterStageRig.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/three/ScenarioBackdrop.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/three/ThreeViewportCanvas.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/a2_model/a2_exported_model_rules.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/a2_model/labels.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/a2_model/test_summary.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/01_daily_communication/01_ordering_food.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/01_daily_communication/02_asking_for_directions.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/02_high_school_life/01_science_project.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/02_high_school_life/02_career_orientation.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/03_ielts_speaking_lab/01_part2_person_who_helped.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/03_ielts_speaking_lab/02_part3_tech_in_education.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/curriculum/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/agentA2.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/orchestrator.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/speechService.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tailwind.config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train_a2_error_analyzer_v2.ipynb', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tsconfig.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'types/chat.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'types/workspace.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.eslintrc.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/a2_model/a2_confusion_matrix_counts.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/a2_model/tokenizer/tokenizer.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/a2_model/tokenizer/tokenizer_config.json', LF will be replaced by CRLF the next time Git touches it
+[main 59d08e1] beta update
+ 40 files changed, 8185 insertions(+), 4688 deletions(-)
+ create mode 100644 .eslintrc.json
+ create mode 100644 src/data/a2_model/a2_confusion_matrix.png
+ create mode 100644 src/data/a2_model/a2_confusion_matrix_counts.csv
+ create mode 100644 src/data/a2_model/a2_confusion_matrix_with_numbers.png
+ create mode 100644 src/data/a2_model/sgd_baseline.joblib
+ delete mode 100644 src/data/a2_model/tfidf_logreg_baseline.joblib
+ rename src/data/a2_model/{ => tokenizer}/tokenizer.json (99%)
+ rename src/data/a2_model/{ => tokenizer}/tokenizer_config.json (100%)
+Uploading LFS objects: 100% (1/1), 273 MB | 3.0 MB/s, done.                                     
+Enumerating objects: 106, done.
+Counting objects: 100% (106/106), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (53/53), done.
+Writing objects: 100% (57/57), 113.21 MiB | 2.33 MiB/s, done.
+Total 57 (delta 27), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (27/27), completed with 27 local objects.
+remote: error: Trace: 06727a7b1a1694ac49308fdd9d750a668fb26da0a498e407d3fc83234f2ed113
+remote: error: See https://gh.io/lfs for more information.
+remote: error: File src/data/a2_model/sgd_baseline.joblib is 168.00 MB; this exceeds GitHub's file size limit of 100.00 MB
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.
+remote: pre-receive hook declined
+To https://github.com/CRADEVER/cardlearn_communicate_ai.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/CRADEVER/cardlearn_communicate_ai.git'
+PS D:\CradLearn_Communicate_With_AI> 

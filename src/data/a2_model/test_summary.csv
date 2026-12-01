@@ -1,2 +1,3 @@
-model,train_rows,test_rows,num_labels,cat_accuracy,cat_macro_f1,cat_weighted_f1,pause_accuracy,pause_f1,pause_roc_auc
-A2Net_56Labels_1M,1000000,50000,56,0.9849,0.985,0.985,0.9908,0.9952,0.9983
+model,cat_accuracy,cat_precision_macro,cat_recall_macro,cat_f1_macro,pause_accuracy,pause_f1,"ms/sentence (single, median)",ms/sentence (bulk)
+TF-IDF + LogReg,0.4283,0.5054,0.4283,0.4114,0.7172,0.8114,2.2571,0.1012
+DistilBERT,0.9308,0.9363,0.9308,0.9294,0.9322,0.953,9.6825,0.1758
