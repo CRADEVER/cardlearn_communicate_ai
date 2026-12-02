@@ -31,14 +31,21 @@ import A3TutorColumn from '../workspace/A3TutorColumn';
 import BottomInputBar from '../workspace/BottomInputBar';
 
 const ROLEPLAY_STATUS_LABELS: Record<SessionState, string> = {
-  IDLE: 'Ready',
-  LISTENING: 'Listening',
-  A2_ANALYZING: 'Analyzing',
-  A1_SPEAKING: 'A1 Speaking',
-  PAUSED_BY_A3: 'Paused for A3',
-  A3_EXPLAINING: 'A3 Explaining',
-  RESUMING: 'Resuming',
+  IDLE: 'Sẵn sàng',
+  LISTENING: 'Đang nghe...',
+  A2_ANALYZING: 'Đang kiểm tra câu...',
+  A1_SPEAKING: 'Nhân vật đang nói',
+  PAUSED_BY_A3: 'Tạm dừng để hướng dẫn',
+  A3_EXPLAINING: 'Đang giải thích',
+  RESUMING: 'Đang quay lại hội thoại',
 };
+
+export interface RoleplayPronunciationSummary {
+  score: number;
+  transcript: string;
+  tips: string[];
+  words: Array<{ target: string; status: 'correct' | 'close' | 'omitted' }>;
+}
 
 interface LexiTutorHubViewProps {
   activeScenario: CurriculumScenario;
@@ -59,6 +66,7 @@ interface LexiTutorHubViewProps {
   isRecording: boolean;
   recordingSeconds: number;
   interimTranscript: string;
+  latestPronunciation?: RoleplayPronunciationSummary | null;
   mainContainerRef: RefObject<HTMLElement>;
   rightAreaRef: RefObject<HTMLDivElement>;
   onSelectScenario: (scenarioId: string) => void;
@@ -103,6 +111,7 @@ export default function LexiTutorHubView({
   isRecording,
   recordingSeconds,
   interimTranscript,
+  latestPronunciation,
   mainContainerRef,
   rightAreaRef,
   onSelectScenario,
@@ -132,40 +141,39 @@ export default function LexiTutorHubView({
   const userTurnsCount = messages.filter((m) => m.sender === 'user').length;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col gap-2">
-      {/* Compact LexiHub Scenario & Mode Toolbar */}
-      <div className="min-h-[42px] shrink-0 rounded-2xl border border-purple-500/25 bg-charcoal-900/95 px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          {/* Studio vs Topic Gallery Switcher (LexiLingo LexiHub + StorySelection) */}
-          <div className="inline-flex rounded-xl border border-charcoal-700 bg-charcoal-950 p-0.5 text-xs font-semibold">
+    <div className="flex-1 min-h-0 flex flex-col gap-2.5 p-2 sm:p-3">
+      {/* Thanh công cụ chọn ngữ cảnh - Nền trắng, nút bo tròn nổi */}
+      <div className="min-h-[48px] shrink-0 rounded-2xl border border-slate-200 bg-white px-4 py-2 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-100 p-1 text-sm font-bold">
             <button
               type="button"
               onClick={() => setHubMode('studio')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-all whitespace-nowrap ${
                 hubMode === 'studio'
-                  ? 'bg-purple-600 text-white'
-                  : 'text-charcoal-300 hover:text-white'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Box className="h-3.5 w-3.5" />
-              <span>3D Stage</span>
+              <Box className="h-4 w-4" />
+              <span>Phòng 3D</span>
             </button>
             <button
               type="button"
               onClick={() => setHubMode('topics')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-all whitespace-nowrap ${
                 hubMode === 'topics'
-                  ? 'bg-pink-600 text-white'
-                  : 'text-charcoal-300 hover:text-white'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span>Topics (6)</span>
+              <LayoutGrid className="h-4 w-4" />
+              <span>Chủ đề (6)</span>
             </button>
           </div>
 
           <label htmlFor="scenario-selector" className="sr-only">
-            Scenario
+            Chọn ngữ cảnh
           </label>
           <select
             id="scenario-selector"
@@ -174,7 +182,7 @@ export default function LexiTutorHubView({
               onSelectScenario(e.target.value);
               setHubMode('studio');
             }}
-            className="h-8 rounded-xl border border-purple-400/35 bg-charcoal-800 px-2.5 text-xs font-medium text-charcoal-50 focus:border-pink-400 focus:outline-none truncate max-w-[230px] sm:max-w-md"
+            className="h-9 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none truncate max-w-[240px] sm:max-w-md"
           >
             {CURRICULUM_FOLDERS.map((folder) => (
               <optgroup key={folder.id} label={folder.label}>
@@ -193,20 +201,20 @@ export default function LexiTutorHubView({
             <button
               type="button"
               onClick={() => onCompleteScenario(activeScenario.scenarioId)}
-              className="inline-flex h-7 items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-2.5 text-[11px] font-bold text-white hover:brightness-110 transition-all whitespace-nowrap"
+              className="inline-flex h-9 items-center gap-1.5 rounded-2xl border-b-[3px] border-emerald-800 bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-sm hover:-translate-y-0.5 hover:bg-emerald-700 active:translate-y-0 transition-all whitespace-nowrap"
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Finish (+30 XP)</span>
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Hoàn thành (+30 điểm)</span>
             </button>
           )}
           {isCompleted && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-300 whitespace-nowrap">
-              <CheckCircle2 className="h-3.5 w-3.5 text-pink-400" />
-              Completed
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
+              <CheckCircle2 className="h-4 w-4" />
+              Đã hoàn thành
             </span>
           )}
           <span
-            className="text-xs font-medium text-purple-200 whitespace-nowrap"
+            className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 whitespace-nowrap"
             aria-live="polite"
           >
             {ROLEPLAY_STATUS_LABELS[sessionState]}
@@ -214,30 +222,29 @@ export default function LexiTutorHubView({
         </div>
       </div>
 
-      {/* TOPIC GALLERY VIEW (LexiLingo StorySelectionPage) */}
+      {/* Kho chủ đề ngữ cảnh - Nền trắng */}
       {hubMode === 'topics' && (
-        <div className="flex-1 min-h-0 rounded-3xl border border-purple-500/25 bg-charcoal-50 text-charcoal-950 overflow-y-auto scrollbar-thin p-4 sm:p-6 space-y-6 shadow-xl">
+        <div className="flex-1 min-h-0 rounded-3xl border border-slate-200 bg-white text-slate-900 overflow-y-auto scrollbar-thin p-5 sm:p-7 space-y-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-charcoal-950">
-                3D Roleplay Scenario Gallery
+              <h2 className="text-xl font-extrabold text-slate-900">
+                Kho Tình huống Nhập vai 3D
               </h2>
-              <p className="text-xs text-charcoal-600">
-                Chọn bối cảnh giao tiếp thực tế hoặc IELTS Speaking để luyện phản xạ 3D cùng
-                Agent A1/A2/A3.
+              <p className="text-sm text-slate-600 mt-0.5">
+                Chọn bối cảnh giao tiếp thực tế để luyện phản xạ và phát âm cùng nhân vật 3D.
               </p>
             </div>
-            <span className="text-xs font-semibold text-purple-700 tabular-nums">
-              {completedScenarioIds.length}/6 completed
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 tabular-nums">
+              Đã xong {completedScenarioIds.length}/6 tình huống
             </span>
           </div>
 
           {CURRICULUM_FOLDERS.map((folder) => (
             <section key={folder.id} className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-purple-700">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-indigo-700">
                 {folder.label}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {folder.scenarios.map((scenario) => {
                   const active = scenario.scenarioId === activeScenario.scenarioId;
                   const done = completedScenarioIds.includes(scenario.scenarioId);
@@ -246,40 +253,36 @@ export default function LexiTutorHubView({
                       key={scenario.scenarioId}
                       className={`rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all ${
                         active
-                          ? 'border-purple-500 bg-purple-50/70 shadow-md'
-                          : 'border-charcoal-200 bg-white shadow-sm hover:border-purple-300'
+                          ? 'border-indigo-500 bg-indigo-50/50 shadow-sm'
+                          : 'border-slate-200 bg-white shadow-sm hover:border-indigo-300'
                       }`}
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-pink-600">
-                            CEFR {scenario.level}
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-indigo-700">
+                            Trình độ {scenario.level}
                           </span>
                           {done ? (
-                            <span className="inline-flex items-center gap-1 font-semibold text-purple-700">
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              Done
+                            <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Đã xong
                             </span>
                           ) : active ? (
-                            <span className="font-semibold text-purple-700">Active</span>
+                            <span className="font-bold text-indigo-700">Đang chọn</span>
                           ) : null}
                         </div>
 
-                        <h4 className="text-base font-bold text-charcoal-950">
+                        <h4 className="text-lg font-extrabold text-slate-900">
                           {scenario.title}
                         </h4>
 
-                        <p className="text-xs text-charcoal-600 inline-flex items-center gap-1.5">
-                          <UserCheck className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                        <p className="text-sm text-slate-600 inline-flex items-center gap-1.5">
+                          <UserCheck className="h-4 w-4 text-indigo-600 shrink-0" />
                           <span>{scenario.aiRole}</span>
                         </p>
 
-                        <p className="text-xs text-charcoal-700 italic">
+                        <p className="text-sm text-slate-700 italic">
                           &ldquo;{scenario.initialGreeting}&rdquo;
-                        </p>
-
-                        <p className="text-[11px] text-charcoal-500">
-                          Target words: {scenario.targetVocabulary.slice(0, 4).join(', ')}
                         </p>
                       </div>
 
@@ -289,11 +292,11 @@ export default function LexiTutorHubView({
                           onSelectScenario(scenario.scenarioId);
                           setHubMode('studio');
                         }}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 text-xs font-bold text-white hover:brightness-110 transition-all"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-indigo-600 px-4 text-sm font-bold text-white shadow-sm hover:-translate-y-0.5 hover:bg-indigo-700 active:translate-y-0 transition-all"
                       >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>Launch 3D Scene</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <Sparkles className="h-4 w-4" />
+                        <span>Mở cảnh 3D này</span>
+                        <ArrowRight className="h-4 w-4" />
                       </button>
                     </div>
                   );
@@ -360,6 +363,38 @@ export default function LexiTutorHubView({
                 onToggleMute={onToggleTts}
                 onLookupWord={onLookupWord}
               />
+
+              {/* Thẻ chấm điểm Phát âm tích hợp ngay trong Nhập vai 3D */}
+              {latestPronunciation && (
+                <div className="shrink-0 rounded-2xl border border-indigo-200 bg-white px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-800">
+                      Phát âm: {latestPronunciation.score}%
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {latestPronunciation.words.slice(0, 8).map((w, idx) => (
+                        <span
+                          key={`${w.target}-${idx}`}
+                          className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
+                            w.status === 'correct'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : w.status === 'close'
+                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                          }`}
+                        >
+                          {w.target}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  {latestPronunciation.tips[0] && (
+                    <span className="text-xs font-medium text-slate-600 truncate max-w-md">
+                      Mẹo: {latestPronunciation.tips[0]}
+                    </span>
+                  )}
+                </div>
+              )}
 
               <BottomInputBar
                 sessionState={sessionState}

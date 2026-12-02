@@ -79,40 +79,43 @@ export default function BottomInputBar({
           className="h-8 flex-1 min-w-0 rounded-xl border border-charcoal-200 bg-charcoal-50 px-2.5 text-xs text-charcoal-900 placeholder:text-charcoal-400 focus:border-purple-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 disabled:cursor-not-allowed disabled:bg-charcoal-100 disabled:text-charcoal-400 transition-colors"
         />
 
-        {/* Compact Send Button */}
+        {/* Nút gửi bo tròn nổi */}
         <button
           type="submit"
           disabled={!draft.trim() || isPausedByA3 || isBusy}
-          title="Send message"
-          aria-label="Send message"
-          className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-purple-600 px-2.5 text-[11px] font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:bg-charcoal-200 disabled:text-charcoal-400 transition-colors shrink-0 whitespace-nowrap shadow-sm"
+          title="Gửi câu trả lời"
+          aria-label="Gửi câu trả lời"
+          className="inline-flex h-10 items-center gap-1.5 rounded-2xl border-b-[3px] border-indigo-800 bg-indigo-600 px-4 text-sm font-bold text-white hover:-translate-y-0.5 hover:bg-indigo-700 active:translate-y-0 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-200 disabled:text-slate-400 transition-all shrink-0 whitespace-nowrap shadow-sm"
         >
-          <Send className="h-3.5 w-3.5" />
-          <span className="hidden xl:inline">Send</span>
+          <Send className="h-4 w-4" />
+          <span className="hidden sm:inline">Gửi</span>
         </button>
 
-        {/* Compact Microphone Button */}
+        {/* Nút Micro bo tròn nổi */}
         <button
           type="button"
           onClick={onToggleMic}
           disabled={isPausedByA3 || isBusy}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-semibold transition-colors shrink-0 whitespace-nowrap shadow-sm ${
+          className={`inline-flex h-10 items-center gap-1.5 rounded-2xl border-b-[3px] px-4 text-sm font-bold transition-all shrink-0 whitespace-nowrap shadow-sm ${
             isRecording
-              ? 'bg-pink-600 text-white hover:bg-pink-700'
-              : 'bg-charcoal-900 text-charcoal-50 hover:bg-charcoal-800'
+              ? 'border-rose-800 bg-rose-600 text-white hover:bg-rose-700'
+              : 'border-slate-300 bg-slate-800 text-white hover:-translate-y-0.5 hover:bg-slate-900 active:translate-y-0'
           } disabled:cursor-not-allowed disabled:opacity-45`}
-          title={isRecording ? 'Stop recording' : 'Start voice input'}
-          aria-label={isRecording ? 'Stop recording' : 'Start voice input'}
+          title={isRecording ? 'Dừng ghi âm' : 'Bấm để nói tiếng Anh'}
+          aria-label={isRecording ? 'Dừng ghi âm' : 'Bấm để nói tiếng Anh'}
         >
           {isRecording ? (
             <>
-              <MicOff className="h-3.5 w-3.5 animate-pulse" />
+              <MicOff className="h-4 w-4 animate-pulse" />
               <span className="font-mono tabular-nums">
                 {formatTimer(recordingSeconds)}
               </span>
             </>
           ) : (
-            <Mic className="h-3.5 w-3.5 text-pink-400" />
+            <>
+              <Mic className="h-4 w-4 text-rose-300" />
+              <span className="hidden sm:inline">Nói</span>
+            </>
           )}
         </button>
 

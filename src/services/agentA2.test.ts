@@ -281,7 +281,7 @@ describe('Agent A2 hybrid diff extraction and merging (a2Hybrid)', () => {
     assert.ok(multi1.toA3.errorTypes.includes('gerund_vs_infinitive_error'));
     assert.ok(multi1.toA3.errorTypes.includes('subject_verb_agreement_error'));
     assert.ok(multi1.toA3.errorTypes.includes('missing_or_extra_preposition'));
-    assert.match(multi1.correctedSentence, /I was very tired/);
+    assert.match(multi1.correctedSentence ?? '', /I was very tired/);
 
     const multi2 = analyzeAgentA2(
       { userTranscript: 'Last week she go to market and buyed two apple' },

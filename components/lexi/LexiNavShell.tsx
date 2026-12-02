@@ -6,8 +6,8 @@ import {
   BookOpen,
   Box,
   Flame,
+  GraduationCap,
   Home,
-  Map as MapIcon,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
@@ -37,37 +37,37 @@ const NAV_ITEMS: Array<{
 }> = [
   {
     id: 'home',
-    label: 'Home Hub',
-    shortLabel: 'Home',
-    subtitle: 'Daily Plan & Quick Actions',
+    label: 'Trang chủ',
+    shortLabel: 'Trang chủ',
+    subtitle: 'Kế hoạch hôm nay',
     icon: Home,
   },
   {
     id: 'roadmap',
-    label: 'Learning Roadmap',
-    shortLabel: 'Roadmap',
-    subtitle: 'Zigzag CEFR Unit Path',
-    icon: MapIcon,
+    label: 'Khóa học',
+    shortLabel: 'Khóa học',
+    subtitle: 'Lộ trình theo cấp độ',
+    icon: GraduationCap,
   },
   {
     id: 'tutor',
-    label: '3D Roleplay',
-    shortLabel: '3D Tutor',
-    subtitle: 'A1/A2/A3 Bilingual Stage',
+    label: 'Nhập vai 3D',
+    shortLabel: 'Nhập vai 3D',
+    subtitle: 'Hội thoại & Phát âm',
     icon: Box,
   },
   {
     id: 'practice',
-    label: 'Practice Lab',
-    shortLabel: 'Practice',
-    subtitle: 'Pronounce · SM-2 · Notebook · Games',
+    label: 'Luyện tập',
+    shortLabel: 'Luyện tập',
+    subtitle: 'Từ vựng · Ngữ pháp · Luyện đề',
     icon: BookOpen,
   },
   {
     id: 'progress',
-    label: 'My Progress',
-    shortLabel: 'Progress',
-    subtitle: 'Heatmap · Rank · CEFR Quiz',
+    label: 'Tiến độ',
+    shortLabel: 'Tiến độ',
+    subtitle: 'Thành tích & Xếp hạng',
     icon: Award,
   },
 ];
@@ -87,78 +87,77 @@ export default function LexiNavShell({
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
 
   return (
-    <div className="h-app w-full flex flex-col overflow-hidden bg-charcoal-950 text-charcoal-50">
-      {/* Strict 3-Zone Top Header Bar */}
-      <header className="h-14 shrink-0 border-b border-purple-500/20 bg-charcoal-900/95 px-3 sm:px-5 flex items-center justify-between gap-3">
-        {/* Zone 1: Brand Wordmark */}
+    <div className="h-app w-full flex flex-col overflow-hidden bg-slate-50 text-slate-900">
+      {/* Thanh tiêu đề trên cùng - Nền trắng sạch, chữ rõ */}
+      <header className="h-16 shrink-0 border-b border-slate-200 bg-white px-4 sm:px-6 flex items-center justify-between gap-4 shadow-sm">
+        {/* Thương hiệu */}
         <button
           type="button"
           onClick={() => onSelectTab('home')}
-          className="flex items-center gap-2.5 text-left shrink-0 rounded-xl py-1 pr-2 hover:opacity-90 transition-opacity"
+          className="flex items-center gap-3 text-left shrink-0 rounded-2xl py-1.5 pr-2 hover:opacity-90 active:scale-[0.98] transition-all"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 text-white shadow-sm">
-            <Sparkles className="h-4 w-4" />
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md">
+            <Sparkles className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <span className="block text-sm font-bold tracking-tight text-white">
+            <span className="block text-base font-extrabold tracking-tight text-slate-900">
               CradLearn AI
             </span>
-            <span className="hidden sm:block text-[11px] text-charcoal-400">
-              English Immersion Studio
+            <span className="hidden sm:block text-xs font-medium text-slate-500">
+              Học tiếng Anh giao tiếp thông minh
             </span>
           </div>
         </button>
 
-        {/* Zone 2: Active Workspace Context */}
-        <div className="hidden md:flex items-center gap-2 min-w-0 text-xs text-charcoal-300">
-          <span className="font-semibold text-white whitespace-nowrap">
+        {/* Ngữ cảnh trang hiện tại */}
+        <div className="hidden md:flex items-center gap-2 min-w-0 text-sm text-slate-500">
+          <span className="font-bold text-slate-900 whitespace-nowrap">
             {activeNav.label}
           </span>
-          <span aria-hidden="true" className="text-charcoal-500">
-            ·
+          <span aria-hidden="true" className="text-slate-300">
+            •
           </span>
-          <span className="truncate text-charcoal-400">
+          <span className="truncate font-medium text-slate-600">
             {activeTab === 'tutor' ? activeScenarioTitle : activeNav.subtitle}
           </span>
         </div>
 
-        {/* Zone 3: Unboxed Inline Telemetry + Reset */}
+        {/* Chỉ số học tập & Nút làm mới */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-xs font-semibold tabular-nums whitespace-nowrap">
-            <span className="text-purple-300">CEFR {cefrLevel}</span>
-            <span aria-hidden="true" className="text-charcoal-600">
+          <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-bold tabular-nums whitespace-nowrap">
+            <span className="text-indigo-700">Trình độ {cefrLevel}</span>
+            <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
-            <span className="text-pink-300">{xp} XP</span>
-            <span aria-hidden="true" className="text-charcoal-600">
+            <span className="text-purple-700">{xp} điểm</span>
+            <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
-            <span className="inline-flex items-center gap-1 text-amber-300">
-              <Flame className="h-3.5 w-3.5" />
-              {streakDays}d
+            <span className="inline-flex items-center gap-1 text-amber-600">
+              <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
+              {streakDays} ngày
             </span>
           </div>
 
           <button
             type="button"
             onClick={onResetSession}
-            title="Reset active 3D roleplay conversation"
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-charcoal-700 bg-charcoal-800 px-2.5 text-xs font-medium text-charcoal-200 hover:border-purple-400 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            title="Làm mới buổi hội thoại hiện tại"
+            className="inline-flex h-10 items-center gap-2 rounded-2xl border border-slate-200 border-b-[3px] bg-white px-4 text-sm font-bold text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 active:translate-y-0 transition-all whitespace-nowrap shrink-0"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Reset</span>
+            <RotateCcw className="h-4 w-4" />
+            <span className="hidden sm:inline">Làm mới</span>
           </button>
         </div>
       </header>
 
-      {/* Main Body: Desktop Left Navigation Rail (LexiLingo MainScreen) + Content Stage */}
+      {/* Thân trang: Thanh điều hướng bên trái (Desktop) + Nội dung chính */}
       <div className="flex-1 min-h-0 flex overflow-hidden">
-        {/* Desktop NavigationRail (w-20 on md/lg, w-56 on xl+) */}
         <aside
-          aria-label="Primary workspace navigation"
-          className="hidden md:flex flex-col justify-between shrink-0 w-20 xl:w-56 border-r border-purple-500/20 bg-charcoal-900/90 p-2.5 gap-2"
+          aria-label="Điều hướng chính"
+          className="hidden md:flex flex-col justify-between shrink-0 w-24 xl:w-64 border-r border-slate-200 bg-white p-3 gap-2"
         >
-          <nav className="space-y-1.5">
+          <nav className="flex flex-col gap-2">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -171,58 +170,69 @@ export default function LexiNavShell({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  title={item.label}
                   aria-current={active ? 'page' : undefined}
-                  className={`w-full flex items-center justify-center xl:justify-start gap-3 rounded-2xl px-3 py-2.5 text-left transition-all ${
+                  className={`group relative flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all ${
                     active
-                      ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md'
-                      : 'text-charcoal-300 hover:bg-charcoal-800/80 hover:text-white'
+                      ? 'bg-indigo-600 text-white shadow-md border-b-[3px] border-indigo-800'
+                      : 'text-slate-700 hover:bg-slate-100 hover:-translate-y-0.5 active:translate-y-0'
                   }`}
                 >
-                  <Icon className="h-4.5 w-4.5 shrink-0" />
-                  <div className="hidden xl:flex flex-1 min-w-0 items-center justify-between gap-2">
-                    <span className="text-xs font-semibold whitespace-nowrap truncate">
+                  <span
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl shrink-0 transition-colors ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-100 text-slate-600 group-hover:bg-white group-hover:text-indigo-600'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="hidden xl:block min-w-0 flex-1">
+                    <span className="block text-sm font-bold leading-tight truncate">
                       {item.label}
                     </span>
-                    {badgeCount > 0 && (
-                      <span
-                        className={`text-[11px] font-bold tabular-nums shrink-0 ${
-                          active ? 'text-white/90' : 'text-pink-300'
-                        }`}
-                      >
-                        {badgeCount}
-                      </span>
-                    )}
+                    <span
+                      className={`block text-xs truncate mt-0.5 ${
+                        active ? 'text-indigo-100' : 'text-slate-500'
+                      }`}
+                    >
+                      {item.subtitle}
+                    </span>
                   </div>
+                  {badgeCount > 0 && (
+                    <span
+                      className={`hidden xl:inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+                        active
+                          ? 'bg-white text-indigo-700'
+                          : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {badgeCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Compact bottom rail summary */}
-          <div className="hidden xl:block rounded-2xl border border-purple-500/20 bg-charcoal-950/70 p-3 space-y-1.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
-              Active Pipeline
-            </p>
-            <p className="text-xs text-charcoal-200 leading-snug">
-              Agent A1 (3D) · A2 Hybrid · A3 Coach
-            </p>
-            <p className="text-[11px] text-charcoal-400 tabular-nums">
-              {dueCardsCount} SM-2 due · {unreviewedMistakesCount} notes
+          {/* Gợi ý nhanh gọn ở chân thanh điều hướng */}
+          <div className="hidden xl:block rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3.5 text-xs text-slate-700 space-y-1">
+            <p className="font-bold text-indigo-900">Mẹo học hiệu quả</p>
+            <p className="leading-relaxed text-slate-600">
+              Luyện nói 5 phút mỗi ngày ở mục <strong>Nhập vai 3D</strong> và ôn từ vựng theo ngữ cảnh.
             </p>
           </div>
         </aside>
 
-        {/* Active Workspace Canvas */}
-        <div className="flex-1 min-w-0 min-h-0 flex flex-col p-2 sm:p-3 pb-20 md:pb-3 overflow-hidden">
+        {/* Nội dung chính */}
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-slate-50">
           {children}
         </div>
       </div>
 
-      {/* Mobile Floating Bottom Navigation Bar (LexiLingo mobile bottom nav) */}
+      {/* Thanh điều hướng dưới cùng trên Mobile */}
       <nav
-        aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-2 left-2 right-2 z-40 rounded-2xl border border-purple-500/35 bg-charcoal-900/95 backdrop-blur-md px-1.5 py-1.5 shadow-2xl flex items-center justify-around gap-1"
+        aria-label="Điều hướng di động"
+        className="md:hidden shrink-0 border-t border-slate-200 bg-white px-2 py-1.5 flex items-center justify-around gap-1 pb-safe shadow-sm"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -232,14 +242,15 @@ export default function LexiNavShell({
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[10px] font-semibold transition-colors whitespace-nowrap ${
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 px-1 text-xs font-bold transition-all ${
                 active
-                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
-                  : 'text-charcoal-300 hover:text-white'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              <Icon className="h-4 w-4" />
-              <span>{item.shortLabel}</span>
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate max-w-full">{item.shortLabel}</span>
             </button>
           );
         })}

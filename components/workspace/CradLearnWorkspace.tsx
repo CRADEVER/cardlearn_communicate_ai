@@ -22,10 +22,12 @@ import {
 } from '@/src/services/agentA2';
 import {
   addMistakesFromTurn,
+  assessPronunciation,
   createInitialProgressState,
   deleteCustomPracticeSentence,
   deleteMistakeEntry,
   getDueSm2Cards,
+  getPhonemeArticulatoryTips,
   loadProgressFromStorage,
   markScenarioCompleted,
   recordActivityAndXp,
@@ -69,7 +71,9 @@ import type { WritingAndGamesSubTab } from '../studio/WritingAndGamesView';
 import LexiNavShell, { type LexiMainTab } from '../lexi/LexiNavShell';
 import HomeDashboardView from '../lexi/HomeDashboardView';
 import LearningRoadmapView from '../lexi/LearningRoadmapView';
-import LexiTutorHubView from '../lexi/LexiTutorHubView';
+import LexiTutorHubView, {
+  type RoleplayPronunciationSummary,
+} from '../lexi/LexiTutorHubView';
 import PracticeLabHubView, {
   type PracticeSubTab,
 } from '../lexi/PracticeLabHubView';
@@ -109,6 +113,8 @@ export default function CradLearnWorkspace() {
   const [errorStats, setErrorStats] =
     useState<VietnameseErrorStat[]>(INITIAL_STATS);
   const [isA3Collapsed, setIsA3Collapsed] = useState(false);
+  const [latestPronunciation, setLatestPronunciation] =
+    useState<RoleplayPronunciationSummary | null>(null);
 
   const [progress, setProgress] = useState<LearningProgressState>(() =>
     createInitialProgressState()
@@ -323,6 +329,25 @@ export default function CradLearnWorkspace() {
                 m.id === userMsgId ? { ...m, a2Analysis: workspaceA2 } : m
               )
             );
+            if (mode === 'Voice') {
+              const targetSentence = workspaceA2.correctedSentence || text;
+              const normalizedAlts = alternatives.map((a) =>
+                typeof a === 'string' ? { transcript: a } : a
+              );
+              const assessed = assessPronunciation(targetSentence, text, normalizedAlts);
+              const tips = getPhonemeArticulatoryTips(targetSentence).map(
+                (t) => `${t.symbol}: ${t.mouthTipVi}`
+              );
+              setLatestPronunciation({
+                score: assessed.overallScore,
+                transcript: text,
+                tips,
+                words: assessed.words.map((w) => ({
+                  target: w.expected,
+                  status: w.status,
+                })),
+              });
+            }
             if (a2Result.errorsInline.length > 0) {
               const updatedStats = errorStatsRef.current.map((s) => ({ ...s }));
               for (const err of a2Result.errorsInline) {
@@ -835,6 +860,7 @@ export default function CradLearnWorkspace() {
             isRecording={isRecording}
             recordingSeconds={recordingSeconds}
             interimTranscript={interimTranscript}
+            latestPronunciation={latestPronunciation}
             mainContainerRef={mainContainerRef}
             rightAreaRef={rightAreaRef}
             onSelectScenario={handleSelectScenario}
