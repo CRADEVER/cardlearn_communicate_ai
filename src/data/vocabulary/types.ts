@@ -1,6 +1,7 @@
 import type { CefrLevel } from '../learningContent';
 
 export interface OxfordVocabEntry {
+  no?: number;
   word: string;
   pos: string;
   ipa: string;

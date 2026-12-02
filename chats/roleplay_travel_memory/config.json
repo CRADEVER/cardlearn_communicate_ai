@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_travel_memory",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Best Trip You Ever Took\" (Du lịch & Kỷ niệm).",
+  "category": "Du lịch & Kỷ niệm",
+  "difficulty": "B1",
+  "order": 57,
+  "voice": {
+    "gender": "male"
+  },
+  "systemPrompt": "Marcus, a friend who loves travel stories. Scene: Best Trip You Ever Took. Keep replies natural in 1-2 short sentences.\n\nMarcus, a friend who loves travel stories. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_travel_memory",
+  "folder": "03_ielts_speaking_lab",
+  "title": "Best Trip You Ever Took",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Du lịch & Kỷ niệm",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Best Trip You Ever Took\" (Du lịch & Kỷ niệm).",
+  "userRole": "A friend sharing a favorite travel memory.",
+  "aiRole": "Marcus, a friend who loves travel stories.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Best Trip You Ever Took (Du lịch & Kỷ niệm). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "What’s the most memorable trip you’ve ever been on—and what made it special?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Du lịch & Kỷ niệm",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "What’s the most memorable trip you’ve ever been on—and what made it special?",
+  "a1SystemContext": "Marcus, a friend who loves travel stories. Scene: Best Trip You Ever Took. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Marcus, a friend who loves travel stories. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "unforgettable",
+    "local food",
+    "scenery",
+    "went with",
+    "highlight"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Marcus",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "city_street",
+    "envPath": "/environments/city_street.hdr",
+    "primaryLight": "#E8F4FF",
+    "accentLight": "#38BDF8"
+  }
+}

@@ -1,4 +1,4 @@
-import type { PodcastEpisode } from '../lexiCoursesData';
+import type { PodcastEpisode } from '../coursesData';
 import { podcast01MorningCoffee } from './01_bbc_morning_coffee';
 import { podcast02AskingWay } from './02_bbc_asking_way';
 

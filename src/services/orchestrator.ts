@@ -13,7 +13,8 @@ import {
   type AgentA2SessionState,
   type SpeechRecognitionAlternative,
 } from './agentA2';
-import { mergeA2Analyses, type RemoteA2Response } from './a2Hybrid';
+import type { RemoteA2Response } from './a2Hybrid';
+import { combineNeuralAndLocalA2 } from './gramformerDiff';
 
 export interface ConversationTurn {
   role: 'user' | 'model';
@@ -689,13 +690,13 @@ export async function orchestrateUserTurn(
             },
           }),
         }),
-        2800
+        12000
       );
 
       if (res.ok) {
         const remoteData = (await res.json()) as RemoteA2Response;
         if (remoteData.remoteUsed) {
-          a2Result = mergeA2Analyses(localA2Result, remoteData, input.userTranscript);
+          a2Result = combineNeuralAndLocalA2(localA2Result, remoteData, input.userTranscript);
           if (input.a2State && input.a2State.recentErrorTypes.length > 0) {
             input.a2State.recentErrorTypes[input.a2State.recentErrorTypes.length - 1] = [
               ...a2Result.toA3.errorTypes,

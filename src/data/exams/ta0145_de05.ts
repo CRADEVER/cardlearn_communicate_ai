@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 
 const PASSAGE_COFFEE_BEANS = `Work for COFFEE BEANS
 Join Britain’s number one café at COFFEE BEANS where every café has (10) _____ same aims: to create family–like teams and to give an excellent customer service.

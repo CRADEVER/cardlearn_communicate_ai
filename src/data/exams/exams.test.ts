@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_EXAMS, getExamById } from './index';
-import { LEXI_COURSES } from '../lexiCoursesData';
+import { COURSES_CATALOG } from '../coursesData';
 import {
   gradeExamSubmission,
   groupExamQuestionsIntoBlocks,
@@ -78,6 +78,6 @@ test('gradeExamSubmission computes correct scoreOutOf10, accuracyPct, and XP', (
 });
 
 test('Grammar courses exist cleanly for pure grammar tab', () => {
-  const grammarCourses = LEXI_COURSES.filter((c) => c.category === 'Ngữ pháp');
+  const grammarCourses = COURSES_CATALOG.filter((c) => c.category === 'Ngữ pháp');
   assert.ok(grammarCourses.length >= 5);
 });

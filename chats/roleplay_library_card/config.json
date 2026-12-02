@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_library_card",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Getting a Library Card\" (Học đường).",
+  "category": "Học đường",
+  "difficulty": "A1",
+  "order": 41,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Hannah, a friendly librarian. Scene: Getting a Library Card. Keep replies natural in 1-2 short sentences.\n\nHannah, a friendly librarian. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_library_card",
+  "folder": "02_high_school_life",
+  "title": "Getting a Library Card",
+  "level": "A1",
+  "durationMinutes": 10,
+  "topicGroup": "Học đường",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Getting a Library Card\" (Học đường).",
+  "userRole": "A student signing up to borrow books.",
+  "aiRole": "Hannah, a friendly librarian.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Getting a Library Card (Học đường). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "Welcome to the city library! Would you like to sign up for a library card?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Học đường",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "Welcome to the city library! Would you like to sign up for a library card?",
+  "a1SystemContext": "Hannah, a friendly librarian. Scene: Getting a Library Card. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Hannah, a friendly librarian. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "borrow",
+    "due date",
+    "renew",
+    "quiet zone",
+    "student ID"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Hannah",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "modern_classroom",
+    "envPath": "/environments/modern_classroom.hdr",
+    "primaryLight": "#F8FAFC",
+    "accentLight": "#3B82F6"
+  }
+}

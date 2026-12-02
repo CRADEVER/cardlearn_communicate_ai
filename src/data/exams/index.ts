@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 import { exam01CafeDaily } from './01_cafe_daily';
 import { exam02SchoolB1 } from './02_school_b1';
 import { examTa0145De01 } from './ta0145_de01';

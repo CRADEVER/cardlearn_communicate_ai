@@ -1,4 +1,4 @@
-import type { CourseLesson } from '../lexiCoursesData';
+import type { CourseLesson } from '../coursesData';
 import { grammarLesson01 } from './01_foundations';
 import { grammarLesson02 } from './02_past_tense';
 import { grammarLesson03 } from './03_articles_prepositions';

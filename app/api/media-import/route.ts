@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
     // Nhập bài viết / podcast transcript từ trang web bất kỳ
     const res = await fetch(rawUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; ATEA-Reader/1.0)',
+        'User-Agent': 'Mozilla/5.0 (compatible; CradLearn-Reader/1.0)',
       },
       signal: AbortSignal.timeout(8000),
     });

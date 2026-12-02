@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_learning_languages",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Tips for Learning a Language\" (Học tập & Kỹ năng).",
+  "category": "Học tập & Kỹ năng",
+  "difficulty": "B1",
+  "order": 64,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Mia, a language buddy. Scene: Tips for Learning a Language. Keep replies natural in 1-2 short sentences.\n\nMia, a language buddy. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_learning_languages",
+  "folder": "03_ielts_speaking_lab",
+  "title": "Tips for Learning a Language",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Học tập & Kỹ năng",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Tips for Learning a Language\" (Học tập & Kỹ năng).",
+  "userRole": "A learner sharing what helps you practice speaking.",
+  "aiRole": "Mia, a language buddy.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Tips for Learning a Language (Học tập & Kỹ năng). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "What’s been the most helpful way for you to practice English speaking so far?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Học tập & Kỹ năng",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "What’s been the most helpful way for you to practice English speaking so far?",
+  "a1SystemContext": "Mia, a language buddy. Scene: Tips for Learning a Language. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Mia, a language buddy. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "practice daily",
+    "afraid of mistakes",
+    "confidence",
+    "listen to podcasts",
+    "fluency"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Mia",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "modern_classroom",
+    "envPath": "/environments/modern_classroom.hdr",
+    "primaryLight": "#F8FAFC",
+    "accentLight": "#3B82F6"
+  }
+}

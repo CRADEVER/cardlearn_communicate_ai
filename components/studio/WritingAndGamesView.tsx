@@ -209,7 +209,7 @@ export default function WritingAndGamesView({
     }
   };
 
-  // --- Word Scramble State (LexiLingo GamesHub) ---
+  // --- Word Scramble State ---
   const [scrambleIdx, setScrambleIdx] = useState(0);
   const [scramblePickedIndices, setScramblePickedIndices] = useState<number[]>([]);
   const [scrambleFeedback, setScrambleFeedback] = useState<'correct' | 'wrong' | null>(
@@ -229,7 +229,7 @@ export default function WritingAndGamesView({
     .map((idx) => scrambledLetters[idx]?.ch ?? '')
     .join('');
 
-  // --- Fill-in-the-Blank State (LexiLingo GamesHub + VN L1 Traps) ---
+  // --- Fill-in-the-Blank State (VN L1 Traps) ---
   const [fillIdx, setFillIdx] = useState(0);
   const [pickedFillOption, setPickedFillOption] = useState<string | null>(null);
   const [fillSolvedIds, setFillSolvedIds] = useState<Set<string>>(new Set());
@@ -357,7 +357,7 @@ export default function WritingAndGamesView({
         </div>
 
         <span className="text-xs text-charcoal-500">
-          EngAce Writing · LexiLingo Games Hub
+          CradLearn AI · Luyện viết &amp; Trò chơi
         </span>
       </div>
 

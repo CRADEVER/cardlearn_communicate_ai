@@ -68,16 +68,16 @@ import type {
 import type { WordAnchorRect } from './ChatStreamColumn';
 import WordLookupPopover from '../studio/WordLookupPopover';
 import type { WritingAndGamesSubTab } from '../studio/WritingAndGamesView';
-import LexiNavShell, { type LexiMainTab } from '../lexi/LexiNavShell';
-import HomeDashboardView from '../lexi/HomeDashboardView';
-import LearningRoadmapView from '../lexi/LearningRoadmapView';
-import LexiTutorHubView, {
+import AppNavShell, { type MainTab } from '../sections/AppNavShell';
+import HomeDashboardView from '../sections/HomeDashboardView';
+import LearningRoadmapView from '../sections/LearningRoadmapView';
+import RoleplayTutorView, {
   type RoleplayPronunciationSummary,
-} from '../lexi/LexiTutorHubView';
+} from '../sections/RoleplayTutorView';
 import PracticeLabHubView, {
   type PracticeSubTab,
-} from '../lexi/PracticeLabHubView';
-import ProgressProfileView from '../lexi/ProgressProfileView';
+} from '../sections/PracticeLabHubView';
+import ProgressProfileView from '../sections/ProgressProfileView';
 
 const INITIAL_STATS: VietnameseErrorStat[] = [];
 const DEFAULT_STAGE_WIDTH_PCT = 32;
@@ -99,7 +99,7 @@ function createInitialMessages(scenario: CurriculumScenario): ChatMessage[] {
 }
 
 export default function CradLearnWorkspace() {
-  const [activeTab, setActiveTab] = useState<LexiMainTab>('home');
+  const [activeTab, setActiveTab] = useState<MainTab>('home');
   const [practiceSubTab, setPracticeSubTab] = useState<PracticeSubTab>('overview');
   const [gamesSubTab, setGamesSubTab] = useState<WritingAndGamesSubTab>('writing');
   const [activeScenario, setActiveScenario] = useState<CurriculumScenario>(
@@ -158,10 +158,13 @@ export default function CradLearnWorkspace() {
   const errorStatsRef = useRef<VietnameseErrorStat[]>(errorStats);
   errorStatsRef.current = errorStats;
 
-  // Hydrate progress state safely from localStorage on client mount
+  // Hydrate progress state safely from localStorage on client mount & pre-warm A2 GEC engine
   useEffect(() => {
     setProgress(loadProgressFromStorage());
     setHasLoadedStorage(true);
+    if (typeof fetch === 'function') {
+      void fetch('/api/agent-a2').catch(() => {});
+    }
   }, []);
 
   useEffect(() => {
@@ -784,7 +787,7 @@ export default function CradLearnWorkspace() {
 
   return (
     <div className={draggingHandle ? 'select-none' : ''}>
-      <LexiNavShell
+      <AppNavShell
         activeTab={activeTab}
         onSelectTab={(tab) => {
           setLookupPopover(null);
@@ -798,7 +801,7 @@ export default function CradLearnWorkspace() {
         activeScenarioTitle={activeScenario.title}
         onResetSession={handleResetSession}
       >
-        {/* 1. LEXILINGO HOME DASHBOARD */}
+        {/* 1. KHÁM PHÁ */}
         {activeTab === 'home' && (
           <HomeDashboardView
             progress={progress}
@@ -855,9 +858,9 @@ export default function CradLearnWorkspace() {
           />
         )}
 
-        {/* 3. LEXI HUB + 3D ROLEPLAY STUDIO */}
+        {/* 3. NHẬP VAI 3D */}
         {activeTab === 'tutor' && (
-          <LexiTutorHubView
+          <RoleplayTutorView
             activeScenario={activeScenario}
             completedScenarioIds={progress.completedScenarioIds}
             sessionState={sessionState}
@@ -881,6 +884,7 @@ export default function CradLearnWorkspace() {
             rightAreaRef={rightAreaRef}
             onSelectScenario={handleSelectScenario}
             onCompleteScenario={handleCompleteScenario}
+            onResetSession={handleResetSession}
             onExplainError={handleExplainError}
             onReplayMessage={handleReplayMessage}
             onToggleTts={handleToggleTts}
@@ -970,7 +974,7 @@ export default function CradLearnWorkspace() {
             }}
           />
         )}
-      </LexiNavShell>
+      </AppNavShell>
 
       {/* FLOATING WORD LOOKUP POPOVER (Available in Roleplay, Home Word of Day & Guided Reading) */}
       {lookupPopover && (

@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 
 const PASSAGE_IPITEX = `Explore Innovation at IPITEx 2024!
 Are you over 18? Join the Global Celebration of Ingenuity on Thailand Inventors' Day.

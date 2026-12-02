@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 
 export const exam01CafeDaily: ExamPracticeSet = {
   id: 'exam-a1-a2-daily',

@@ -1,4 +1,4 @@
-import type { PodcastEpisode } from '../lexiCoursesData';
+import type { PodcastEpisode } from '../coursesData';
 
 export const podcast01MorningCoffee: PodcastEpisode = {
   id: 'pod-bbc-morning-coffee',

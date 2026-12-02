@@ -1,4 +1,4 @@
-import type { BookChapter } from '../lexiCoursesData';
+import type { BookChapter } from '../coursesData';
 
 export const book02EverydayStories: BookChapter = {
   id: 'book-everyday-rainy-cafe',

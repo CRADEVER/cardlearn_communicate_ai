@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 
 const PASSAGE_PERKS = `List out your top perks and benefits
 What’s in it for the candidate? Most jobseekers (83%) agree that (10) _____ company’s benefits and perks have a significant impact (11) _____ their decision of whether or not to accept a job offer there. Encourage more people to apply by sharing the attractive rewards and benefits you offer your employees, such as:

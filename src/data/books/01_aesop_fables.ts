@@ -1,4 +1,4 @@
-import type { BookChapter } from '../lexiCoursesData';
+import type { BookChapter } from '../coursesData';
 
 export const book01AesopFables: BookChapter = {
   id: 'book-aesop-tortoise-hare',

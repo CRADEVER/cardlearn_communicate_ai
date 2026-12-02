@@ -32,15 +32,15 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'ATEA — All Things English with AI',
-    template: '%s | ATEA',
+    default: 'CradLearn AI',
+    template: '%s | CradLearn AI',
   },
   description:
-    'All Things English with AI (ATEA) — Nền tảng học tiếng Anh giao tiếp 3D, ngữ pháp, từ vựng và phát âm thông minh.',
+    'CradLearn AI — Nền tảng học tiếng Anh giao tiếp 3D, ngữ pháp, từ vựng và phát âm thông minh.',
   openGraph: {
-    title: 'ATEA — All Things English with AI',
+    title: 'CradLearn AI',
     description:
-      'All Things English with AI (ATEA) — Học tiếng Anh giao tiếp 3D, ngữ pháp và phát âm chuẩn.',
+      'CradLearn AI — Học tiếng Anh giao tiếp 3D, ngữ pháp, từ vựng Oxford 3000 và phát âm chuẩn.',
     type: 'website',
     locale: 'vi_VN',
   },

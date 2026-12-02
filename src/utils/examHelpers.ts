@@ -1,4 +1,4 @@
-import type { ExamPracticeSet, ExamQuestion } from '@/src/data/lexiCoursesData';
+import type { ExamPracticeSet, ExamQuestion } from '@/src/data/coursesData';
 
 export interface FormattedTextSegment {
   text: string;

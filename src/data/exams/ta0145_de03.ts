@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 
 const PASSAGE_TUTOR = `WANT TO BE A TUTOR?
 Do you enjoy teaching? We're looking for tutors to join our team! If you like helping others learn, we want to hear from you!

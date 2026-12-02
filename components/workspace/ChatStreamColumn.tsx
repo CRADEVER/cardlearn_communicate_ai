@@ -34,10 +34,6 @@ interface ChatStreamColumnProps {
   ) => void;
 }
 
-function formatCategoryName(cat: string): string {
-  return cat.replace(/_/g, ' ');
-}
-
 function ClickableSentenceWords({
   text,
   onWordClick,
@@ -61,8 +57,8 @@ function ClickableSentenceWords({
               const r = e.currentTarget.getBoundingClientRect();
               onWordClick(part, { top: r.top, left: r.left, bottom: r.bottom });
             }}
-            title="Click to view IPA, Vietnamese meaning & save to SM-2 deck"
-            className="inline rounded px-0.5 -mx-0.5 text-left hover:bg-purple-100 hover:text-purple-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-purple-500"
+            title="Tra từ & lưu vào bộ nhớ"
+            className="inline rounded px-0.5 -mx-0.5 text-left hover:bg-indigo-100 hover:text-indigo-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500"
           >
             {part}
           </button>
@@ -86,57 +82,53 @@ function InlineA2CorrectionCard({
 
   if (!analysis.hasErrors) {
     return (
-      <div className="mt-1.5 flex items-center justify-end gap-1.5 text-[11px] font-medium text-purple-700">
+      <div className="mt-1 flex items-center justify-end gap-1 text-[11px] font-bold text-emerald-700">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-        <span>A2 Check · Natural phrasing</span>
+        <span>Đạt</span>
       </div>
     );
   }
 
-  const categorySummary = Array.from(
-    new Set(analysis.errorTags.map((t) => formatCategoryName(t.category)))
-  ).join(' · ');
-
   return (
-    <div className="mt-2 ml-auto max-w-[92%] rounded-2xl border border-pink-300 bg-white text-left shadow-sm overflow-hidden">
-      <div className="bg-pink-50 px-3 py-2 flex items-center justify-between gap-3">
+    <div className="mt-1.5 ml-auto max-w-[92%] rounded-2xl border border-rose-200 bg-white text-left shadow-sm overflow-hidden">
+      <div className="bg-rose-50 px-3 py-1.5 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="flex items-center gap-1.5 text-left min-w-0 text-[11px] font-semibold text-pink-900 hover:text-pink-700 transition-colors"
+          className="flex items-center gap-1 text-left min-w-0 text-[11px] font-bold text-rose-800 hover:text-rose-600 transition-colors"
         >
           <span className="truncate">
-            {analysis.shouldPause ? 'A2 Strict Review' : 'A2 Style Note'} · {categorySummary}
+            Cần sửa ({analysis.errorTags.length})
           </span>
           {expanded ? (
-            <ChevronUp className="h-3.5 w-3.5 text-pink-700 shrink-0" />
+            <ChevronUp className="h-3.5 w-3.5 text-rose-700 shrink-0" />
           ) : (
-            <ChevronDown className="h-3.5 w-3.5 text-pink-700 shrink-0" />
+            <ChevronDown className="h-3.5 w-3.5 text-rose-700 shrink-0" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => onExplainError(message)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-pink-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-pink-700 transition-colors shrink-0 whitespace-nowrap"
+          className="inline-flex items-center gap-1 rounded-xl border-b-2 border-indigo-800 bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 transition-colors shrink-0 whitespace-nowrap"
         >
           <HelpCircle className="h-3 w-3" />
-          <span>Ask A3</span>
+          <span>Giải thích</span>
         </button>
       </div>
 
       {expanded && (
-        <div className="border-t border-pink-200/80 px-3 py-2.5 space-y-2 bg-white">
+        <div className="border-t border-rose-100 px-3 py-2 space-y-1.5 bg-white">
           {analysis.errorTags.map((tag, idx) => (
             <div
               key={`${tag.original}-${idx}`}
               className="flex flex-wrap items-center gap-1.5 text-xs leading-snug"
             >
-              <span className="rounded-lg bg-pink-100 px-2 py-0.5 font-medium text-pink-800 line-through">
+              <span className="rounded-lg bg-rose-100 px-2 py-0.5 font-medium text-rose-800 line-through">
                 {tag.original}
               </span>
-              <ArrowRight className="h-3.5 w-3.5 text-charcoal-400 shrink-0" />
-              <span className="rounded-lg bg-purple-100 px-2 py-0.5 font-semibold text-purple-900">
+              <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <span className="rounded-lg bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900">
                 {tag.suggestion}
               </span>
             </div>
@@ -167,30 +159,13 @@ export default function ChatStreamColumn({
 
   return (
     <section
-      aria-label="Conversation Stream"
-      className="flex-1 min-w-0 min-h-0 flex flex-col rounded-3xl border border-purple-300/40 bg-charcoal-50 shadow-xl overflow-hidden"
+      aria-label="Khung hội thoại"
+      className="flex-1 min-w-0 min-h-0 flex flex-col rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden"
     >
-      {/* Column Subheader */}
-      <div className="h-11 shrink-0 border-b border-charcoal-200 bg-white px-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-semibold tracking-wide text-charcoal-900 truncate">
-            Conversation Stream
-          </span>
-          {onLookupWord && (
-            <span className="hidden xl:inline text-[11px] text-charcoal-500 truncate">
-              · Click any AI word for IPA &amp; SM-2
-            </span>
-          )}
-        </div>
-        <span className="text-xs font-medium text-purple-700 tabular-nums shrink-0">
-          {messages.length} {messages.length === 1 ? 'turn' : 'turns'}
-        </span>
-      </div>
-
-      {/* Scrollable Chat Feed */}
+      {/* Danh sách tin nhắn sạch sẽ, bỏ thanh tiêu đề tĩnh để tiết kiệm không gian */}
       <div
         ref={feedRef}
-        className="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-4 space-y-4"
+        className="flex-1 min-h-0 overflow-y-auto scrollbar-thin touch-pan-y p-3 sm:p-4 space-y-3"
       >
         {messages.map((msg) => {
           const isUser = msg.sender === 'user';
@@ -199,43 +174,42 @@ export default function ChatStreamColumn({
             const isPlayingThis = activeTtsMessageId === msg.id;
             return (
               <div key={msg.id} className="flex flex-col items-start">
-                <div className="mb-1 flex items-center gap-2 text-[11px] text-charcoal-500">
-                  <span className="font-semibold text-purple-800">
-                    {characterName} · A1
+                <div className="mb-1 flex items-center gap-1.5 text-[11px] text-slate-500">
+                  <span className="font-bold text-indigo-700">
+                    {characterName}
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{msg.timestamp}</span>
                   {onReplayMessage && (
                     <button
                       type="button"
                       onClick={() => onReplayMessage(msg)}
-                      title={isPlayingThis ? 'Stop A1 audio' : 'Replay A1 message'}
-                      className="inline-flex items-center gap-1 rounded-xl px-2 py-0.5 text-[11px] font-medium text-purple-700 hover:bg-purple-100 transition-colors"
+                      title={isPlayingThis ? 'Dừng đọc' : 'Nghe lại'}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 transition-colors"
                     >
                       {isPlayingThis ? (
                         <Square className="h-3 w-3 fill-current" />
                       ) : (
                         <Volume2 className="h-3 w-3" />
                       )}
-                      <span>{isPlayingThis ? 'Stop' : 'Replay'}</span>
+                      <span>{isPlayingThis ? 'Dừng' : 'Nghe'}</span>
                     </button>
                   )}
                   {onToggleMute && (
                     <button
                       type="button"
                       onClick={onToggleMute}
-                      title={ttsMuted ? 'Unmute voice output' : 'Mute voice output'}
-                      className="inline-flex items-center rounded-xl p-1 text-charcoal-400 hover:bg-purple-100 hover:text-purple-700 transition-colors"
+                      title={ttsMuted ? 'Bật tiếng' : 'Tắt tiếng'}
+                      aria-label={ttsMuted ? 'Bật tiếng' : 'Tắt tiếng'}
+                      className="inline-flex items-center rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-700 transition-colors"
                     >
                       {ttsMuted ? (
-                        <VolumeX className="h-3 w-3 text-pink-600" />
+                        <VolumeX className="h-3.5 w-3.5 text-rose-600" />
                       ) : (
-                        <Volume2 className="h-3 w-3" />
+                        <Volume2 className="h-3.5 w-3.5" />
                       )}
                     </button>
                   )}
                 </div>
-                <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-charcoal-200 bg-white px-4 py-2.5 text-[13.5px] leading-relaxed text-charcoal-900 shadow-sm">
+                <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm leading-relaxed text-slate-900">
                   <ClickableSentenceWords
                     text={msg.text}
                     onWordClick={
@@ -252,29 +226,25 @@ export default function ChatStreamColumn({
           const isPlayingUser = activeTtsMessageId === msg.id;
           return (
             <div key={msg.id} className="flex flex-col items-end">
-              <div className="mb-1 flex items-center gap-2 text-[11px] text-charcoal-500">
-                {onReplayMessage && (
+              {onReplayMessage && (
+                <div className="mb-1 flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onReplayMessage(msg)}
-                    title={isPlayingUser ? 'Stop audio' : 'Replay message'}
-                    className="inline-flex items-center gap-1 rounded-xl px-2 py-0.5 text-[11px] font-medium text-purple-700 hover:bg-purple-100 transition-colors"
+                    title={isPlayingUser ? 'Dừng đọc' : 'Nghe lại câu của bạn'}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 transition-colors"
                   >
                     {isPlayingUser ? (
                       <Square className="h-3 w-3 fill-current" />
                     ) : (
                       <Volume2 className="h-3 w-3" />
                     )}
+                    <span>{isPlayingUser ? 'Dừng' : 'Nghe'}</span>
                   </button>
-                )}
-                <span className="font-medium text-charcoal-700">
-                  {msg.inputMode ?? 'Text'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{msg.timestamp}</span>
-              </div>
+                </div>
+              )}
 
-              <div className="max-w-[90%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-purple-700 to-purple-600 px-4 py-2.5 text-[13.5px] leading-relaxed text-white shadow-sm">
+              <div className="max-w-[92%] rounded-2xl rounded-tr-sm bg-indigo-600 px-3.5 py-2 text-sm leading-relaxed text-white shadow-sm">
                 {msg.text}
               </div>
 

@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_online_shopping",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Online Shopping vs. In-Store\" (Mua sắm).",
+  "category": "Mua sắm",
+  "difficulty": "B1",
+  "order": 63,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Emma, a friend waiting for a delivery. Scene: Online Shopping vs. In-Store. Keep replies natural in 1-2 short sentences.\n\nEmma, a friend waiting for a delivery. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_online_shopping",
+  "folder": "03_ielts_speaking_lab",
+  "title": "Online Shopping vs. In-Store",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Mua sắm",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Online Shopping vs. In-Store\" (Mua sắm).",
+  "userRole": "A friend comparing buying online vs. visiting shops.",
+  "aiRole": "Emma, a friend waiting for a delivery.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Online Shopping vs. In-Store (Mua sắm). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "I just ordered shoes online again! Do you prefer shopping online or going to the store?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Mua sắm",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "I just ordered shoes online again! Do you prefer shopping online or going to the store?",
+  "a1SystemContext": "Emma, a friend waiting for a delivery. Scene: Online Shopping vs. In-Store. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Emma, a friend waiting for a delivery. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "fast delivery",
+    "reviews",
+    "try it on",
+    "return policy",
+    "convenience"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Emma",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "city_street",
+    "envPath": "/environments/city_street.hdr",
+    "primaryLight": "#E8F4FF",
+    "accentLight": "#38BDF8"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_movie_night",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Choosing a Movie Together\" (Giải trí & Sở thích).",
+  "category": "Giải trí & Sở thích",
+  "difficulty": "A2",
+  "order": 18,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Claire, a movie-loving friend. Scene: Choosing a Movie Together. Keep replies natural in 1-2 short sentences.\n\nClaire, a movie-loving friend. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_movie_night",
+  "folder": "01_daily_communication",
+  "title": "Choosing a Movie Together",
+  "level": "A2",
+  "durationMinutes": 12,
+  "topicGroup": "Giải trí & Sở thích",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Choosing a Movie Together\" (Giải trí & Sở thích).",
+  "userRole": "A friend picking a movie to watch tonight.",
+  "aiRole": "Claire, a movie-loving friend.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Choosing a Movie Together (Giải trí & Sở thích). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "So, what kind of movie are you in the mood for tonight—comedy or action?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Giải trí & Sở thích",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "So, what kind of movie are you in the mood for tonight—comedy or action?",
+  "a1SystemContext": "Claire, a movie-loving friend. Scene: Choosing a Movie Together. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Claire, a movie-loving friend. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "in the mood for",
+    "comedy",
+    "action movie",
+    "main actor",
+    "popcorn"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Claire",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cozy_cafe",
+    "envPath": "/environments/cozy_cafe.hdr",
+    "primaryLight": "#FFE4C4",
+    "accentLight": "#FF9F43"
+  }
+}

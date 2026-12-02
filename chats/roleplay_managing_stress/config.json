@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_managing_stress",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"How You Unwind After a Busy Day\" (Sức khỏe & Đời sống).",
+  "category": "Sức khỏe & Đời sống",
+  "difficulty": "B1",
+  "order": 67,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Claire, a friend winding down. Scene: How You Unwind After a Busy Day. Keep replies natural in 1-2 short sentences.\n\nClaire, a friend winding down. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_managing_stress",
+  "folder": "03_ielts_speaking_lab",
+  "title": "How You Unwind After a Busy Day",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Sức khỏe & Đời sống",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"How You Unwind After a Busy Day\" (Sức khỏe & Đời sống).",
+  "userRole": "A friend sharing ways to relax after work or school.",
+  "aiRole": "Claire, a friend winding down.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: How You Unwind After a Busy Day (Sức khỏe & Đời sống). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "This week has been non-stop! What do you usually do to recharge after a stressful day?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Sức khỏe & Đời sống",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "This week has been non-stop! What do you usually do to recharge after a stressful day?",
+  "a1SystemContext": "Claire, a friend winding down. Scene: How You Unwind After a Busy Day. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Claire, a friend winding down. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "unwind",
+    "recharge",
+    "take a walk",
+    "listen to music",
+    "clear my head"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Claire",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cozy_cafe",
+    "envPath": "/environments/cozy_cafe.hdr",
+    "primaryLight": "#FFE4C4",
+    "accentLight": "#FF9F43"
+  }
+}

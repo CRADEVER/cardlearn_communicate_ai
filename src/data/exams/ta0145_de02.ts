@@ -1,4 +1,4 @@
-import type { ExamPracticeSet } from '../lexiCoursesData';
+import type { ExamPracticeSet } from '../coursesData';
 
 const PASSAGE_WORKSHOP = `JOIN OUR CREATIVE WRITING WORKSHOP!
 Do you have a passion for storytelling? Are you between 16 and 25 years old? Join our Creative Writing Workshop to unleash your potential!

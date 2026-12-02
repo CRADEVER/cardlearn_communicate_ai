@@ -142,7 +142,7 @@ test('recordActivityAndXp tracks consecutive streaks, XP, cards, and error maste
   assert.equal(synced.errorMastery.missing_past_tense_marker.encounters, 3);
 });
 
-test('getWeeklyActivityStrip and getLearnerRank compute LexiLingo dashboard progress accurately', () => {
+test('getWeeklyActivityStrip and getLearnerRank compute dashboard progress accurately', () => {
   const tuesday = new Date('2026-12-01T12:00:00Z'); // 2026-12-01 is Tuesday
   let state = createInitialProgressState(tuesday.getTime());
   state = recordActivityAndXp(state, 35, tuesday);

@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_team_standup",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Morning Team Stand-up\" (Công việc & Sự nghiệp).",
+  "category": "Công việc & Sự nghiệp",
+  "difficulty": "B1",
+  "order": 46,
+  "voice": {
+    "gender": "male"
+  },
+  "systemPrompt": "David, a supportive project lead. Scene: Morning Team Stand-up. Keep replies natural in 1-2 short sentences.\n\nDavid, a supportive project lead. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_team_standup",
+  "folder": "02_high_school_life",
+  "title": "Morning Team Stand-up",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Công việc & Sự nghiệp",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Morning Team Stand-up\" (Công việc & Sự nghiệp).",
+  "userRole": "A team member sharing today’s tasks and blockers.",
+  "aiRole": "David, a supportive project lead.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Morning Team Stand-up (Công việc & Sự nghiệp). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "Morning everyone! What did you wrap up yesterday, and what’s your focus today?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Công việc & Sự nghiệp",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "Morning everyone! What did you wrap up yesterday, and what’s your focus today?",
+  "a1SystemContext": "David, a supportive project lead. Scene: Morning Team Stand-up. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "David, a supportive project lead. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "in progress",
+    "deadline",
+    "need help with",
+    "wrap up",
+    "update"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "David",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cyber_campus",
+    "envPath": "/environments/cyber_campus.hdr",
+    "primaryLight": "#E0E7FF",
+    "accentLight": "#8B5CF6"
+  }
+}

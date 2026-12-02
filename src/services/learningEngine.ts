@@ -564,7 +564,7 @@ export interface WeeklyDayStripItem {
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const;
 
 /**
- * Builds a Monday-through-Sunday 7-day streak strip modeled after LexiLingo's StreakGoalStrip.
+ * Builds a Monday-through-Sunday 7-day streak strip for the dashboard.
  */
 export function getWeeklyActivityStrip(
   activityByDate: Record<string, number>,

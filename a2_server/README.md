@@ -1,20 +1,20 @@
-# Agent A2 Neural Inference Server (BART/T5 GEC + Multi-Label 56-Error DistilBERT)
+# Agent A2 Neural Inference Engine (Gramformer + AI-Grammar-Analysis-Platform)
 
-## 1. Giải nén model vào thư mục `src/data/a2_model/`
-Giải nén file **`a2_mega_bundle.zip`** (tải từ `train_a2_mega_colab.ipynb`) vào `src/data/a2_model/` sao cho có đủ:
-- `gec_model/` (model Stage 1 tự sửa cấu trúc & viết lại câu)
-- `distilbert_a2.pt`, `tokenizer/`, `labels.json` (model Stage 2 đa nhãn 56 loại lỗi)
+Hệ thống A2 kết hợp mã nguồn của 2 dự án GEC mã nguồn mở tốt nhất:
+1. **`PrithivirajDamodaran/Gramformer`** (`a2_server/gramformer/`) — mô hình `prithivida/grammar_error_correcter_v1` kèm ERRANT edit alignment & tagging (`highlight()`, `get_edits()`).
+2. **`haari-10/AI-Grammar-Analysis-Platform`** (`a2_server/ai_grammar_platform.py`) — pipeline 4 module với `vennify/t5-base-grammar-correction`, tính điểm Grammar/Readability và phân tích lỗi.
 
-## 2. Chạy server Python local
+## Chạy ngay trong Next.js (Không cần Python server)
+Route `/api/agent-a2` tích hợp sẵn **`onnx-community/t5-base-grammar-correction-ONNX` (INT8)** chạy trực tiếp trong Node.js qua `@huggingface/transformers`, kết hợp bộ tách edit theo chuẩn Gramformer (`src/services/gramformerDiff.ts`).
+
+## Chạy thêm Python FastAPI Server (Tùy chọn GPU/CPU với full Gramformer + ERRANT)
 ```bash
 cd a2_server
 pip install -r requirements.txt
+python -m spacy download en_core_web_sm
 uvicorn server:app --host 127.0.0.1 --port 8001
 ```
-
-## 3. Bật kết nối trong Next.js (`.env.local`)
-Thêm dòng sau vào `.env.local` rồi khởi động lại `npm run dev`:
+Sau đó thêm vào `.env.local`:
 ```env
 AGENT_A2_SERVER_URL=http://127.0.0.1:8001
 ```
-*(Nếu không bật server Python, Next.js vẫn tự động fallback sang bộ phân tích ngữ pháp TypeScript local trong `src/services/agentA2.ts`.)*

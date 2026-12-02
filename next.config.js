@@ -8,6 +8,10 @@ module.exports = (phase) => {
     // three.js phát hành ESM: để Next biên dịch cho đúng
     transpilePackages: ['three'],
     experimental: {
+      serverComponentsExternalPackages: [
+        '@huggingface/transformers',
+        'onnxruntime-node',
+      ],
       // Hai route đọc thư mục chats/ lúc chạy: ép Vercel đóng gói nó cùng function
       outputFileTracingIncludes: {
         '/api/chat': ['./chats/**/*'],

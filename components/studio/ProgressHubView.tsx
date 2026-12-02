@@ -90,8 +90,7 @@ export default function ProgressHubView({
             Learning Analytics, CEFR Diagnostic &amp; Error Mastery
           </h2>
           <p className="text-xs text-charcoal-600">
-            Echoic activity heatmap · LexiLingo error knowledge graph · FreeLingo CEFR
-            diagnostic
+            Biểu đồ hoạt động · Bản đồ lỗi ngữ pháp · Chẩn đoán CEFR
           </p>
         </div>
         <button
@@ -309,7 +308,7 @@ export default function ProgressHubView({
             </div>
           </section>
 
-          {/* LexiLingo-style Error Pattern Knowledge Graph */}
+          {/* Error Pattern Knowledge Graph */}
           <section className="lg:col-span-6 rounded-2xl border border-charcoal-200 bg-white p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-charcoal-950">

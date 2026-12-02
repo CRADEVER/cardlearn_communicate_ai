@@ -1,4 +1,4 @@
-import type { BookChapter } from '../lexiCoursesData';
+import type { BookChapter } from '../coursesData';
 import { book01AesopFables } from './01_aesop_fables';
 import { book02EverydayStories } from './02_everyday_stories';
 

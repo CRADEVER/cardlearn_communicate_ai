@@ -6,11 +6,25 @@ import {
   type ScenarioContextInput,
   type SpeechRecognitionAlternative,
 } from '@/src/services/agentA2';
-import { mergeA2Analyses, type RemoteA2Response } from '@/src/services/a2Hybrid';
+import type { RemoteA2Response } from '@/src/services/a2Hybrid';
+import { combineNeuralAndLocalA2 } from '@/src/services/gramformerDiff';
+import {
+  getGramformerOnnxStatus,
+  runGramformerOnnx,
+  warmupGramformerOnnx,
+} from '@/src/services/gramformerOnnx';
 
 export const runtime = 'nodejs';
 
-const REMOTE_TIMEOUT_MS = 2500;
+const REMOTE_TIMEOUT_MS = 4500;
+
+export async function GET() {
+  warmupGramformerOnnx();
+  return NextResponse.json({
+    ok: true,
+    ...getGramformerOnnxStatus(),
+  });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -45,46 +59,68 @@ export async function POST(req: NextRequest) {
       { state: ephemeralState }
     );
 
-    const serverUrl = process.env.AGENT_A2_SERVER_URL?.trim();
-    if (!serverUrl || !userTranscript.trim()) {
+    if (!userTranscript.trim()) {
       return NextResponse.json({
         ...localResult,
-        engine: 'local-rules',
+        engine: 'gramformer-t5-base-onnx-int8',
         remoteUsed: false,
       });
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
+    // 1. Tùy chọn gọi Python Gramformer / AI-Grammar-Analysis-Platform server nếu cấu hình AGENT_A2_SERVER_URL
+    const serverUrl = process.env.AGENT_A2_SERVER_URL?.trim();
+    if (serverUrl) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
 
-    try {
-      const endpoint = `${serverUrl.replace(/\/$/, '')}/analyze`;
-      const upstream = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userTranscript,
-          scenarioContext:
-            typeof body?.scenarioContext === 'object' && body.scenarioContext !== null
-              ? body.scenarioContext
-              : undefined,
-        }),
-        signal: controller.signal,
-      });
-
-      if (upstream.ok) {
-        const remoteData = (await upstream.json()) as RemoteA2Response;
-        const merged = mergeA2Analyses(localResult, remoteData, userTranscript);
-        return NextResponse.json({
-          ...merged,
-          engine: remoteData.engine || 'gec+distilbert',
-          remoteUsed: true,
+      try {
+        const endpoint = `${serverUrl.replace(/\/$/, '')}/analyze`;
+        const upstream = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userTranscript,
+            scenarioContext:
+              typeof body?.scenarioContext === 'object' && body.scenarioContext !== null
+                ? body.scenarioContext
+                : undefined,
+          }),
+          signal: controller.signal,
         });
+
+        if (upstream.ok) {
+          const remoteData = (await upstream.json()) as RemoteA2Response;
+          const combined = combineNeuralAndLocalA2(localResult, remoteData, userTranscript);
+          return NextResponse.json({
+            ...combined,
+            gramformerHighlight: (remoteData as Record<string, unknown>).gramformerHighlight,
+            errantEdits: (remoteData as Record<string, unknown>).errantEdits,
+            analytics: (remoteData as Record<string, unknown>).analytics,
+            engine: remoteData.engine || 'gramformer+ai-grammar-platform',
+            remoteUsed: true,
+          });
+        }
+      } catch (err) {
+        console.warn('[Agent A2] Remote Python Gramformer server unreachable, using built-in ONNX GEC:', err);
+      } finally {
+        clearTimeout(timer);
       }
+    }
+
+    // 2. Mặc định chạy trực tiếp Gramformer + vennify/t5-base-grammar-correction ONNX (INT8) trong Node.js
+    try {
+      const onnxResult = await runGramformerOnnx(userTranscript);
+      const combined = combineNeuralAndLocalA2(localResult, onnxResult, userTranscript);
+      return NextResponse.json({
+        ...combined,
+        gramformerHighlight: onnxResult.gramformerHighlight,
+        errantEdits: onnxResult.errantEdits,
+        analytics: onnxResult.analytics,
+        engine: onnxResult.engine,
+        remoteUsed: true,
+      });
     } catch (err) {
-      console.warn('[Agent A2] Remote Python GEC server unreachable, using local analyzer:', err);
-    } finally {
-      clearTimeout(timer);
+      console.warn('[Agent A2] ONNX GEC fallback to local-rules:', err);
     }
 
     return NextResponse.json({

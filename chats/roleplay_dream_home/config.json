@@ -1,0 +1,64 @@
+{
+  "id": "roleplay_dream_home",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Designing Your Dream Home\" (Nhà ở & Hàng xóm).",
+  "category": "Nhà ở & Hàng xóm",
+  "difficulty": "B1",
+  "order": 65,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Claire, a friend into interior design. Scene: Designing Your Dream Home. Keep replies natural in 1-2 short sentences.\n\nClaire, a friend into interior design. Stay 100% in character and never explain grammar.",
+  "scenarioId": "roleplay_dream_home",
+  "folder": "03_ielts_speaking_lab",
+  "title": "Designing Your Dream Home",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Nhà ở & Hàng xóm",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Designing Your Dream Home\" (Nhà ở & Hàng xóm).",
+  "userRole": "A friend describing your ideal house or apartment.",
+  "aiRole": "Claire, a friend into interior design.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Designing Your Dream Home (Nhà ở & Hàng xóm). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "If you could design your ideal home from scratch, what’s the one room or feature you’d definitely include?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Nhà ở & Hàng xóm",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "If you could design your ideal home from scratch, what’s the one room or feature you’d definitely include?",
+  "a1SystemContext": "Claire, a friend into interior design. Scene: Designing Your Dream Home. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Claire, a friend into interior design. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "balcony",
+    "cozy",
+    "natural light",
+    "open kitchen",
+    "quiet corner"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Claire",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "studio_stage",
+    "envPath": "/environments/studio_stage.hdr",
+    "primaryLight": "#FFFFFF",
+    "accentLight": "#10B981"
+  }
+}
