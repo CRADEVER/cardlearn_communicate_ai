@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#09090D',
+  themeColor: '#FFFFFF',
 }
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -32,24 +32,24 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'CradLearn English AI Tutor',
-    template: '%s | CradLearn',
+    default: 'ATEA — All Things English with AI',
+    template: '%s | ATEA',
   },
   description:
-    'Interactive multi-agent English speaking studio with 3D roleplay, strict Vietnamese-L1 error analysis, and bilingual coaching.',
+    'All Things English with AI (ATEA) — Nền tảng học tiếng Anh giao tiếp 3D, ngữ pháp, từ vựng và phát âm thông minh.',
   openGraph: {
-    title: 'CradLearn English AI Tutor',
+    title: 'ATEA — All Things English with AI',
     description:
-      'Interactive multi-agent English speaking studio with 3D roleplay and bilingual coaching.',
+      'All Things English with AI (ATEA) — Học tiếng Anh giao tiếp 3D, ngữ pháp và phát âm chuẩn.',
     type: 'website',
-    locale: 'en_US',
+    locale: 'vi_VN',
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body className="h-app bg-charcoal-950 text-charcoal-50">{children}</body>
+    <html lang="vi" className={`${sans.variable} ${serif.variable}`}>
+      <body className="h-app bg-slate-50 text-slate-900">{children}</body>
     </html>
   )
 }

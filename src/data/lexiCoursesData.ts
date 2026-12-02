@@ -3,7 +3,7 @@ import type { CefrLevel } from './learningContent';
 export interface LexiCourseItem {
   id: string;
   title: string;
-  category: 'Ngữ pháp' | 'Tiếng Anh tổng quát' | 'Giao tiếp 3D';
+  category: 'Ngữ pháp' | 'Giao tiếp 3D';
   level: string;
   cefr: CefrLevel;
   description: string;
@@ -11,8 +11,22 @@ export interface LexiCourseItem {
   xpReward: number;
   durationLabel: string;
   colorClass: string;
-  targetType: 'roleplay' | 'grammar' | 'vocab';
+  targetType: 'lesson' | 'roleplay';
   scenarioId?: string;
+}
+
+export interface CourseLessonQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanationVi: string;
+}
+
+export interface CourseLesson {
+  courseId: string;
+  title: string;
+  questions: CourseLessonQuestion[];
 }
 
 export interface PodcastEpisode {
@@ -79,72 +93,183 @@ export interface ExamPracticeSet {
 }
 
 export const LEXI_COURSES: LexiCourseItem[] = [
+  // Nhóm Ngữ pháp (Mỗi khóa có bài học 20+ câu tương tác)
   {
     id: 'course-grammar-foundations',
-    title: 'English Grammar Foundations',
+    title: 'Nền tảng Câu & Thì Hiện tại',
     category: 'Ngữ pháp',
     level: 'A1 · Người mới',
     cefr: 'A1',
-    description: 'Nắm vững các mẫu câu cốt lõi, thì cơ bản, mạo từ a/an/the và giới từ.',
-    lessonsCount: 5,
-    xpReward: 120,
-    durationLabel: '10 phút/bài',
+    description: '20 câu thực hành To be, Hiện tại đơn và trật tự câu cơ bản.',
+    lessonsCount: 20,
+    xpReward: 150,
+    durationLabel: '12 phút',
     colorClass: 'from-emerald-500 to-teal-600',
-    targetType: 'grammar',
+    targetType: 'lesson',
   },
   {
-    id: 'course-everyday-english',
-    title: 'Everyday English',
-    category: 'Tiếng Anh tổng quát',
+    id: 'course-grammar-past',
+    title: 'Thì Quá khứ & Kể chuyện',
+    category: 'Ngữ pháp',
     level: 'A2 · Sơ cấp',
     cefr: 'A2',
-    description: '20 tình huống giao tiếp hằng ngày: chào hỏi, gọi đồ uống, hỏi đường, mua sắm.',
+    description: '22 câu thực hành động từ bất quy tắc, quá khứ đơn và mốc thời gian.',
+    lessonsCount: 22,
+    xpReward: 180,
+    durationLabel: '15 phút',
+    colorClass: 'from-teal-500 to-cyan-600',
+    targetType: 'lesson',
+  },
+  {
+    id: 'course-grammar-articles-prep',
+    title: 'Mạo từ A/An/The & Giới từ',
+    category: 'Ngữ pháp',
+    level: 'A2 · Sơ cấp',
+    cefr: 'A2',
+    description: '20 câu phân biệt a/an/the và giới từ in/on/at hay nhầm.',
     lessonsCount: 20,
-    xpReward: 250,
-    durationLabel: '15 phút/bài',
-    colorClass: 'from-cyan-500 to-blue-600',
+    xpReward: 180,
+    durationLabel: '15 phút',
+    colorClass: 'from-sky-500 to-indigo-600',
+    targetType: 'lesson',
+  },
+  {
+    id: 'course-grammar-sva-calque',
+    title: 'Hòa hợp Chủ-Vị & Sửa lỗi dịch từng chữ',
+    category: 'Ngữ pháp',
+    level: 'B1 · Trung cấp',
+    cefr: 'B1',
+    description: '20 câu sửa lỗi there is/are, doesn\'t/don\'t và câu ghép tự nhiên.',
+    lessonsCount: 20,
+    xpReward: 220,
+    durationLabel: '15 phút',
+    colorClass: 'from-indigo-500 to-purple-600',
+    targetType: 'lesson',
+  },
+  {
+    id: 'course-grammar-modals-complex',
+    title: 'Động từ khuyết thiếu & Câu điều kiện',
+    category: 'Ngữ pháp',
+    level: 'B2 · Trung cấp cao',
+    cefr: 'B2',
+    description: '20 câu ứng dụng could/would/should, câu điều kiện và mệnh đề quan hệ.',
+    lessonsCount: 20,
+    xpReward: 260,
+    durationLabel: '18 phút',
+    colorClass: 'from-purple-600 to-pink-600',
+    targetType: 'lesson',
+  },
+
+  // Nhóm Giao tiếp 3D (Đưa toàn bộ tình huống roleplay lên đây)
+  {
+    id: 'course-3d-cafe',
+    title: 'Ordering at a Cozy Café',
+    category: 'Giao tiếp 3D',
+    level: 'A2 · Sơ cấp',
+    cefr: 'A2',
+    description: 'Gọi đồ uống, chọn sữa/đá và thanh toán tại quán cà phê cùng Liam.',
+    lessonsCount: 15,
+    xpReward: 150,
+    durationLabel: '15 phút',
+    colorClass: 'from-amber-500 to-orange-500',
     targetType: 'roleplay',
     scenarioId: 'daily_ordering_food',
   },
   {
-    id: 'course-school',
-    title: 'Tiếng Anh Học đường & Công việc',
-    category: 'Tiếng Anh tổng quát',
+    id: 'course-3d-airport',
+    title: 'Airport Check-In Adventure',
+    category: 'Giao tiếp 3D',
+    level: 'A2 · Sơ cấp',
+    cefr: 'A2',
+    description: 'Làm thủ tục sân bay, gửi hành lý và chọn chỗ ngồi cùng Emma.',
+    lessonsCount: 15,
+    xpReward: 160,
+    durationLabel: '15 phút',
+    colorClass: 'from-sky-500 to-blue-600',
+    targetType: 'roleplay',
+    scenarioId: 'lexi_airport_checkin',
+  },
+  {
+    id: 'course-3d-restaurant',
+    title: 'Dining at a Restaurant',
+    category: 'Giao tiếp 3D',
+    level: 'A1 · Người mới',
+    cefr: 'A1',
+    description: 'Đặt bàn, gọi món chính và thanh toán hóa đơn tại nhà hàng.',
+    lessonsCount: 12,
+    xpReward: 140,
+    durationLabel: '12 phút',
+    colorClass: 'from-rose-500 to-orange-500',
+    targetType: 'roleplay',
+    scenarioId: 'lexi_dining_restaurant',
+  },
+  {
+    id: 'course-3d-directions',
+    title: 'Asking for Directions Downtown',
+    category: 'Giao tiếp 3D',
+    level: 'A2 · Sơ cấp',
+    cefr: 'A2',
+    description: 'Hỏi đường đi bộ, ga tàu điện ngầm qua các mốc phố cùng Maya.',
+    lessonsCount: 12,
+    xpReward: 150,
+    durationLabel: '12 phút',
+    colorClass: 'from-cyan-500 to-teal-600',
+    targetType: 'roleplay',
+    scenarioId: 'daily_asking_directions',
+  },
+  {
+    id: 'course-3d-interview',
+    title: 'Job Interview Success',
+    category: 'Giao tiếp 3D',
     level: 'B1 · Trung cấp',
     cefr: 'B1',
-    description: 'Thảo luận dự án nhóm, định hướng nghề nghiệp và trao đổi công việc.',
-    lessonsCount: 8,
-    xpReward: 180,
-    durationLabel: '20 phút/bài',
+    description: 'Giới thiệu bản thân, điểm mạnh và kinh nghiệm phỏng vấn cùng Rachel.',
+    lessonsCount: 20,
+    xpReward: 220,
+    durationLabel: '20 phút',
     colorClass: 'from-indigo-500 to-blue-600',
+    targetType: 'roleplay',
+    scenarioId: 'lexi_job_interview',
+  },
+  {
+    id: 'course-3d-science',
+    title: 'Discussing a Science Fair Project',
+    category: 'Giao tiếp 3D',
+    level: 'B1 · Trung cấp',
+    cefr: 'B1',
+    description: 'Thảo luận giả thuyết, chia việc nhóm và chuẩn bị thuyết trình cùng Noah.',
+    lessonsCount: 15,
+    xpReward: 200,
+    durationLabel: '15 phút',
+    colorClass: 'from-blue-600 to-indigo-700',
     targetType: 'roleplay',
     scenarioId: 'school_science_project',
   },
   {
-    id: 'course-story',
+    id: 'course-3d-story',
     title: 'Kể chuyện & Thảo luận Tự nhiên',
     category: 'Giao tiếp 3D',
     level: 'B2 · Trung cấp cao',
     cefr: 'B2',
-    description: 'Chia sẻ câu chuyện cá nhân, nêu quan điểm về công nghệ và giáo dục.',
-    lessonsCount: 8,
-    xpReward: 220,
-    durationLabel: '20 phút/bài',
+    description: 'Chia sẻ kỷ niệm về người đã giúp đỡ bạn trong cuộc sống.',
+    lessonsCount: 18,
+    xpReward: 240,
+    durationLabel: '18 phút',
     colorClass: 'from-purple-500 to-pink-500',
     targetType: 'roleplay',
     scenarioId: 'ielts_part2_person_helped',
   },
   {
-    id: 'course-c1-debate',
+    id: 'course-3d-tech',
     title: 'Thảo luận Chuyên sâu & Công nghệ',
     category: 'Giao tiếp 3D',
     level: 'C1 · Nâng cao',
     cefr: 'C1',
-    description: 'Phản biện tự nhiên về AI, giáo dục hiện đại và kỹ năng làm việc tương lai.',
-    lessonsCount: 6,
+    description: 'Trao đổi quan điểm về AI, giáo dục hiện đại và kỹ năng tương lai.',
+    lessonsCount: 20,
     xpReward: 300,
-    durationLabel: '20 phút/bài',
-    colorClass: 'from-amber-500 to-orange-500',
+    durationLabel: '20 phút',
+    colorClass: 'from-violet-600 to-fuchsia-600',
     targetType: 'roleplay',
     scenarioId: 'ielts_part3_tech_education',
   },

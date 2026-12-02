@@ -82,38 +82,94 @@ export default function HomeDashboardView({
   return (
     <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin p-4 sm:p-6">
       <div className="max-w-5xl mx-auto space-y-6">
-        {/* Khám phá (bố cục giống LexiLingo trên nền trắng sạch) */}
-        <section className="space-y-3">
-          <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">Khám phá</h1>
-            <p className="text-sm text-slate-500">
-              Chọn lọc cho trình độ {progress.cefrLevel} của bạn
-            </p>
+        {/* 1. Nhập vai 3D & Mục tiêu hôm nay (LÊN ĐẦU TRANG CHỦ, nổi bật & ít chữ) */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 rounded-3xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 p-6 sm:p-7 text-white shadow-lg flex flex-col justify-between gap-5">
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wide text-white">
+                <Sparkles className="h-3.5 w-3.5" />
+                Nhập vai 3D &amp; Phát âm
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                {nextScenario.title}
+              </h1>
+              <p className="text-sm font-bold text-indigo-100">
+                Nhân vật: {nextScenario.modelConfig.characterName} · {nextScenario.level}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onLaunchScenario(nextScenario.scenarioId)}
+                className="inline-flex items-center gap-2.5 rounded-2xl border-b-4 border-amber-600 bg-amber-400 px-6 py-3.5 text-base font-extrabold text-slate-950 shadow-md hover:-translate-y-0.5 hover:bg-amber-300 active:translate-y-0 transition-all"
+              >
+                <Box className="h-5 w-5" />
+                Bắt đầu Nhập vai 3D
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateMain('roadmap')}
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/15 px-5 py-3.5 text-sm font-extrabold text-white hover:bg-white/25 transition-all"
+              >
+                <GraduationCap className="h-4 w-4" />
+                Khóa học
+              </button>
+            </div>
           </div>
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <span className="text-base font-extrabold text-slate-900">
+                Mục tiêu hôm nay
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-600">
+                <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
+                {progress.streakDays} ngày
+              </span>
+            </div>
+
+            <div className="text-3xl font-extrabold text-indigo-700 tabular-nums">
+              {todayXp} / {progress.dailyGoalXp} điểm
+            </div>
+
+            <div className="h-3.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
+                style={{ width: `${goalPct}%` }}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* 2. Khám phá (Đưa xuống dưới Nhập vai 3D, chỉ giữ chữ in đậm gọn gàng) */}
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold text-slate-900">Khám phá</h2>
 
           <div className="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden divide-y divide-slate-100">
             {/* Sách của tuần */}
             <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="h-20 w-16 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 text-white p-2 flex flex-col justify-between shadow-sm shrink-0">
-                  <span className="text-[10px] font-extrabold uppercase bg-black/20 rounded px-1.5 py-0.5 self-end">
+                <div className="h-16 w-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 text-white p-2 flex flex-col justify-between shadow-sm shrink-0">
+                  <span className="text-[10px] font-extrabold uppercase bg-black/20 rounded px-1 self-end">
                     A1
                   </span>
-                  <BookOpen className="h-6 w-6 opacity-90" />
+                  <BookOpen className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-500">
+                    <span className="text-xs font-extrabold text-slate-500">
                       Sách của tuần
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700">
                       A1
                     </span>
                   </div>
-                  <h2 className="text-lg font-extrabold text-slate-900">
+                  <h3 className="text-lg font-extrabold text-slate-900">
                     Aesop&apos;s Fables
-                  </h2>
-                  <p className="text-xs text-slate-500">Aesop · Truyện ngắn song ngữ</p>
+                  </h3>
                 </div>
               </div>
 
@@ -126,7 +182,7 @@ export default function HomeDashboardView({
               </button>
             </div>
 
-            {/* Podcast BBC Learning English Stories */}
+            {/* Podcast */}
             <button
               type="button"
               onClick={() => setReaderMode('podcast')}
@@ -138,17 +194,14 @@ export default function HomeDashboardView({
                 </span>
                 <div className="min-w-0">
                   <h3 className="text-base font-extrabold text-slate-900 truncate">
-                    BBC Learning English Stories
+                    BBC Learning English Stories &amp; YouTube / Web
                   </h3>
-                  <p className="text-xs text-slate-500 truncate">
-                    Podcast · A1–A2 · Nghe hội thoại có dịch tiếng Việt
-                  </p>
                 </div>
               </div>
               <ChevronRight className="h-5 w-5 text-slate-400 shrink-0" />
             </button>
 
-            {/* Khóa học Everyday English */}
+            {/* Khóa học */}
             <button
               type="button"
               onClick={() => onNavigateMain('roadmap')}
@@ -160,71 +213,12 @@ export default function HomeDashboardView({
                 </span>
                 <div className="min-w-0">
                   <h3 className="text-base font-extrabold text-slate-900 truncate">
-                    Everyday English
+                    Khóa học Ngữ pháp &amp; Giao tiếp 3D
                   </h3>
-                  <p className="text-xs text-slate-500 truncate">
-                    Khóa học · Sơ cấp · 20 bài giao tiếp đời sống
-                  </p>
                 </div>
               </div>
               <ChevronRight className="h-5 w-5 text-slate-400 shrink-0" />
             </button>
-          </div>
-        </section>
-
-        {/* Tiếp tục Nhập vai 3D + Mục tiêu hôm nay */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-4">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Nhập vai 3D &amp; Chấm phát âm
-              </span>
-              <h2 className="text-xl font-extrabold text-slate-900">
-                {nextScenario.title}
-              </h2>
-              <p className="text-sm text-slate-600">
-                Trò chuyện trực tiếp cùng{' '}
-                <strong>{nextScenario.modelConfig.characterName}</strong> trong
-                bối cảnh thực tế.
-              </p>
-            </div>
-
-            <div>
-              <button
-                type="button"
-                onClick={() => onLaunchScenario(nextScenario.scenarioId)}
-                className="inline-flex items-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md hover:-translate-y-0.5 hover:bg-indigo-700 active:translate-y-0 transition-all"
-              >
-                <Box className="h-5 w-5" />
-                Bắt đầu Nhập vai 3D
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm flex flex-col justify-between gap-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-extrabold text-slate-900">
-                Mục tiêu hôm nay
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-600">
-                <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
-                {progress.streakDays} ngày
-              </span>
-            </div>
-
-            <div className="text-3xl font-extrabold text-indigo-700 tabular-nums">
-              {todayXp} / {progress.dailyGoalXp}{' '}
-              <span className="text-sm font-bold text-slate-500">điểm</span>
-            </div>
-
-            <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
-                style={{ width: `${goalPct}%` }}
-              />
-            </div>
           </div>
         </section>
       </div>
