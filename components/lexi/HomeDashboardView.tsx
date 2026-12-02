@@ -43,8 +43,10 @@ interface HomeDashboardViewProps {
 export default function HomeDashboardView({
   progress,
   activeScenario,
+  savedWords,
   onNavigateMain,
   onLaunchScenario,
+  onSaveWordToDeck,
 }: HomeDashboardViewProps) {
   const [readerMode, setReaderMode] = useState<'podcast' | 'book' | null>(null);
 
@@ -73,6 +75,20 @@ export default function HomeDashboardView({
           <PodcastAndBookReaderView
             mode={readerMode}
             onClose={() => setReaderMode(null)}
+            savedWords={Array.from(savedWords)}
+            onSaveWordToDeck={(word, meaningVi, ipa) =>
+              onSaveWordToDeck({
+                id: `book-word-${word.toLowerCase()}`,
+                word,
+                ipa: ipa ?? '/.../',
+                pos: 'từ vựng',
+                level: 'A2',
+                meaningVi: meaningVi ?? '',
+                exampleEn: '',
+                exampleVi: '',
+                collocations: [],
+              })
+            }
           />
         </div>
       </div>
@@ -111,7 +127,7 @@ export default function HomeDashboardView({
 
               <button
                 type="button"
-                onClick={() => onNavigateMain('roadmap')}
+                onClick={() => onNavigateMain('grammar')}
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/15 px-5 py-3.5 text-sm font-extrabold text-white hover:bg-white/25 transition-all"
               >
                 <GraduationCap className="h-4 w-4" />
@@ -204,7 +220,7 @@ export default function HomeDashboardView({
             {/* Khóa học */}
             <button
               type="button"
-              onClick={() => onNavigateMain('roadmap')}
+              onClick={() => onNavigateMain('grammar')}
               className="w-full p-4 sm:px-5 flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
             >
               <div className="flex items-center gap-4 min-w-0">

@@ -40,6 +40,7 @@ export type PracticeSubTab =
 
 interface PracticeLabHubViewProps {
   activeSubTab: PracticeSubTab;
+  hideSubNav?: boolean;
   gamesSubTab: WritingAndGamesSubTab;
   onSelectSubTab: (tab: PracticeSubTab) => void;
   onSelectGamesSubTab: (tab: WritingAndGamesSubTab) => void;
@@ -62,6 +63,7 @@ interface PracticeLabHubViewProps {
 
 export default function PracticeLabHubView({
   activeSubTab,
+  hideSubNav = false,
   onSelectSubTab,
   progress,
   onRecordAssessment,
@@ -128,6 +130,7 @@ export default function PracticeLabHubView({
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
       {/* Thanh tab con gọn gàng, nền trắng, nút bo tròn */}
+      {!hideSubNav && (
       <div className="shrink-0 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-thin shadow-sm">
         {SUB_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -160,6 +163,7 @@ export default function PracticeLabHubView({
           );
         })}
       </div>
+      )}
 
       {/* Khu vực nội dung chính */}
       <div className="flex-1 min-h-0 rounded-3xl border border-slate-200 bg-white overflow-y-auto scrollbar-thin p-5 sm:p-7 shadow-sm">

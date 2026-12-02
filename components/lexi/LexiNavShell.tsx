@@ -5,14 +5,24 @@ import {
   Award,
   BookOpen,
   Box,
+  ClipboardCheck,
   Flame,
   GraduationCap,
   Home,
+  Layers,
+  NotebookPen,
   Sparkles,
 } from 'lucide-react';
 import type { CefrLevel } from '@/src/data/learningContent';
 
-export type LexiMainTab = 'home' | 'roadmap' | 'tutor' | 'practice' | 'progress';
+export type LexiMainTab =
+  | 'home'
+  | 'tutor'
+  | 'grammar'
+  | 'vocabulary'
+  | 'exam'
+  | 'mistakes'
+  | 'progress';
 
 interface LexiNavShellProps {
   activeTab: LexiMainTab;
@@ -42,25 +52,39 @@ const NAV_ITEMS: Array<{
     icon: Home,
   },
   {
-    id: 'roadmap',
-    label: 'Học tập',
-    shortLabel: 'Học tập',
-    subtitle: 'Khám phá khóa học & Ngữ cảnh',
-    icon: GraduationCap,
-  },
-  {
     id: 'tutor',
-    label: 'Nhập vai 3D',
-    shortLabel: 'Nhập vai 3D',
+    label: 'Nhập vai',
+    shortLabel: 'Nhập vai',
     subtitle: 'Hội thoại 3D & Phát âm',
     icon: Box,
   },
   {
-    id: 'practice',
-    label: 'Luyện tập',
-    shortLabel: 'Luyện tập',
-    subtitle: 'Từ vựng · Ngữ pháp · Luyện đề',
-    icon: BookOpen,
+    id: 'grammar',
+    label: 'Ngữ pháp',
+    shortLabel: 'Ngữ pháp',
+    subtitle: 'Bài học & Quy tắc trọng tâm',
+    icon: GraduationCap,
+  },
+  {
+    id: 'vocabulary',
+    label: 'Từ vựng',
+    shortLabel: 'Từ vựng',
+    subtitle: 'Gói Oxford 3000 & Shadowing',
+    icon: Layers,
+  },
+  {
+    id: 'exam',
+    label: 'Luyện đề',
+    shortLabel: 'Luyện đề',
+    subtitle: 'Bộ đề theo trình độ',
+    icon: ClipboardCheck,
+  },
+  {
+    id: 'mistakes',
+    label: 'Sổ lỗi sai',
+    shortLabel: 'Lỗi sai',
+    subtitle: 'Tổng hợp lỗi cần ôn lại',
+    icon: NotebookPen,
   },
   {
     id: 'progress',
@@ -139,9 +163,11 @@ export default function LexiNavShell({
               const Icon = item.icon;
               const active = activeTab === item.id;
               const badgeCount =
-                item.id === 'practice'
-                  ? dueCardsCount + unreviewedMistakesCount
-                  : 0;
+                item.id === 'vocabulary'
+                  ? dueCardsCount
+                  : item.id === 'mistakes'
+                    ? unreviewedMistakesCount
+                    : 0;
               return (
                 <button
                   key={item.id}

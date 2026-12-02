@@ -9,10 +9,8 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import {
-  EXAM_PRACTICE_SETS,
-  GRAMMAR_TOPICS,
-} from '@/src/data/lexiCoursesData';
+import { ALL_EXAMS } from '@/src/data/exams';
+import { GRAMMAR_TOPICS } from '@/src/data/lexiCoursesData';
 
 interface GrammarAndExamViewProps {
   mode: 'grammar' | 'exam';
@@ -29,15 +27,14 @@ export default function GrammarAndExamView({
   const [rewardedTopics, setRewardedTopics] = useState<Set<string>>(new Set());
 
   // Exam state
-  const [selectedExamId, setSelectedExamId] = useState(EXAM_PRACTICE_SETS[0].id);
+  const [selectedExamId, setSelectedExamId] = useState(ALL_EXAMS[0].id);
   const [examAnswers, setExamAnswers] = useState<Record<string, number>>({});
   const [examSubmitted, setExamSubmitted] = useState(false);
 
   const activeTopic =
     GRAMMAR_TOPICS.find((t) => t.id === selectedTopicId) ?? GRAMMAR_TOPICS[0];
   const activeExam =
-    EXAM_PRACTICE_SETS.find((e) => e.id === selectedExamId) ??
-    EXAM_PRACTICE_SETS[0];
+    ALL_EXAMS.find((e) => e.id === selectedExamId) ?? ALL_EXAMS[0];
 
   const handleSelectGrammarOption = (questionId: string, optionIdx: number, correctIdx: number) => {
     if (grammarAnswers[questionId] !== undefined) return;
@@ -227,7 +224,7 @@ export default function GrammarAndExamView({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {EXAM_PRACTICE_SETS.map((exam) => {
+          {ALL_EXAMS.map((exam) => {
             const active = exam.id === activeExam.id;
             return (
               <button

@@ -812,7 +812,15 @@ export default function CradLearnWorkspace() {
             onNavigatePractice={(subTab, subGame) => {
               setPracticeSubTab(subTab);
               if (subGame) setGamesSubTab(subGame);
-              setActiveTab('practice');
+              if (subTab === 'vocab' || subTab === 'pronounce') {
+                setActiveTab('vocabulary');
+              } else if (subTab === 'grammar') {
+                setActiveTab('grammar');
+              } else if (subTab === 'mistakes') {
+                setActiveTab('mistakes');
+              } else {
+                setActiveTab('exam');
+              }
             }}
             onSaveWordToDeck={handleSaveEntryToDeck}
             onLookupWord={(word, contextSentence, anchorRect) =>
@@ -821,8 +829,8 @@ export default function CradLearnWorkspace() {
           />
         )}
 
-        {/* 2. LEXILINGO LEARNING ROADMAP */}
-        {activeTab === 'roadmap' && (
+        {/* 2. NGỮ PHÁP & LỘ TRÌNH HỌC */}
+        {activeTab === 'grammar' && (
           <LearningRoadmapView
             completedScenarioIds={progress.completedScenarioIds}
             gamesCompleted={progress.gamesCompleted}
@@ -834,7 +842,15 @@ export default function CradLearnWorkspace() {
             onNavigatePractice={(subTab, subGame) => {
               setPracticeSubTab(subTab);
               if (subGame) setGamesSubTab(subGame);
-              setActiveTab('practice');
+              if (subTab === 'vocab' || subTab === 'pronounce') {
+                setActiveTab('vocabulary');
+              } else if (subTab === 'mistakes') {
+                setActiveTab('mistakes');
+              } else if (subTab === 'grammar') {
+                setActiveTab('grammar');
+              } else {
+                setActiveTab('exam');
+              }
             }}
           />
         )}
@@ -889,10 +905,19 @@ export default function CradLearnWorkspace() {
           />
         )}
 
-        {/* 4. PRACTICE LAB, MISTAKE NOTEBOOK, GAMES & GUIDED READING */}
-        {activeTab === 'practice' && (
+        {/* 4. TỪ VỰNG, LUYỆN ĐỀ & SỔ LỖI SAI */}
+        {(activeTab === 'vocabulary' ||
+          activeTab === 'exam' ||
+          activeTab === 'mistakes') && (
           <PracticeLabHubView
-            activeSubTab={practiceSubTab}
+            activeSubTab={
+              activeTab === 'vocabulary'
+                ? 'vocab'
+                : activeTab === 'exam'
+                  ? 'exam'
+                  : 'mistakes'
+            }
+            hideSubNav
             gamesSubTab={gamesSubTab}
             onSelectSubTab={(sub) => {
               setLookupPopover(null);
@@ -941,7 +966,7 @@ export default function CradLearnWorkspace() {
             }}
             onJumpToMistakeNotebook={() => {
               setPracticeSubTab('mistakes');
-              setActiveTab('practice');
+              setActiveTab('mistakes');
             }}
           />
         )}

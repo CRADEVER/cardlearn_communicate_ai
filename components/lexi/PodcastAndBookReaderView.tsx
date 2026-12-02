@@ -3,21 +3,26 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  BookmarkCheck,
+  BookmarkPlus,
   BookOpen,
   Globe,
   Headphones,
   Loader2,
   Volume2,
+  X,
 } from 'lucide-react';
-import {
-  BOOK_CHAPTERS,
-  PODCAST_EPISODES,
-} from '@/src/data/lexiCoursesData';
+import { ALL_BOOKS } from '@/src/data/books';
+import { ALL_PODCASTS } from '@/src/data/podcasts';
+import { lookupWordOffline } from '@/src/data/learningContent';
+import { lookupOxfordWord } from '@/src/data/vocabulary';
 import { speakPracticePhrase } from '@/src/services/speechService';
 
 interface PodcastAndBookReaderViewProps {
   mode: 'podcast' | 'book';
   onClose: () => void;
+  savedWords?: string[];
+  onSaveWordToDeck?: (word: string, meaningVi?: string, ipa?: string) => void;
 }
 
 interface ImportedMedia {
@@ -26,68 +31,149 @@ interface ImportedMedia {
   sentences: string[];
 }
 
+interface SelectedWordInfo {
+  word: string;
+  ipa: string;
+  pos: string;
+  meaningVi: string;
+  exampleEn?: string;
+  exampleVi?: string;
+}
+
 export default function PodcastAndBookReaderView({
   mode,
   onClose,
+  savedWords = [],
+  onSaveWordToDeck,
 }: PodcastAndBookReaderViewProps) {
   const [selectedPodcastId, setSelectedPodcastId] = useState(
-    PODCAST_EPISODES[0].id
+    ALL_PODCASTS[0]?.id ?? ''
   );
   const [selectedChapterId, setSelectedChapterId] = useState(
-    BOOK_CHAPTERS[0].id
+    ALL_BOOKS[0]?.id ?? ''
   );
   const [speed, setSpeed] = useState(0.95);
   const [showVi, setShowVi] = useState(true);
+  const [selectedWord, setSelectedWord] = useState<SelectedWordInfo | null>(
+    null
+  );
 
   // Nhập từ YouTube / Web
   const [importUrl, setImportUrl] = useState('');
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState('');
-  const [importedMedia, setImportedMedia] = useState<ImportedMedia | null>(null);
+  const [importedMedia, setImportedMedia] = useState<ImportedMedia | null>(
+    null
+  );
 
-  const activePodcast =
-    PODCAST_EPISODES.find((p) => p.id === selectedPodcastId) ??
-    PODCAST_EPISODES[0];
-  const activeChapter =
-    BOOK_CHAPTERS.find((c) => c.id === selectedChapterId) ?? BOOK_CHAPTERS[0];
+  const podcast =
+    ALL_PODCASTS.find((p) => p.id === selectedPodcastId) ?? ALL_PODCASTS[0];
+  const chapter =
+    ALL_BOOKS.find((b) => b.id === selectedChapterId) ?? ALL_BOOKS[0];
 
-  const handleImportUrl = async () => {
-    const trimmed = importUrl.trim();
-    if (!trimmed) return;
+  const handleWordClick = (rawToken: string) => {
+    const clean = rawToken.replace(/[^a-zA-Z'-]/g, '').trim();
+    if (!clean || clean.length < 2) return;
+
+    const oxford = lookupOxfordWord(clean);
+    if (oxford) {
+      setSelectedWord({
+        word: oxford.word,
+        ipa: oxford.ipa,
+        pos: oxford.pos,
+        meaningVi: oxford.meaningVi,
+        exampleEn: oxford.exampleEn,
+        exampleVi: oxford.exampleVi,
+      });
+      speakPracticePhrase(oxford.word, { accent: 'US', speed: 0.95 });
+      return;
+    }
+
+    const offline = lookupWordOffline(clean);
+    setSelectedWord({
+      word: offline.word || clean,
+      ipa: offline.ipa || '/.../',
+      pos: offline.pos || 'từ vựng',
+      meaningVi:
+        offline.meaningVi && !offline.meaningVi.startsWith('Từ vựng')
+          ? offline.meaningVi
+          : `Nghĩa tiếng Việt của "${clean.toLowerCase()}" (từ trong bài đọc)`,
+      exampleEn: offline.exampleEn,
+      exampleVi: offline.exampleVi,
+    });
+    speakPracticePhrase(clean, { accent: 'US', speed: 0.95 });
+  };
+
+  const renderClickableText = (text: string) => {
+    const tokens = text.split(/(\s+)/);
+    return tokens.map((token, idx) => {
+      if (/^\s+$/.test(token)) {
+        return <span key={idx}>{token}</span>;
+      }
+      const clean = token.replace(/[^a-zA-Z'-]/g, '');
+      const isSelected =
+        selectedWord &&
+        clean.toLowerCase() === selectedWord.word.toLowerCase();
+
+      if (!clean) {
+        return <span key={idx}>{token}</span>;
+      }
+
+      return (
+        <button
+          key={idx}
+          type="button"
+          onClick={() => handleWordClick(clean)}
+          className={`inline rounded-md px-0.5 transition hover:bg-indigo-100 hover:text-indigo-800 ${
+            isSelected
+              ? 'bg-indigo-600 font-bold text-white hover:bg-indigo-600 hover:text-white'
+              : ''
+          }`}
+          title="Nhấn để dịch và lưu từ"
+        >
+          {token}
+        </button>
+      );
+    });
+  };
+
+  const handleImportMedia = async () => {
+    if (!importUrl.trim()) return;
     setImporting(true);
     setImportError('');
     try {
       const res = await fetch('/api/media-import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: trimmed }),
+        body: JSON.stringify({ url: importUrl.trim() }),
       });
-      const data = (await res.json()) as Partial<ImportedMedia> & {
-        error?: string;
-      };
-      if (!res.ok || !data.sentences?.length) {
-        setImportError(data.error ?? 'Không thể trích xuất nội dung từ đường dẫn này.');
+      const data = await res.json();
+      if (!res.ok) {
+        setImportError(data.error || 'Không thể tải nội dung từ đường dẫn này.');
       } else {
-        setImportedMedia({
-          title: data.title ?? 'Nội dung đã nhập',
-          sourceType: data.sourceType === 'youtube' ? 'youtube' : 'web',
-          sentences: data.sentences,
-        });
+        setImportedMedia(data);
       }
     } catch {
-      setImportError('Lỗi kết nối khi tải nội dung từ mạng.');
+      setImportError('Lỗi kết nối máy chủ khi tải nội dung.');
     } finally {
       setImporting(false);
     }
   };
 
+  const isCurrentWordSaved = selectedWord
+    ? savedWords.some(
+        (w) => w.toLowerCase() === selectedWord.word.toLowerCase()
+      )
+    : false;
+
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-4xl space-y-6 pb-10">
+      {/* Thanh tiêu đề */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 border-b-[3px] bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all"
+          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50"
         >
           <ArrowLeft className="h-4 w-4" />
           Quay lại
@@ -97,181 +183,183 @@ export default function PodcastAndBookReaderView({
           <button
             type="button"
             onClick={() => setShowVi((prev) => !prev)}
-            className={`rounded-2xl border px-3.5 py-2 text-xs font-bold transition-all ${
+            className={`rounded-2xl px-4 py-2.5 text-sm font-bold shadow-sm transition ${
               showVi
-                ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                : 'border-slate-200 bg-white text-slate-600'
+                ? 'bg-indigo-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700'
             }`}
           >
-            {showVi ? 'Ẩn dịch tiếng Việt' : 'Hiện dịch tiếng Việt'}
+            {showVi ? 'Đang hiện dịch Việt' : 'Chỉ hiện tiếng Anh'}
           </button>
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 gap-1">
-            {[0.8, 0.95, 1.1].map((spd) => (
-              <button
-                key={spd}
-                type="button"
-                onClick={() => setSpeed(spd)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                  speed === spd
-                    ? 'bg-white text-indigo-700 shadow-sm'
-                    : 'text-slate-600'
-                }`}
-              >
-                {spd}x
-              </button>
-            ))}
-          </div>
+          <select
+            value={speed}
+            onChange={(e) => setSpeed(Number(e.target.value))}
+            className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 shadow-sm"
+          >
+            <option value={0.8}>0.8x Chậm</option>
+            <option value={0.95}>0.95x Vừa</option>
+            <option value={1.1}>1.1x Nhanh</option>
+          </select>
         </div>
       </div>
 
-      {/* Nhập bài đọc / Podcast trực tiếp từ YouTube hoặc trang web */}
-      <div className="rounded-3xl border border-indigo-200 bg-white p-5 shadow-sm space-y-3">
-        <div className="flex items-center gap-2">
-          <Globe className="h-5 w-5 text-indigo-600" />
-          <h3 className="text-base font-extrabold text-slate-900">
-            Lấy bài đọc / phụ đề từ YouTube hoặc trang web tiếng Anh
-          </h3>
-        </div>
+      {/* Bộ chọn nội dung (Sách hoặc Podcast) */}
+      <div className="flex flex-wrap gap-2">
+        {mode === 'podcast'
+          ? ALL_PODCASTS.map((ep) => (
+              <button
+                key={ep.id}
+                type="button"
+                onClick={() => {
+                  setSelectedPodcastId(ep.id);
+                  setImportedMedia(null);
+                }}
+                className={`rounded-2xl px-4 py-2.5 text-sm font-bold shadow-sm transition ${
+                  selectedPodcastId === ep.id && !importedMedia
+                    ? 'bg-violet-600 text-white shadow-md'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {ep.title}
+              </button>
+            ))
+          : ALL_BOOKS.map((bk) => (
+              <button
+                key={bk.id}
+                type="button"
+                onClick={() => {
+                  setSelectedChapterId(bk.id);
+                  setImportedMedia(null);
+                  setSelectedWord(null);
+                }}
+                className={`rounded-2xl px-4 py-2.5 text-sm font-bold shadow-sm transition ${
+                  selectedChapterId === bk.id && !importedMedia
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {bk.bookTitle}
+              </button>
+            ))}
+      </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="url"
-            value={importUrl}
-            onChange={(e) => setImportUrl(e.target.value)}
-            placeholder="Dán link YouTube hoặc bài báo tiếng Anh (https://...)"
-            className="flex-1 h-11 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
-          />
-          <button
-            type="button"
-            disabled={importing || !importUrl.trim()}
-            onClick={() => void handleImportUrl()}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border-b-[3px] border-indigo-800 bg-indigo-600 px-5 text-sm font-extrabold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-all shrink-0"
-          >
-            {importing ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Đang tải...
-              </>
-            ) : (
-              'Tải nội dung'
-            )}
-          </button>
-        </div>
+      {/* Thẻ dịch từ nhanh khi bấm vào từng từ */}
+      {selectedWord && (
+        <div className="sticky top-3 z-20 rounded-3xl border-2 border-indigo-200 bg-white p-5 shadow-lg">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-2xl font-extrabold text-slate-900">
+                  {selectedWord.word}
+                </span>
+                <span className="rounded-lg bg-slate-100 px-2.5 py-0.5 text-sm font-bold text-slate-600">
+                  {selectedWord.ipa}
+                </span>
+                <span className="rounded-lg bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                  {selectedWord.pos}
+                </span>
+              </div>
+              <p className="text-base font-bold text-emerald-700">
+                {selectedWord.meaningVi}
+              </p>
+              {selectedWord.exampleEn && (
+                <p className="text-sm font-semibold text-slate-600">
+                  {selectedWord.exampleEn}
+                </p>
+              )}
+            </div>
 
-        {importError && (
-          <p className="text-xs font-bold text-rose-600">{importError}</p>
-        )}
-
-        {importedMedia && (
-          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-extrabold text-slate-900">
-                {importedMedia.title}
-              </span>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() =>
-                  speakPracticePhrase(importedMedia.sentences.join(' '), {
-                    speed,
+                  speakPracticePhrase(selectedWord.word, {
+                    accent: 'US',
+                    speed: 0.9,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-100 px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-200"
               >
                 <Volume2 className="h-4 w-4" />
-                Nghe tất cả
+                Nghe
               </button>
-            </div>
-            <div className="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1">
-              {importedMedia.sentences.map((s, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 flex items-center justify-between gap-3"
-                >
-                  <p className="text-sm font-semibold text-slate-800">{s}</p>
-                  <button
-                    type="button"
-                    onClick={() => speakPracticePhrase(s, { speed })}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
 
-      {mode === 'podcast' ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-700">
-                <Headphones className="h-6 w-6" />
-              </span>
-              <div>
-                <p className="text-xs font-extrabold uppercase text-purple-600">
-                  Podcast · {activePodcast.series}
-                </p>
-                <h2 className="text-xl font-extrabold text-slate-900">
-                  {activePodcast.title}
-                </h2>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {PODCAST_EPISODES.map((ep) => (
+              {onSaveWordToDeck && (
                 <button
-                  key={ep.id}
                   type="button"
-                  onClick={() => setSelectedPodcastId(ep.id)}
-                  className={`rounded-2xl border px-3.5 py-1.5 text-xs font-extrabold transition-all ${
-                    ep.id === activePodcast.id
-                      ? 'border-purple-600 bg-purple-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  disabled={isCurrentWordSaved}
+                  onClick={() =>
+                    onSaveWordToDeck(
+                      selectedWord.word,
+                      selectedWord.meaningVi,
+                      selectedWord.ipa
+                    )
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-bold shadow-sm transition ${
+                    isCurrentWordSaved
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-indigo-600 text-white hover:bg-indigo-700'
                   }`}
                 >
-                  {ep.title}
+                  {isCurrentWordSaved ? (
+                    <>
+                      <BookmarkCheck className="h-4 w-4" />
+                      Đã lưu
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="h-4 w-4" />
+                      Lưu vào thư viện từ vựng
+                    </>
+                  )}
                 </button>
-              ))}
+              )}
+
+              <button
+                type="button"
+                onClick={() => setSelectedWord(null)}
+                className="rounded-2xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
+                aria-label="Đóng"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
           </div>
+        </div>
+      )}
 
-          <button
-            type="button"
-            onClick={() =>
-              speakPracticePhrase(
-                activePodcast.lines.map((l) => l.en).join(' '),
-                { speed }
-              )
-            }
-            className="inline-flex items-center gap-2 rounded-2xl border-b-4 border-purple-800 bg-purple-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:-translate-y-0.5 hover:bg-purple-700 transition-all"
-          >
-            <Volume2 className="h-5 w-5" />
-            Nghe toàn bộ Podcast
-          </button>
-
-          <div className="space-y-3 pt-2">
-            {activePodcast.lines.map((line, i) => (
+      {/* Nội dung Sách / Podcast / Trang nhập */}
+      {importedMedia ? (
+        <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-extrabold text-slate-900">
+              {importedMedia.title}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setImportedMedia(null)}
+              className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700"
+            >
+              Đóng bài nhập
+            </button>
+          </div>
+          <div className="space-y-3">
+            {importedMedia.sentences.map((s, idx) => (
               <div
-                key={i}
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-start justify-between gap-3"
+                key={idx}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4"
               >
-                <div className="space-y-1">
-                  <span className="text-xs font-extrabold uppercase text-indigo-700">
-                    {line.speaker}
-                  </span>
-                  <p className="text-base font-bold text-slate-900">{line.en}</p>
-                  {showVi && (
-                    <p className="text-sm text-slate-600">{line.vi}</p>
-                  )}
-                </div>
+                <p className="text-base font-semibold leading-relaxed text-slate-800">
+                  {renderClickableText(s)}
+                </p>
                 <button
                   type="button"
-                  onClick={() => speakPracticePhrase(line.en, { speed })}
+                  onClick={() =>
+                    speakPracticePhrase(s, { accent: 'US', speed })
+                  }
+                  className="shrink-0 rounded-xl bg-white p-2.5 text-indigo-600 shadow-sm hover:bg-indigo-50"
                   title="Nghe câu này"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-indigo-600 hover:bg-indigo-50"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
@@ -279,62 +367,126 @@ export default function PodcastAndBookReaderView({
             ))}
           </div>
         </div>
-      ) : (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      ) : mode === 'podcast' && podcast ? (
+        <div className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                <BookOpen className="h-6 w-6" />
-              </span>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+                <Headphones className="h-6 w-6" />
+              </div>
               <div>
-                <p className="text-xs font-extrabold uppercase text-emerald-700">
-                  Sách của tuần · {activeChapter.bookTitle}
+                <p className="text-xs font-bold text-violet-600">
+                  {podcast.series} · {podcast.level}
                 </p>
-                <h2 className="text-xl font-extrabold text-slate-900">
-                  {activeChapter.chapterTitle}
-                </h2>
+                <h1 className="text-xl font-extrabold text-slate-900">
+                  {podcast.title}
+                </h1>
               </div>
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              {BOOK_CHAPTERS.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => setSelectedChapterId(ch.id)}
-                  className={`rounded-2xl border px-3.5 py-1.5 text-xs font-extrabold transition-all ${
-                    ch.id === activeChapter.id
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {ch.chapterTitle}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                speakPracticePhrase(
+                  podcast.lines.map((l) => l.en).join('. '),
+                  { accent: 'UK', speed }
+                )
+              }
+              className="inline-flex items-center gap-2 rounded-2xl bg-violet-600 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-violet-700"
+            >
+              <Volume2 className="h-4 w-4" />
+              Nghe toàn bài
+            </button>
           </div>
 
           <div className="space-y-3">
-            {activeChapter.paragraphs.map((p, i) => (
+            {podcast.lines.map((line, idx) => (
               <div
-                key={i}
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-start justify-between gap-3"
+                key={idx}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4"
               >
-                <div className="space-y-1.5">
-                  <p className="text-base font-bold text-slate-900 leading-relaxed">
-                    {p.en}
+                <div className="space-y-1">
+                  <span className="inline-block rounded-lg bg-violet-100 px-2 py-0.5 text-xs font-bold text-violet-800">
+                    {line.speaker}
+                  </span>
+                  <p className="text-base font-bold text-slate-900">
+                    {renderClickableText(line.en)}
                   </p>
                   {showVi && (
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {p.vi}
+                    <p className="text-sm font-medium text-slate-600">
+                      {line.vi}
                     </p>
                   )}
                 </div>
                 <button
                   type="button"
-                  onClick={() => speakPracticePhrase(p.en, { speed })}
-                  title="Nghe đoạn này"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50"
+                  onClick={() =>
+                    speakPracticePhrase(line.en, { accent: 'UK', speed })
+                  }
+                  className="shrink-0 rounded-xl bg-white p-2.5 text-violet-600 shadow-sm hover:bg-violet-50"
+                >
+                  <Volume2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : chapter ? (
+        <div className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                <BookOpen className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-emerald-700">
+                  {chapter.bookTitle} · {chapter.author} · {chapter.level}
+                </p>
+                <h1 className="text-xl font-extrabold text-slate-900">
+                  {chapter.chapterTitle}
+                </h1>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                speakPracticePhrase(
+                  chapter.paragraphs.map((p) => p.en).join(' '),
+                  { accent: 'US', speed }
+                )
+              }
+              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700"
+            >
+              <Volume2 className="h-4 w-4" />
+              Nghe cả chương
+            </button>
+          </div>
+
+          <div className="rounded-2xl bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-700">
+            Nhấn vào bất kỳ từ tiếng Anh nào trong bài để xem nghĩa và lưu vào thư viện từ vựng của bạn.
+          </div>
+
+          <div className="space-y-4">
+            {chapter.paragraphs.map((para, idx) => (
+              <div
+                key={idx}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-5"
+              >
+                <div className="space-y-2">
+                  <p className="text-lg font-bold leading-relaxed text-slate-900">
+                    {renderClickableText(para.en)}
+                  </p>
+                  {showVi && (
+                    <p className="text-sm font-medium text-slate-600">
+                      {para.vi}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakPracticePhrase(para.en, { accent: 'US', speed })
+                  }
+                  className="shrink-0 rounded-xl bg-white p-2.5 text-emerald-600 shadow-sm hover:bg-emerald-50"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
@@ -342,11 +494,43 @@ export default function PodcastAndBookReaderView({
             ))}
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-extrabold text-amber-900">
-            {activeChapter.moralVi}
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-900">
+            Bài học rút ra: {chapter.moralVi}
           </div>
         </div>
-      )}
+      ) : null}
+
+      {/* Nhập bài từ YouTube hoặc trang web */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-3 flex items-center gap-2 text-base font-extrabold text-slate-900">
+          <Globe className="h-5 w-5 text-indigo-600" />
+          Nhập từ YouTube hoặc Web
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="url"
+            value={importUrl}
+            onChange={(e) => setImportUrl(e.target.value)}
+            placeholder="Dán link bài báo hoặc video YouTube tiếng Anh..."
+            className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-400"
+          />
+          <button
+            type="button"
+            disabled={importing || !importUrl.trim()}
+            onClick={handleImportMedia}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {importing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              'Tải nội dung'
+            )}
+          </button>
+        </div>
+        {importError && (
+          <p className="mt-2 text-sm font-bold text-rose-600">{importError}</p>
+        )}
+      </div>
     </div>
   );
 }
