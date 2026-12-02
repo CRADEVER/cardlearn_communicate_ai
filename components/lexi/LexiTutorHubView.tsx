@@ -372,7 +372,6 @@ export default function LexiTutorHubView({
             isAiSpeaking={ttsPlayback.isSpeaking && ttsPlayback.activeRole === 'a1'}
             widthPercent={stageWidthPct}
             isResizing={draggingHandle !== null}
-            practicedVocabulary={practicedVocabulary}
           />
 
           <div
