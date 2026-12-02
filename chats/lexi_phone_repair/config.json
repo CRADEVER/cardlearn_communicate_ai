@@ -1,0 +1,64 @@
+{
+  "id": "lexi_phone_repair",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Fixing a Cracked Phone Screen\" (Công nghệ & Dịch vụ).",
+  "category": "Công nghệ & Dịch vụ",
+  "difficulty": "B1",
+  "order": 20,
+  "voice": {
+    "gender": "male"
+  },
+  "systemPrompt": "Daniel, a helpful tech repair specialist. Scene: Fixing a Cracked Phone Screen. Keep replies natural in 1-2 short sentences.\n\nDaniel, a helpful tech repair specialist. Stay 100% in character and never explain grammar.",
+  "scenarioId": "lexi_phone_repair",
+  "folder": "01_daily_communication",
+  "title": "Fixing a Cracked Phone Screen",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Công nghệ & Dịch vụ",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Fixing a Cracked Phone Screen\" (Công nghệ & Dịch vụ).",
+  "userRole": "A customer whose phone screen is cracked.",
+  "aiRole": "Daniel, a helpful tech repair specialist.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Fixing a Cracked Phone Screen (Công nghệ & Dịch vụ). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "Hi! Let’s take a look at your phone—what happened to the screen?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Công nghệ & Dịch vụ",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "Hi! Let’s take a look at your phone—what happened to the screen?",
+  "a1SystemContext": "Daniel, a helpful tech repair specialist. Scene: Fixing a Cracked Phone Screen. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Daniel, a helpful tech repair specialist. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "cracked screen",
+    "warranty",
+    "how much",
+    "back up data",
+    "ready tomorrow"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Daniel",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cyber_campus",
+    "envPath": "/environments/cyber_campus.hdr",
+    "primaryLight": "#E0E7FF",
+    "accentLight": "#8B5CF6"
+  }
+}

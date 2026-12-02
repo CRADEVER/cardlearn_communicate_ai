@@ -1,0 +1,64 @@
+{
+  "id": "lexi_climate_cities",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Designing Smarter Green Cities\" (Môi trường & Tương lai).",
+  "category": "Môi trường & Tương lai",
+  "difficulty": "C1",
+  "order": 69,
+  "voice": {
+    "gender": "male"
+  },
+  "systemPrompt": "Prof. Bennett, an urban studies enthusiast. Scene: Designing Smarter Green Cities. Keep replies natural in 1-2 short sentences.\n\nProf. Bennett, an urban studies enthusiast. Stay 100% in character and never explain grammar.",
+  "scenarioId": "lexi_climate_cities",
+  "folder": "03_ielts_speaking_lab",
+  "title": "Designing Smarter Green Cities",
+  "level": "C1",
+  "durationMinutes": 20,
+  "topicGroup": "Môi trường & Tương lai",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Designing Smarter Green Cities\" (Môi trường & Tương lai).",
+  "userRole": "A speaker sharing ideas for cleaner, walkable cities.",
+  "aiRole": "Prof. Bennett, an urban studies enthusiast.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Designing Smarter Green Cities (Môi trường & Tương lai). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "If you could redesign one thing about modern cities—like transit, parks, or housing—what would you change first?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Môi trường & Tương lai",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "If you could redesign one thing about modern cities—like transit, parks, or housing—what would you change first?",
+  "a1SystemContext": "Prof. Bennett, an urban studies enthusiast. Scene: Designing Smarter Green Cities. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Prof. Bennett, an urban studies enthusiast. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "bike lanes",
+    "green spaces",
+    "walkable",
+    "public transit",
+    "sustainable"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Prof. Bennett",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "cyber_campus",
+    "envPath": "/environments/cyber_campus.hdr",
+    "primaryLight": "#E0E7FF",
+    "accentLight": "#8B5CF6"
+  }
+}

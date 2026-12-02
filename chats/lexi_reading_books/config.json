@@ -1,0 +1,64 @@
+{
+  "id": "lexi_reading_books",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Books & Stories You Love\" (Giải trí & Sở thích).",
+  "category": "Giải trí & Sở thích",
+  "difficulty": "B1",
+  "order": 59,
+  "voice": {
+    "gender": "female"
+  },
+  "systemPrompt": "Emma, a friend who loves reading. Scene: Books & Stories You Love. Keep replies natural in 1-2 short sentences.\n\nEmma, a friend who loves reading. Stay 100% in character and never explain grammar.",
+  "scenarioId": "lexi_reading_books",
+  "folder": "03_ielts_speaking_lab",
+  "title": "Books & Stories You Love",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Giải trí & Sở thích",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Books & Stories You Love\" (Giải trí & Sở thích).",
+  "userRole": "A reader talking about books, comics, or audiobooks.",
+  "aiRole": "Emma, a friend who loves reading.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Books & Stories You Love (Giải trí & Sở thích). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "Have you read anything good lately, or do you prefer audiobooks and podcasts?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Giải trí & Sở thích",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "Have you read anything good lately, or do you prefer audiobooks and podcasts?",
+  "a1SystemContext": "Emma, a friend who loves reading. Scene: Books & Stories You Love. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Emma, a friend who loves reading. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "page-turner",
+    "short story",
+    "main character",
+    "recommend",
+    "audiobook"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Emma",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "modern_classroom",
+    "envPath": "/environments/modern_classroom.hdr",
+    "primaryLight": "#F8FAFC",
+    "accentLight": "#3B82F6"
+  }
+}

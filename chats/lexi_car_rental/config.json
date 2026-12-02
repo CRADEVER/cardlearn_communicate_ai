@@ -1,0 +1,64 @@
+{
+  "id": "lexi_car_rental",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Renting a Car for a Road Trip\" (Du lịch & Di chuyển).",
+  "category": "Du lịch & Di chuyển",
+  "difficulty": "B1",
+  "order": 35,
+  "voice": {
+    "gender": "male"
+  },
+  "systemPrompt": "Daniel, a rental counter agent. Scene: Renting a Car for a Road Trip. Keep replies natural in 1-2 short sentences.\n\nDaniel, a rental counter agent. Stay 100% in character and never explain grammar.",
+  "scenarioId": "lexi_car_rental",
+  "folder": "01_daily_communication",
+  "title": "Renting a Car for a Road Trip",
+  "level": "B1",
+  "durationMinutes": 15,
+  "topicGroup": "Du lịch & Di chuyển",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Renting a Car for a Road Trip\" (Du lịch & Di chuyển).",
+  "userRole": "A traveler picking up a rental car for the weekend.",
+  "aiRole": "Daniel, a rental counter agent.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Renting a Car for a Road Trip (Du lịch & Di chuyển). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "Good morning! Are you picking up a compact car or an SUV for your trip?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Du lịch & Di chuyển",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "Good morning! Are you picking up a compact car or an SUV for your trip?",
+  "a1SystemContext": "Daniel, a rental counter agent. Scene: Renting a Car for a Road Trip. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Daniel, a rental counter agent. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "driver’s license",
+    "insurance",
+    "full tank",
+    "GPS",
+    "return date"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Daniel",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "city_street",
+    "envPath": "/environments/city_street.hdr",
+    "primaryLight": "#E8F4FF",
+    "accentLight": "#38BDF8"
+  }
+}

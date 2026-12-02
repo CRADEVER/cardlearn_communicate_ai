@@ -1,0 +1,64 @@
+{
+  "id": "lexi_gym_signup",
+  "description": "Luyện phản xạ giao tiếp thực tế chủ đề \"Joining a Fitness Club\" (Giải trí & Thể thao).",
+  "category": "Giải trí & Thể thao",
+  "difficulty": "A2",
+  "order": 19,
+  "voice": {
+    "gender": "male"
+  },
+  "systemPrompt": "Marcus, an energetic fitness coach. Scene: Joining a Fitness Club. Keep replies natural in 1-2 short sentences.\n\nMarcus, an energetic fitness coach. Stay 100% in character and never explain grammar.",
+  "scenarioId": "lexi_gym_signup",
+  "folder": "01_daily_communication",
+  "title": "Joining a Fitness Club",
+  "level": "A2",
+  "durationMinutes": 12,
+  "topicGroup": "Giải trí & Thể thao",
+  "objective": "Luyện phản xạ giao tiếp thực tế chủ đề \"Joining a Fitness Club\" (Giải trí & Thể thao).",
+  "userRole": "Someone asking about gym memberships and classes.",
+  "aiRole": "Marcus, an energetic fitness coach.",
+  "toneAndStyle": "Warm, natural, and true to real life. React directly to what the user says in 1-2 short sentences and ask one natural follow-up question. Never sound like an examiner or tutor.",
+  "context": "Real-life scenario: Joining a Fitness Club (Giải trí & Thể thao). Keep the conversation flowing naturally in character.",
+  "openingPrompt": "Welcome to FitLife! Are you looking for a monthly pass or personal training?",
+  "flowSteps": [
+    "Greet naturally and set the real-life scene.",
+    "React directly to the user’s response and move the interaction forward.",
+    "Ask one clear, natural follow-up question per turn."
+  ],
+  "focusAreas": [
+    "Từ vựng chủ đề Giải trí & Thể thao",
+    "Phản xạ tự nhiên 1–2 câu mỗi lượt",
+    "Phát âm rõ âm cuối"
+  ],
+  "commonVnErrors": [
+    "Quên âm cuối /s, z, t, d/",
+    "Thiếu mạo từ a/an/the hoặc chia sai thì quá khứ"
+  ],
+  "initialGreeting": "Welcome to FitLife! Are you looking for a monthly pass or personal training?",
+  "a1SystemContext": "Marcus, an energetic fitness coach. Scene: Joining a Fitness Club. Keep replies natural in 1-2 short sentences.",
+  "a1RolePrompt": "Marcus, an energetic fitness coach. Stay 100% in character and never explain grammar.",
+  "targetVocabulary": [
+    "membership",
+    "locker room",
+    "yoga class",
+    "three times a week",
+    "free trial"
+  ],
+  "modelConfig": {
+    "modelPath": "/models/western_barista_01.glb",
+    "characterName": "Marcus",
+    "style": "western_stylized",
+    "animations": {
+      "idle": "Idle_Counter",
+      "listening": "Head_Nod",
+      "speaking": "Talk_Friendly",
+      "paused": "Wait_Attentive"
+    }
+  },
+  "backgroundConfig": {
+    "preset": "studio_stage",
+    "envPath": "/environments/studio_stage.hdr",
+    "primaryLight": "#FFFFFF",
+    "accentLight": "#10B981"
+  }
+}
