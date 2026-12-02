@@ -325,7 +325,7 @@ export default function VocabularyShadowingView({
               {transcript && (
                 <p className="text-sm font-bold text-slate-700">
                   Bạn đã đọc:{' '}
-                  <span className="text-indigo-700">"{transcript}"</span>
+                  <span className="text-indigo-700">&ldquo;{transcript}&rdquo;</span>
                 </p>
               )}
               {assessment && (
