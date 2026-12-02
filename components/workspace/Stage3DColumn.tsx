@@ -22,7 +22,6 @@ interface Stage3DColumnProps {
   isAiSpeaking?: boolean;
   widthPercent?: number;
   isResizing?: boolean;
-  practicedVocabulary?: string[];
 }
 
 export default function Stage3DColumn({
