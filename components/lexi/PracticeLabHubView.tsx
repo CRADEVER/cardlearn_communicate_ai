@@ -167,89 +167,151 @@ export default function PracticeLabHubView({
           <div className="space-y-6">
             <div>
               <h1 className="text-2xl font-extrabold text-slate-900">
-                Trung tâm Luyện tập
+                Phòng luyện tập
               </h1>
-              <p className="text-base text-slate-500 mt-1">
-                Chọn một kỹ năng để luyện tập tập trung, không rối mắt.
+              <p className="text-sm text-slate-500 mt-1">
+                Chọn kỹ năng trọng tâm hoặc làm đề thi thử để nâng trình độ nhanh hơn.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button
-                type="button"
-                onClick={() => onSelectSubTab('vocab')}
-                className="group text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-6 shadow-sm hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
-                    <Layers className="h-6 w-6" />
-                  </span>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+            {/* Thẻ Luyện theo kỹ năng (theo bố cục LexiLingo) */}
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-100 text-teal-700">
+                  <GraduationCap className="h-6 w-6" />
+                </span>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    Luyện theo kỹ năng
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Theo dõi trình độ CEFR và các lỗi người Việt hay gặp nhất.
+                  </p>
                 </div>
-                <h3 className="text-lg font-extrabold text-slate-900 pt-1">
-                  Từ vựng &amp; Shadowing
-                </h3>
-                <p className="text-sm text-slate-600">
-                  Ôn thẻ từ vựng thông minh ({dueCards.length} thẻ cần ôn) và luyện đọc nhại lại câu mẫu.
-                </p>
-              </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => onSelectSubTab('grammar')}
-                className="group text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-6 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                    <GraduationCap className="h-6 w-6" />
-                  </span>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-emerald-600 transition-colors" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xl font-extrabold text-slate-900">
+                    {progress.cefrLevel}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500">
+                    Trình độ hiện tại
+                  </p>
                 </div>
-                <h3 className="text-lg font-extrabold text-slate-900 pt-1">
-                  Luyện tập Ngữ pháp
-                </h3>
-                <p className="text-sm text-slate-600">
-                  5 chuyên đề trọng tâm cho người Việt kèm bài tập trắc nghiệm chấm ngay.
-                </p>
-              </button>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <p className="text-xl font-extrabold text-indigo-700">
+                    {dueCards.length} thẻ · {unreviewedCount} lỗi
+                  </p>
+                  <p className="text-xs font-medium text-slate-500">
+                    Mục tiêu cần ôn tập
+                  </p>
+                </div>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                onClick={() => onSelectSubTab('exam')}
-                className="group text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-6 shadow-sm hover:-translate-y-0.5 hover:border-purple-300 hover:bg-purple-50/40 transition-all space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-700">
-                    <ClipboardCheck className="h-6 w-6" />
-                  </span>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-purple-600 transition-colors" />
+            {/* Thẻ Đề thi thử tổng hợp / IELTS */}
+            <button
+              type="button"
+              onClick={() => onSelectSubTab('exam')}
+              className="w-full text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-5 shadow-sm hover:-translate-y-0.5 hover:border-indigo-300 transition-all flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-4">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700 shrink-0">
+                  <ClipboardCheck className="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 className="text-lg font-extrabold text-slate-900">
+                    Đề thi thử &amp; Luyện đề tổng hợp
+                  </h3>
+                  <p className="text-sm text-slate-600">
+                    Đề kiểm tra giao tiếp, ngữ pháp và đọc hiểu có chấm điểm &amp; giải thích.
+                  </p>
                 </div>
-                <h3 className="text-lg font-extrabold text-slate-900 pt-1">
-                  Luyện đề Tổng hợp
-                </h3>
-                <p className="text-sm text-slate-600">
-                  Đề thi thử ngắn gồm giao tiếp ngữ cảnh, ngữ pháp và đọc hiểu có giải thích.
-                </p>
-              </button>
+              </div>
+              <ArrowRight className="h-5 w-5 text-slate-400 shrink-0" />
+            </button>
 
-              <button
-                type="button"
-                onClick={() => onSelectSubTab('mistakes')}
-                className="group text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-6 shadow-sm hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-50/40 transition-all space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
-                    <NotebookPen className="h-6 w-6" />
-                  </span>
-                  <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-rose-600 transition-colors" />
-                </div>
-                <h3 className="text-lg font-extrabold text-slate-900 pt-1">
-                  Sổ lỗi sai ({unreviewedCount})
-                </h3>
-                <p className="text-sm text-slate-600">
-                  Xem lại những câu bạn vừa nói nhầm trong các buổi Nhập vai 3D.
+            {/* Gợi ý luyện tập */}
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Gợi ý luyện tập
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Dựa trên các kỹ năng và lỗi bạn vừa gặp gần đây.
                 </p>
-              </button>
+              </div>
+
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => onSelectSubTab('grammar')}
+                  className="w-full text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-5 shadow-sm hover:-translate-y-0.5 hover:border-purple-300 transition-all flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-700 shrink-0">
+                      <GraduationCap className="h-6 w-6" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-base font-extrabold text-slate-900">
+                          Ngữ pháp
+                        </h3>
+                        <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-700">
+                          Trọng tâm
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-600">
+                        5 chuyên đề cấu trúc câu kèm bài tập trắc nghiệm chấm ngay.
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-slate-400 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectSubTab('vocab')}
+                  className="w-full text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-5 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300 transition-all flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 shrink-0">
+                      <Layers className="h-6 w-6" />
+                    </span>
+                    <div className="space-y-1">
+                      <h3 className="text-base font-extrabold text-slate-900">
+                        Từ vựng &amp; Shadowing
+                      </h3>
+                      <p className="text-sm text-slate-600">
+                        Ôn {dueCards.length} thẻ từ vựng thông minh và luyện đọc nhại lại câu mẫu.
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-slate-400 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectSubTab('mistakes')}
+                  className="w-full text-left rounded-3xl border border-slate-200 border-b-4 bg-white p-5 shadow-sm hover:-translate-y-0.5 hover:border-rose-300 transition-all flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-700 shrink-0">
+                      <NotebookPen className="h-6 w-6" />
+                    </span>
+                    <div className="space-y-1">
+                      <h3 className="text-base font-extrabold text-slate-900">
+                        Sổ lỗi sai ({unreviewedCount})
+                      </h3>
+                      <p className="text-sm text-slate-600">
+                        Xem lại các lỗi đã ghi nhận từ những lượt nói trong Nhập vai 3D.
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-slate-400 shrink-0" />
+                </button>
+              </div>
             </div>
           </div>
         )}

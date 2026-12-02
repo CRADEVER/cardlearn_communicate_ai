@@ -3,14 +3,43 @@ import type { CefrLevel } from './learningContent';
 export interface LexiCourseItem {
   id: string;
   title: string;
+  category: 'Ngữ pháp' | 'Tiếng Anh tổng quát' | 'Giao tiếp 3D';
   level: string;
   cefr: CefrLevel;
   description: string;
   lessonsCount: number;
+  xpReward: number;
   durationLabel: string;
   colorClass: string;
   targetType: 'roleplay' | 'grammar' | 'vocab';
   scenarioId?: string;
+}
+
+export interface PodcastEpisode {
+  id: string;
+  series: string;
+  title: string;
+  level: CefrLevel;
+  durationLabel: string;
+  summaryVi: string;
+  lines: Array<{
+    speaker: string;
+    en: string;
+    vi: string;
+  }>;
+}
+
+export interface BookChapter {
+  id: string;
+  bookTitle: string;
+  author: string;
+  chapterTitle: string;
+  level: CefrLevel;
+  paragraphs: Array<{
+    en: string;
+    vi: string;
+  }>;
+  moralVi: string;
 }
 
 export interface GrammarQuizQuestion {
@@ -51,24 +80,41 @@ export interface ExamPracticeSet {
 
 export const LEXI_COURSES: LexiCourseItem[] = [
   {
-    id: 'course-daily',
-    title: 'Giao tiếp Đời sống Hằng ngày',
-    level: 'Cơ bản (A1–A2)',
+    id: 'course-grammar-foundations',
+    title: 'English Grammar Foundations',
+    category: 'Ngữ pháp',
+    level: 'A1 · Người mới',
+    cefr: 'A1',
+    description: 'Nắm vững các mẫu câu cốt lõi, thì cơ bản, mạo từ a/an/the và giới từ.',
+    lessonsCount: 5,
+    xpReward: 120,
+    durationLabel: '10 phút/bài',
+    colorClass: 'from-emerald-500 to-teal-600',
+    targetType: 'grammar',
+  },
+  {
+    id: 'course-everyday-english',
+    title: 'Everyday English',
+    category: 'Tiếng Anh tổng quát',
+    level: 'A2 · Sơ cấp',
     cefr: 'A2',
-    description: 'Gọi đồ uống ở quán cà phê, hỏi đường và mua sắm tự nhiên.',
-    lessonsCount: 6,
+    description: '20 tình huống giao tiếp hằng ngày: chào hỏi, gọi đồ uống, hỏi đường, mua sắm.',
+    lessonsCount: 20,
+    xpReward: 250,
     durationLabel: '15 phút/bài',
-    colorClass: 'from-amber-500 to-orange-500',
+    colorClass: 'from-cyan-500 to-blue-600',
     targetType: 'roleplay',
     scenarioId: 'daily_ordering_food',
   },
   {
     id: 'course-school',
     title: 'Tiếng Anh Học đường & Công việc',
-    level: 'Trung cấp (B1)',
+    category: 'Tiếng Anh tổng quát',
+    level: 'B1 · Trung cấp',
     cefr: 'B1',
     description: 'Thảo luận dự án nhóm, định hướng nghề nghiệp và trao đổi công việc.',
     lessonsCount: 8,
+    xpReward: 180,
     durationLabel: '20 phút/bài',
     colorClass: 'from-indigo-500 to-blue-600',
     targetType: 'roleplay',
@@ -77,25 +123,131 @@ export const LEXI_COURSES: LexiCourseItem[] = [
   {
     id: 'course-story',
     title: 'Kể chuyện & Thảo luận Tự nhiên',
-    level: 'Khá – Giỏi (B2–C1)',
+    category: 'Giao tiếp 3D',
+    level: 'B2 · Trung cấp cao',
     cefr: 'B2',
     description: 'Chia sẻ câu chuyện cá nhân, nêu quan điểm về công nghệ và giáo dục.',
     lessonsCount: 8,
+    xpReward: 220,
     durationLabel: '20 phút/bài',
     colorClass: 'from-purple-500 to-pink-500',
     targetType: 'roleplay',
     scenarioId: 'ielts_part2_person_helped',
   },
   {
-    id: 'course-grammar',
-    title: 'Ngữ pháp & Phát âm Nền tảng',
-    level: 'Mọi trình độ',
-    cefr: 'A2',
-    description: 'Khắc phục 5 lỗi người Việt hay gặp: âm cuối, thì quá khứ, mạo từ.',
-    lessonsCount: 5,
-    durationLabel: '10 phút/bài',
-    colorClass: 'from-emerald-500 to-teal-600',
-    targetType: 'grammar',
+    id: 'course-c1-debate',
+    title: 'Thảo luận Chuyên sâu & Công nghệ',
+    category: 'Giao tiếp 3D',
+    level: 'C1 · Nâng cao',
+    cefr: 'C1',
+    description: 'Phản biện tự nhiên về AI, giáo dục hiện đại và kỹ năng làm việc tương lai.',
+    lessonsCount: 6,
+    xpReward: 300,
+    durationLabel: '20 phút/bài',
+    colorClass: 'from-amber-500 to-orange-500',
+    targetType: 'roleplay',
+    scenarioId: 'ielts_part3_tech_education',
+  },
+];
+
+export const PODCAST_EPISODES: PodcastEpisode[] = [
+  {
+    id: 'pod-morning-coffee',
+    series: 'BBC Learning English Stories',
+    title: 'Tập 1: Ordering Your Morning Coffee',
+    level: 'A1',
+    durationLabel: '2 phút',
+    summaryVi: 'Hội thoại ngắn tự nhiên tại quầy cà phê buổi sáng với các mẫu câu lịch sự.',
+    lines: [
+      {
+        speaker: 'Liam',
+        en: 'Good morning! What can I get started for you today?',
+        vi: 'Chào buổi sáng! Hôm nay bạn muốn gọi món gì ạ?',
+      },
+      {
+        speaker: 'Maya',
+        en: "Hi! I'd like a medium iced latte with oat milk, please.",
+        vi: 'Chào bạn! Cho mình một ly latte đá cỡ vừa với sữa yến mạch nhé.',
+      },
+      {
+        speaker: 'Liam',
+        en: 'Sure thing. Would you like that for here or to go?',
+        vi: 'Vâng ạ. Bạn muốn dùng tại quán hay mang đi?',
+      },
+      {
+        speaker: 'Maya',
+        en: 'To go, please. Can I tap to pay with my card?',
+        vi: 'Mang đi giúp mình nhé. Mình chạm thẻ thanh toán được không?',
+      },
+    ],
+  },
+  {
+    id: 'pod-asking-way',
+    series: 'BBC Learning English Stories',
+    title: 'Tập 2: Finding the Nearest Subway',
+    level: 'A2',
+    durationLabel: '3 phút',
+    summaryVi: 'Cách hỏi đường và xác nhận chỉ đường qua các mốc quen thuộc ngoài phố.',
+    lines: [
+      {
+        speaker: 'Nam',
+        en: 'Excuse me, is the subway station within walking distance?',
+        vi: 'Xin lỗi, ga tàu điện ngầm có ở gần đây đi bộ được không ạ?',
+      },
+      {
+        speaker: 'Local',
+        en: 'Yes! Just head straight two blocks and turn left at the traffic light.',
+        vi: 'Có chứ! Bạn cứ đi thẳng hai dãy nhà rồi rẽ trái ở đèn giao thông nhé.',
+      },
+      {
+        speaker: 'Nam',
+        en: 'Got it, two blocks straight and then left. Thank you so much!',
+        vi: 'Mình hiểu rồi, đi thẳng hai dãy rồi rẽ trái. Cảm ơn bạn nhiều!',
+      },
+    ],
+  },
+];
+
+export const BOOK_CHAPTERS: BookChapter[] = [
+  {
+    id: 'aesop-1',
+    bookTitle: "Aesop's Fables",
+    author: 'Aesop',
+    chapterTitle: 'Chương 1: The Tortoise and the Hare (Rùa và Thỏ)',
+    level: 'A1',
+    paragraphs: [
+      {
+        en: 'One day, a fast hare laughed at a slow tortoise for his short legs.',
+        vi: 'Một ngày nọ, chú thỏ nhanh nhẹn cười nhạo chú rùa chậm chạp vì đôi chân ngắn.',
+      },
+      {
+        en: 'The tortoise smiled and invited the hare to a friendly race.',
+        vi: 'Rùa mỉm cười và mời thỏ cùng thi chạy một chặng.',
+      },
+      {
+        en: 'The hare ran far ahead and decided to take a nap under a tree, while the tortoise kept walking steadily to the finish line.',
+        vi: 'Thỏ chạy vọt lên trước rồi ngủ quên dưới gốc cây, còn rùa vẫn kiên trì bước đều cho tới vạch đích.',
+      },
+    ],
+    moralVi: 'Bài học: Chậm mà chắc, kiên trì mỗi ngày sẽ giúp bạn về đích.',
+  },
+  {
+    id: 'aesop-2',
+    bookTitle: "Aesop's Fables",
+    author: 'Aesop',
+    chapterTitle: 'Chương 2: The Lion and the Mouse (Sư tử và Chuột nhắt)',
+    level: 'A1',
+    paragraphs: [
+      {
+        en: 'A tiny mouse accidentally woke up a sleeping lion, but the lion kindly let him go.',
+        vi: 'Một chú chuột nhỏ vô tình đánh thức sư tử đang ngủ, nhưng sư tử đã rộng lượng tha cho chú.',
+      },
+      {
+        en: 'Days later, the lion was caught in a hunter’s net. The little mouse heard him roar and chewed through the ropes.',
+        vi: 'Vài ngày sau, sư tử bị mắc vào lưới thợ săn. Chuột nhỏ nghe tiếng gầm liền chạy tới gặm đứt dây lưới cứu sư tử.',
+      },
+    ],
+    moralVi: 'Bài học: Lòng tốt dù nhỏ bé cũng luôn có giá trị lớn lao.',
   },
 ];
 

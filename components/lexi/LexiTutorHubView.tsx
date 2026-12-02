@@ -5,16 +5,20 @@ import type {
   PointerEvent as ReactPointerEvent,
   RefObject,
 } from 'react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Box,
   CheckCircle2,
+  ChevronRight,
+  Clock,
   LayoutGrid,
+  MessageCircle,
+  Search,
   Sparkles,
-  UserCheck,
 } from 'lucide-react';
 import {
+  ALL_SCENARIOS,
   CURRICULUM_FOLDERS,
   type CurriculumScenario,
 } from '@/src/data/curriculum';
@@ -137,6 +141,29 @@ export default function LexiTutorHubView({
   onA3KeyDown,
 }: LexiTutorHubViewProps) {
   const [hubMode, setHubMode] = useState<'studio' | 'topics'>('studio');
+  const [topicSearch, setTopicSearch] = useState('');
+  const [topicLevelFilter, setTopicLevelFilter] = useState<
+    'all' | 'beginner' | 'intermediate' | 'advanced'
+  >('all');
+
+  const filteredScenarios = useMemo(() => {
+    const q = topicSearch.trim().toLowerCase();
+    return ALL_SCENARIOS.filter((s) => {
+      const lvl = s.level.toUpperCase();
+      if (topicLevelFilter === 'beginner' && !/A1|A2/.test(lvl)) return false;
+      if (topicLevelFilter === 'intermediate' && !/\bB1\b/.test(lvl)) return false;
+      if (topicLevelFilter === 'advanced' && !/B2|C1|C2/.test(lvl)) return false;
+      if (
+        q &&
+        !s.title.toLowerCase().includes(q) &&
+        !(s.topicGroup ?? '').toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [topicLevelFilter, topicSearch]);
+
   const isCompleted = completedScenarioIds.includes(activeScenario.scenarioId);
   const userTurnsCount = messages.filter((m) => m.sender === 'user').length;
 
@@ -168,7 +195,7 @@ export default function LexiTutorHubView({
               }`}
             >
               <LayoutGrid className="h-4 w-4" />
-              <span>Chủ đề (6)</span>
+              <span>Chủ đề ({ALL_SCENARIOS.length})</span>
             </button>
           </div>
 
@@ -222,88 +249,114 @@ export default function LexiTutorHubView({
         </div>
       </div>
 
-      {/* Kho chủ đề ngữ cảnh - Nền trắng */}
+      {/* Kho chủ đề ngữ cảnh kiểu LexiLingo trên nền trắng */}
       {hubMode === 'topics' && (
-        <div className="flex-1 min-h-0 rounded-3xl border border-slate-200 bg-white text-slate-900 overflow-y-auto scrollbar-thin p-5 sm:p-7 space-y-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-extrabold text-slate-900">
-                Kho Tình huống Nhập vai 3D
-              </h2>
-              <p className="text-sm text-slate-600 mt-0.5">
-                Chọn bối cảnh giao tiếp thực tế để luyện phản xạ và phát âm cùng nhân vật 3D.
-              </p>
+        <div className="flex-1 min-h-0 rounded-3xl border border-slate-200 bg-white text-slate-900 overflow-y-auto scrollbar-thin p-5 sm:p-7 space-y-5 shadow-sm">
+          {/* Thanh tìm kiếm & lọc Sơ cấp / Trung cấp / Nâng cao */}
+          <div className="space-y-3 max-w-4xl mx-auto">
+            <div className="relative">
+              <Search className="h-5 w-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={topicSearch}
+                onChange={(e) => setTopicSearch(e.target.value)}
+                placeholder="Tìm chủ đề..."
+                className="w-full h-12 rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              />
             </div>
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 tabular-nums">
-              Đã xong {completedScenarioIds.length}/6 tình huống
-            </span>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {(
+                [
+                  { id: 'all', label: 'Tất cả' },
+                  { id: 'beginner', label: 'Sơ cấp' },
+                  { id: 'intermediate', label: 'Trung cấp' },
+                  { id: 'advanced', label: 'Nâng cao' },
+                ] as const
+              ).map((pill) => {
+                const active = topicLevelFilter === pill.id;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setTopicLevelFilter(pill.id)}
+                    className={`rounded-full px-5 py-2 text-sm font-bold transition-all border ${
+                      active
+                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {CURRICULUM_FOLDERS.map((folder) => (
-            <section key={folder.id} className="space-y-3">
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-indigo-700">
-                {folder.label}
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {folder.scenarios.map((scenario) => {
-                  const active = scenario.scenarioId === activeScenario.scenarioId;
-                  const done = completedScenarioIds.includes(scenario.scenarioId);
-                  return (
-                    <div
-                      key={scenario.scenarioId}
-                      className={`rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all ${
-                        active
-                          ? 'border-indigo-500 bg-indigo-50/50 shadow-sm'
-                          : 'border-slate-200 bg-white shadow-sm hover:border-indigo-300'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-indigo-700">
-                            Trình độ {scenario.level}
-                          </span>
-                          {done ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
-                              <CheckCircle2 className="h-4 w-4" />
-                              Đã xong
-                            </span>
-                          ) : active ? (
-                            <span className="font-bold text-indigo-700">Đang chọn</span>
-                          ) : null}
+          <div className="max-w-4xl mx-auto space-y-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-slate-900">
+                Tình huống phổ biến
+              </h2>
+              <p className="text-sm text-slate-500">
+                {filteredScenarios.length} chủ đề có sẵn
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {filteredScenarios.map((scenario) => {
+                const active = scenario.scenarioId === activeScenario.scenarioId;
+                const done = completedScenarioIds.includes(scenario.scenarioId);
+                return (
+                  <button
+                    key={scenario.scenarioId}
+                    type="button"
+                    onClick={() => {
+                      onSelectScenario(scenario.scenarioId);
+                      setHubMode('studio');
+                    }}
+                    className={`w-full text-left rounded-2xl border p-4 flex items-center justify-between gap-4 transition-all hover:-translate-y-0.5 ${
+                      active
+                        ? 'border-indigo-500 bg-indigo-50/60 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-indigo-300 shadow-sm'
+                    }`}
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shrink-0">
+                        <MessageCircle className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-extrabold text-slate-900 truncate">
+                            {scenario.title}
+                          </h3>
+                          {done && (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                          )}
                         </div>
-
-                        <h4 className="text-lg font-extrabold text-slate-900">
-                          {scenario.title}
-                        </h4>
-
-                        <p className="text-sm text-slate-600 inline-flex items-center gap-1.5">
-                          <UserCheck className="h-4 w-4 text-indigo-600 shrink-0" />
-                          <span>{scenario.aiRole}</span>
-                        </p>
-
-                        <p className="text-sm text-slate-700 italic">
-                          &ldquo;{scenario.initialGreeting}&rdquo;
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                          <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                            {scenario.level}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {scenario.durationMinutes ?? 15} phút
+                          </span>
+                          {scenario.topicGroup && (
+                            <span className="text-slate-400">
+                              • {scenario.topicGroup}
+                            </span>
+                          )}
+                        </div>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectScenario(scenario.scenarioId);
-                          setHubMode('studio');
-                        }}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-indigo-600 px-4 text-sm font-bold text-white shadow-sm hover:-translate-y-0.5 hover:bg-indigo-700 active:translate-y-0 transition-all"
-                      >
-                        <Sparkles className="h-4 w-4" />
-                        <span>Mở cảnh 3D này</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
                     </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+
+                    <ChevronRight className="h-5 w-5 text-indigo-500 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -395,6 +448,24 @@ export default function LexiTutorHubView({
                   )}
                 </div>
               )}
+
+              {/* Nút gợi ý nhanh kiểu LexiLingo ngay trên thanh nhập liệu */}
+              <div className="shrink-0 flex flex-wrap items-center gap-2">
+                {[
+                  { label: 'Cho mình ví dụ', prompt: 'Can you give me a quick example?' },
+                  { label: 'Nói chậm lại nhé', prompt: 'Could you say that a bit more simply?' },
+                  { label: 'Gợi ý cách trả lời', prompt: 'What should I say next in this situation?' },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => onSendText(chip.prompt)}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition-all"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
 
               <BottomInputBar
                 sessionState={sessionState}

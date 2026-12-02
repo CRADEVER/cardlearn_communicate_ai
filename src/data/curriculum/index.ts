@@ -4,6 +4,7 @@ import scienceProject from './02_high_school_life/01_science_project.json';
 import careerOrientation from './02_high_school_life/02_career_orientation.json';
 import part2PersonWhoHelped from './03_ielts_speaking_lab/01_part2_person_who_helped.json';
 import part3TechInEducation from './03_ielts_speaking_lab/02_part3_tech_in_education.json';
+import { LEXI_IMPORTED_SCENARIOS } from './lexiTopicsCatalog';
 
 export type CurriculumFolderId =
   | '01_daily_communication'
@@ -41,6 +42,8 @@ export interface CurriculumScenario {
   folder: CurriculumFolderId;
   title: string;
   level: string;
+  durationMinutes?: number;
+  topicGroup?: string;
   objective: string;
   userRole: string;
   aiRole: string;
@@ -68,29 +71,32 @@ export interface CurriculumFolder {
 export const CURRICULUM_FOLDERS: CurriculumFolder[] = [
   {
     id: '01_daily_communication',
-    label: 'Daily Communication',
-    description: 'Practical everyday interactions in cafés, streets, and local services.',
+    label: 'Giao tiếp Đời sống',
+    description: 'Các tình huống thực tế tại quán cà phê, sân bay, nhà hàng, mua sắm và đường phố.',
     scenarios: [
       orderingFood as CurriculumScenario,
       askingForDirections as CurriculumScenario,
+      ...LEXI_IMPORTED_SCENARIOS.filter((s) => s.folder === '01_daily_communication'),
     ],
   },
   {
     id: '02_high_school_life',
-    label: 'High School Life',
-    description: 'Academic teamwork, classroom projects, and future career counseling.',
+    label: 'Học đường & Công việc',
+    description: 'Làm việc nhóm, phỏng vấn xin việc, trao đổi với đồng nghiệp và định hướng nghề nghiệp.',
     scenarios: [
       scienceProject as CurriculumScenario,
       careerOrientation as CurriculumScenario,
+      ...LEXI_IMPORTED_SCENARIOS.filter((s) => s.folder === '02_high_school_life'),
     ],
   },
   {
     id: '03_ielts_speaking_lab',
-    label: 'IELTS Speaking Lab',
-    description: 'Exam-focused Part 2 storytelling and Part 3 abstract analytical discussions.',
+    label: 'Kể chuyện & Thảo luận Mở rộng',
+    description: 'Chia sẻ kỷ niệm cá nhân, sở thích, du lịch, văn hóa và các chủ đề xã hội.',
     scenarios: [
       part2PersonWhoHelped as CurriculumScenario,
       part3TechInEducation as CurriculumScenario,
+      ...LEXI_IMPORTED_SCENARIOS.filter((s) => s.folder === '03_ielts_speaking_lab'),
     ],
   },
 ];

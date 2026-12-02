@@ -37,23 +37,23 @@ const NAV_ITEMS: Array<{
 }> = [
   {
     id: 'home',
-    label: 'Trang chủ',
-    shortLabel: 'Trang chủ',
-    subtitle: 'Kế hoạch hôm nay',
+    label: 'Khám phá',
+    shortLabel: 'Khám phá',
+    subtitle: 'Sách · Podcast · Gợi ý hôm nay',
     icon: Home,
   },
   {
     id: 'roadmap',
-    label: 'Khóa học',
-    shortLabel: 'Khóa học',
-    subtitle: 'Lộ trình theo cấp độ',
+    label: 'Học tập',
+    shortLabel: 'Học tập',
+    subtitle: 'Khám phá khóa học & Ngữ cảnh',
     icon: GraduationCap,
   },
   {
     id: 'tutor',
     label: 'Nhập vai 3D',
     shortLabel: 'Nhập vai 3D',
-    subtitle: 'Hội thoại & Phát âm',
+    subtitle: 'Hội thoại 3D & Phát âm',
     icon: Box,
   },
   {
@@ -65,9 +65,9 @@ const NAV_ITEMS: Array<{
   },
   {
     id: 'progress',
-    label: 'Tiến độ',
-    shortLabel: 'Tiến độ',
-    subtitle: 'Thành tích & Xếp hạng',
+    label: 'Tài khoản',
+    shortLabel: 'Tài khoản',
+    subtitle: 'Tiến độ & Kiểm tra trình độ',
     icon: Award,
   },
 ];
