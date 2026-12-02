@@ -770,16 +770,6 @@ export default function CradLearnWorkspace() {
     [progress.mistakes]
   );
 
-  const practicedVocabulary = useMemo(() => {
-    const userCorpus = messages
-      .filter((m) => m.sender === 'user')
-      .map((m) => m.text.toLowerCase())
-      .join(' ');
-    return activeScenario.targetVocabulary.filter((phrase) =>
-      userCorpus.includes(phrase.toLowerCase())
-    );
-  }, [activeScenario.targetVocabulary, messages]);
-
   const isA3Expanded =
     !isA3Collapsed ||
     ((sessionState === 'PAUSED_BY_A3' || sessionState === 'A3_EXPLAINING') &&
@@ -872,7 +862,6 @@ export default function CradLearnWorkspace() {
             stageWidthPct={stageWidthPct}
             a3WidthPct={a3WidthPct}
             draggingHandle={draggingHandle}
-            practicedVocabulary={practicedVocabulary}
             ttsPlayback={ttsPlayback}
             ttsEnabled={ttsEnabled}
             ttsSpeed={ttsSpeed}

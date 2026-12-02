@@ -55,7 +55,6 @@ interface RoleplayTutorViewProps {
   stageWidthPct: number;
   a3WidthPct: number;
   draggingHandle: 'stage' | 'a3' | null;
-  practicedVocabulary: string[];
   ttsPlayback: TtsPlaybackState;
   ttsEnabled: boolean;
   ttsSpeed: number;
@@ -101,7 +100,6 @@ export default function RoleplayTutorView({
   stageWidthPct,
   a3WidthPct,
   draggingHandle,
-  practicedVocabulary,
   ttsPlayback,
   ttsEnabled,
   ttsSpeed,
@@ -512,7 +510,6 @@ export default function RoleplayTutorView({
                 }
                 widthPercent={stageWidthPct}
                 isResizing={draggingHandle !== null}
-                practicedVocabulary={practicedVocabulary}
               />
 
               <div
