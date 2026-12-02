@@ -74,10 +74,22 @@ export interface GrammarTopic {
   questions: GrammarQuizQuestion[];
 }
 
+export type ExamQuestionSection =
+  | 'Phát âm'
+  | 'Trọng âm'
+  | 'Giao tiếp'
+  | 'Ngữ pháp'
+  | 'Từ vựng'
+  | 'Sắp xếp câu'
+  | 'Đọc điền từ'
+  | 'Đọc hiểu';
+
 export interface ExamQuestion {
   id: string;
-  section: 'Giao tiếp' | 'Ngữ pháp' | 'Đọc hiểu';
+  section: ExamQuestionSection;
   prompt: string;
+  passageId?: string;
+  passageTitle?: string;
   passage?: string;
   options: string[];
   correctIndex: number;
@@ -87,6 +99,9 @@ export interface ExamQuestion {
 export interface ExamPracticeSet {
   id: string;
   title: string;
+  subtitle?: string;
+  sourceLabel?: string;
+  category?: 'thpt11' | 'general';
   level: string;
   durationMinutes: number;
   questions: ExamQuestion[];

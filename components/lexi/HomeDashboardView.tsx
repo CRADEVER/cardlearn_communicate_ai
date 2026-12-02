@@ -229,7 +229,7 @@ export default function HomeDashboardView({
                 </span>
                 <div className="min-w-0">
                   <h3 className="text-base font-extrabold text-slate-900 truncate">
-                    Khóa học Ngữ pháp &amp; Giao tiếp 3D
+                    Khóa học Ngữ pháp chuyên sâu
                   </h3>
                 </div>
               </div>

@@ -2,7 +2,10 @@ import type { ExamPracticeSet } from '../lexiCoursesData';
 
 export const exam01CafeDaily: ExamPracticeSet = {
   id: 'exam-a1-a2-daily',
-  title: 'Đề 1: Giao tiếp & Ngữ pháp Đời sống (A1–A2)',
+  title: 'Đề cơ bản 1: Giao tiếp & Ngữ pháp Đời sống',
+  subtitle: 'Mẫu câu gọi món, thì hiện tại đơn và đọc hiểu thông báo ngắn',
+  sourceLabel: 'Thực hành cơ bản',
+  category: 'general',
   level: 'A1–A2',
   durationMinutes: 10,
   questions: [

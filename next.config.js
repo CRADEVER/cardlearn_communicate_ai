@@ -1,15 +1,18 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  output: 'standalone',
-  // three.js phát hành ESM: để Next biên dịch cho đúng
-  transpilePackages: ['three'],
-  experimental: {
-    // Hai route đọc thư mục chats/ lúc chạy: ép Vercel đóng gói nó cùng function
-    outputFileTracingIncludes: {
-      '/api/chat': ['./chats/**/*'],
-      '/api/contexts': ['./chats/**/*'],
-    },
-  },
-}
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants')
 
-module.exports = nextConfig
+/** @type {(phase: string) => import('next').NextConfig} */
+module.exports = (phase) => {
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER
+  return {
+    ...(isDev ? { distDir: '.next-dev' } : { output: 'standalone' }),
+    // three.js phát hành ESM: để Next biên dịch cho đúng
+    transpilePackages: ['three'],
+    experimental: {
+      // Hai route đọc thư mục chats/ lúc chạy: ép Vercel đóng gói nó cùng function
+      outputFileTracingIncludes: {
+        '/api/chat': ['./chats/**/*'],
+        '/api/contexts': ['./chats/**/*'],
+      },
+    },
+  }
+}

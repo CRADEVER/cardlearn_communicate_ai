@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST="{\"components/workspace/Stage3DColumn.tsx -> @/src/components/three/ThreeViewportCanvas\":{\"id\":\"components/workspace/Stage3DColumn.tsx -> @/src/components/three/ThreeViewportCanvas\",\"files\":[\"static/chunks/_app-pages-browser_src_components_three_ThreeViewportCanvas_tsx.js\"]}}"

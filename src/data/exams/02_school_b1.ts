@@ -2,7 +2,10 @@ import type { ExamPracticeSet } from '../lexiCoursesData';
 
 export const exam02SchoolB1: ExamPracticeSet = {
   id: 'exam-b1-work-travel',
-  title: 'Đề 2: Công việc, Du lịch & Đọc hiểu (B1)',
+  title: 'Đề cơ bản 2: Công việc, Du lịch & Đọc hiểu',
+  subtitle: 'Câu điều kiện loại 1, giao tiếp công sở và thông báo sân bay',
+  sourceLabel: 'Thực hành cơ bản',
+  category: 'general',
   level: 'B1',
   durationMinutes: 12,
   questions: [
